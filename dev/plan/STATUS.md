@@ -58,7 +58,7 @@ Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] Nexiy keeps moving while Rhino is busy (draw it off the UI thread; Mac needs a helper process).
 - [ ] MCP connectors in API mode (a small MCP client in the plug-in), not only in CLI mode.
 - [x] `ops` through the MCP bridge (7th tool; 2026-11-28, regression 239/239). Ships with the next release.
-- [ ] Dev docs: a chapter on Nexiy and the assistant host side (`guide/01_architecture.md` and `guide/05_internals.md` do not cover them yet; `guide/02_file_map.md` lists the files).
+- [x] Dev docs: a chapter on Nexiy and the assistant host side: [guide/09_nexiy_assistant.md](../guide/09_nexiy_assistant.md) (B2, 2026-11-28).
 
 Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back; pictures with markup; chat follows its end; one click opens the panel.
 

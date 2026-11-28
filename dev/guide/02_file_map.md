@@ -68,8 +68,11 @@ These files are also served to any non-Claude LLM through `query {scope:'docs'}`
 | `CliRunner.cs` | 380 | CLI mode: runs the person's own AI command-line tool and streams its steps to the panel |
 | `SkillStore.cs` | 280 | skills and connectors the panel can use |
 | `Snip.cs` | 160 | screen snip for pictures in the chat |
-| `WindowsQuirks.cs` | 310 | Windows-only window details (no DWM blur, acrylic backdrop, click-through, app-in-front); Mac stand-ins in `mac/` |
+| `WindowsQuirks.cs` | 390 | Windows-only window details (no DWM blur, acrylic backdrop, click-through, app-in-front, the panel's secure page address and microphone permission); Mac stand-ins in `mac/` |
 | `GhDot.cs` | 105 | the GH canvas status light |
+
+Nexiy, the assistant panel and the files around them (proxy, keys, CLI mode, skills, snip) are explained in
+[09_nexiy_assistant.md](09_nexiy_assistant.md).
 
 ## src/Nextra.Engine/ — the logic (hot-reloaded)
 
