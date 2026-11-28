@@ -37,8 +37,30 @@ namespace Nextra.Host
             TurnOn();
         }
 
+        static bool _crashLog;
+        /// an exception nobody caught, written to logs/unhandled-<date>.log before Rhino goes down (which thread, the full
+        /// stack): Rhino's own crash reporter shows no details, and a crash then leaves nothing to go on
+        static void WatchUnhandled()
+        {
+            if (_crashLog) return;
+            _crashLog = true;
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                try
+                {
+                    var dir = System.IO.Path.Combine(Server.AppDir, "logs");
+                    System.IO.Directory.CreateDirectory(dir);
+                    var t = System.Threading.Thread.CurrentThread;
+                    System.IO.File.AppendAllText(System.IO.Path.Combine(dir, $"unhandled-{DateTime.Now:yyyyMMdd}.log"),
+                        $"{DateTime.Now:HH:mm:ss.fff} thread {t.ManagedThreadId} '{t.Name}' terminating={e.IsTerminating}\n{e.ExceptionObject}\n\n");
+                }
+                catch { }
+            };
+        }
+
         public static void TurnOn()
         {
+            WatchUnhandled();
             try { DialogProbe.MainHandle = RhinoApp.MainWindowHandle(); } catch { }   // cached: the probe runs off the UI thread
             try { Server.Start(); }
             catch (Exception e) { RhinoApp.WriteLine("NextraRhinoGh: server failed to start: " + e.Message); }

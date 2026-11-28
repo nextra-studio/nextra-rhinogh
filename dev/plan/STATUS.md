@@ -55,7 +55,7 @@ Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [x] **L6 / M7d** (B3, live 2026-11-28 on /tools/rhino-gh/install) website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
 - [x] **L9** Mac dialog detection written (B6, 2026-11-28: `MacDialogProbe.cs`, compiled + scanned, waits for the first real-Mac test, L7) and ~~one multi-targeted host project~~ done (B5, 2026-11-28: `src/` projects build `-f net8.0-windows` and `-f net7.0`; Windows outputs byte-identical).
-- [ ] Nexiy keeps moving while Rhino is busy (B7: built and measured, 5.16 s → 0.33 s, but rolled back: Rhino crashed with it; patch in dev/patches). Also open: Rhino crashes on exit (seen before B7).
+- [ ] Nexiy keeps moving while Rhino is busy (B7): a second UI thread inside Rhino crashes Rhino's Python (bisected: a bare Eto window on its own thread is enough). Only way left: a helper program outside Rhino — the user's decision. The "crash on exit" was my Python restart line (C# exit: 0 crashes), not the plug-in.
 - [x] MCP connectors in API mode: a small stdio MCP client in the plug-in (`McpClients.cs`), one `connector` tool in LLM mode (B4, 2026-11-28; tests 10/10 + 3/3, regression 239/239). Remote URL servers not yet.
 - [x] `ops` through the MCP bridge (7th tool; 2026-11-28, regression 239/239). Ships with the next release.
 - [x] Dev docs: a chapter on Nexiy and the assistant host side: [guide/09_nexiy_assistant.md](../guide/09_nexiy_assistant.md) (B2, 2026-11-28).
