@@ -118,3 +118,4 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
 - [ ] now top right showing gpt or used model right, can you change better way still want to show which is used for what well, can you better small is fine tho.
 - [ ] detail setting of voice also add plz in setting like auto sending stuff how long pose and so on. and if use noise isolation or these things.
 - [ ] model is worng transcribe model should be right? not flash model or so right.![alt text](image-1.png). check website in detail which and string of model names gemini and open ai both.
+- [ ] made whole assistant decision api style doc? all framework in detail plz. including the setting of cli api and also voice one.
