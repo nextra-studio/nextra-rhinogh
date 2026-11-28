@@ -29,6 +29,10 @@ namespace Nextra.Engine.Gh
         }
 
         /// The active GH document. create=true makes one (loading the editor hidden) if none.
+        /// Grasshopper is running (loaded by the person or an earlier edit); asking for its component server would otherwise load it
+        /// (the assembly alone is loaded at start because the engine refers to it: the plug-in's own state is what counts)
+        public static bool Loaded() => Rhino.PlugIns.PlugIn.GetPlugInInfo(new Guid("b45a29b1-4343-4035-989e-044e8580d9cf"))?.IsLoaded == true;
+
         public static GH_Document Doc(bool create)
         {
             bool loaded = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "Grasshopper") && Instances.DocumentServer != null;

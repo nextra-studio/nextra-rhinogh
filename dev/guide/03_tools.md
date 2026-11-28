@@ -169,7 +169,7 @@ a description, what it acts on (`target`: objects, GH sliders / toggles / panels
 
 | action | what it does |
 |---|---|
-| `list` | the menu (functions, workflows), the model's unit, its layers and the open definition's sliders / toggles / panels |
+| `list` | the menu (functions, workflows), the model's unit, its layers and the open definition's sliders / toggles / panels. `gh_add_component` lists Grasshopper's component catalogue only once Grasshopper runs (reading it loads Grasshopper, ~13 s); before that the component is a name in words, resolved by the shorthand |
 | `elements` (`limit`) | the objects: handle, type, layer, name, selected, `size` [x,y,z] and lower corner `min` |
 | `run` `{fn, args, targets}` | one call, checked, one checkpoint and one Rhino undo step; `targets` = handles, `[]` = the selection |
 | `run` `{calls:[{fn, args, targets}, …]}` | several calls as ONE checkpoint and undo step; a target `"$2"` means the objects call 2 made; a failing call is reported and the others kept (`made 3 of 4`) |

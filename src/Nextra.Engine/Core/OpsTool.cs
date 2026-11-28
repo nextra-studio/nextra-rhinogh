@@ -198,7 +198,8 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("catalogue", "layer", "the layer to bake to (default: Grasshopper bake)", true, values: _layers)), Run = GhBake },
             // ---- Grasshopper canvas (the shorthand engine underneath: placement, layout and checkpoints as gh_edit) -------------------
             new Op { Name = "gh_add_component", Group = "grasshopper", SelfManaged = true, Description = "drop ONE component onto the Grasshopper canvas (chosen by category, sub-category and name), placed automatically. Not for several components at once (say them all: the chat model builds them in one go)",
-                Slots = () => Slots(Cat("component", "the component (category > sub-category > name)", _components, _componentPaths), new JsonObject { ["kind"] = "free", ["name"] = "nick", ["description"] = "its nickname (default none)", ["optional"] = true, ["schema"] = new JsonObject { ["type"] = "string" } }),
+                Slots = () => Slots(_components.Length > 0 ? Cat("component", "the component (category > sub-category > name)", _components, _componentPaths)
+                    : new JsonObject { ["kind"] = "free", ["name"] = "component", ["description"] = "the component's name as Grasshopper calls it (e.g. Divide Curve, Number Slider)", ["schema"] = new JsonObject { ["type"] = "string" } }, new JsonObject { ["kind"] = "free", ["name"] = "nick", ["description"] = "its nickname (default none)", ["optional"] = true, ["schema"] = new JsonObject { ["type"] = "string" } }),
                 Run = GhAdd },
             new Op { Name = "gh_connect", Group = "grasshopper", SelfManaged = true, Description = "wire an output of one Grasshopper object to an input of another (adds the wire; existing wires stay)",
                 Slots = () => Slots(S("catalogue", "from", "the output the wire starts at", values: _ghOuts), S("catalogue", "to", "the input it goes into", values: _ghIns)), Run = GhConnect },
@@ -511,7 +512,9 @@ namespace Nextra.Engine
         /// the open definition's outputs and inputs as choices: "g7.R  Circle: Radius" (handle.port first, read back by PortOf)
         static void RefreshGh()
         {
-            try { LoadComponents(); } catch { }
+            // the catalogue only once Grasshopper runs: reading it loads Grasshopper (U5, 2026-11-28: the first request after a Rhino
+            // start took 13 s of 19 s here, for "make a box"); until then the component is named in words (the shorthand finds it)
+            if (GhCore.Loaded()) try { LoadComponents(); } catch { }
             var outs = new List<string>(); var ins = new List<string>();
             var d = GhCore.Doc(false);
             if (d != null)
