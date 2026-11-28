@@ -27,7 +27,7 @@ Latest release: **0.2.3** (2026-11-28): Yak (Windows + Mac) and GitHub release `
 - **Assistant** (front end closed source, host side in this repo): key dialog `NextraDecisionApi`, DPAPI / Keychain keys, WebView panel that opens out of Nexiy, API / CLI / desktop modes, Quick (decision API) and LLM modes, Auto / Manual, Undo per turn, pictures, skills and connectors. Measured on 66 graded requests (61–63 right in Quick mode, under 0.7 s median) and 8 multi-step LLM tasks (8 of 8).
 - **Docs**: [docs/assistant.md](../../docs/assistant.md) (how-to with pictures), README section, website tool page and six journal posts (2026-11-20).
 
-## Open
+## The 2026-11-28 plan (finished)
 
 From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedback.md](archive/2026-11-28_nexiy-feedback.md)), **done and released as
 0.2.3 (2026-11-28)**:
@@ -47,7 +47,9 @@ Known limits (not plan items; documented in `dev/guide/03_tools.md`):
   RhinoCommon's geometry calls take no cancellation. A script that loops is stopped; a single slow call is not.
 - The website's Rhino & Grasshopper docs page still has the 0.2.2 how-to text (`scripts/update-rhinogh-docs.mjs` updates it).
 
-Carried over from the archived build checklist and the Nexiy plan:
+## Backlog (open; not part of the 2026-11-28 plan; the next plan starts here)
+
+Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
 - [ ] **L9** later: Mac dialog detection; one multi-targeted host project.
