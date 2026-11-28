@@ -52,7 +52,7 @@ Known limits (not plan items; documented in `dev/guide/03_tools.md`):
   edit never acts on what was excluded. 12/12 new exclusion cases on three deciders (dev build; next release).
 
 Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
-- [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
+- [x] **L6 / M7d** (B3, live 2026-11-28 on /tools/rhino-gh/install) website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
 - [x] **L9** Mac dialog detection written (B6, 2026-11-28: `MacDialogProbe.cs`, compiled + scanned, waits for the first real-Mac test, L7) and ~~one multi-targeted host project~~ done (B5, 2026-11-28: `src/` projects build `-f net8.0-windows` and `-f net7.0`; Windows outputs byte-identical).
 - [ ] Nexiy keeps moving while Rhino is busy (B7: built and measured, 5.16 s → 0.33 s, but rolled back: Rhino crashed with it; patch in dev/patches). Also open: Rhino crashes on exit (seen before B7).
