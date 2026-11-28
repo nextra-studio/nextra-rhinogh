@@ -28,7 +28,7 @@ name: Nextra-RhinoGh
 version: $ver
 authors:
 - Tatsuki
-description: NextraRhinoGh - 6-tool LLM bridge (view, query, run, gh_edit, undo, memory)
+description: NextraRhinoGh - 7-tool LLM bridge (view, query, run, gh_edit, ops, undo, memory)
 url: https://nextra.studio/
 keywords: [mcp, llm, grasshopper]
 "@ | Set-Content -Encoding utf8 "$pkg\manifest.yml"

@@ -1,4 +1,4 @@
-# 03 — The six tools
+# 03 — The seven tools
 
 The schemas the LLM sees are in `bridge/server/index.js` (`TOOLS`). They are kept short, because the schema is paid for on every request (≈1.3k tokens in total). Longer explanations live in the skill.
 
@@ -160,6 +160,23 @@ results: g14.B: 1 Brep {0}
 - The first time a plug-in's components are used, its `## Rules` are appended once.
 
 ---
+
+## ops — the typed function menu
+
+The functions the Nexiy assistant decides from, open to every client (added to the bridge 2026-11-28). Each has a name, a group,
+a description, what it acts on (`target`: objects, GH sliders / toggles / panels / canvas objects, or nothing) and typed slots
+(`number` with unit, `vector`, `point(s)`, `choice`, `catalogue`, `boolean`, `free`).
+
+| action | what it does |
+|---|---|
+| `list` | the menu (functions, workflows), the model's unit, its layers and the open definition's sliders / toggles / panels |
+| `elements` (`limit`) | the objects: handle, type, layer, name, selected, `size` [x,y,z] and lower corner `min` |
+| `run` `{fn, args, targets}` | one call, checked, one checkpoint and one Rhino undo step; `targets` = handles, `[]` = the selection |
+| `run` `{calls:[{fn, args, targets}, …]}` | several calls as ONE checkpoint and undo step; a target `"$2"` means the objects call 2 made; a failing call is reported and the others kept (`made 3 of 4`) |
+
+Examples: `copy_next_to {side:'up', count:2}` (the distance is the objects' own size), `array_linear {count:9, step:[0,0,600],
+turn:5}` (a twisted stack), `delete_layer {layer:'Old'}`, `add_layer {name:'A::B'}` (makes the parent). Code:
+`src/Nextra.Engine/Core/OpsTool.cs`. Not in Ask mode (it changes the model).
 
 ## undo — revert
 

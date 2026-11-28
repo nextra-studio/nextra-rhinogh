@@ -561,9 +561,10 @@ def c20():
     init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}
     r = mcp([init, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "query", "arguments": {"scope": "status"}}}])
     names = [t["name"] for t in r[1]["result"]["tools"]] if len(r) > 1 else []
-    c.check(names == ["view", "query", "run", "gh_edit", "undo", "memory"], "6 tools listed", str(names))
+    c.check(names == ["view", "query", "run", "gh_edit", "ops", "undo", "memory"], "7 tools listed", str(names))
     schema_chars = len(json.dumps(r[1]["result"]["tools"])) if len(r) > 1 else 0
-    c.check(schema_chars // 4 < 1600, "schema ≤ 1.6k tokens", f"{schema_chars // 4} tok")
+    # 7 tools since 0.2.3 (ops added to the bridge, 2026-11-28): the budget went from 1.6k to 1.65k tokens for it
+    c.check(schema_chars // 4 < 1650, "schema ≤ 1.65k tokens", f"{schema_chars // 4} tok")
     txt = r[2]["result"]["content"][0]["text"] if len(r) > 2 else ""
     c.check("engine gen" in txt, "call through bridge works", txt[:80])
     r = mcp([init, {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "query", "arguments": {}}}], env={"NEXTRA_FILE": "no_such_file_xyz.3dm"})

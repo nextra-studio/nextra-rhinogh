@@ -20,7 +20,7 @@ dev/
 |---|---|
 | [01_architecture.md](guide/01_architecture.md) | how a request travels from the LLM to Rhino and back, the threads, hot reload, instance binding, status dots |
 | [02_file_map.md](guide/02_file_map.md) | what every file and folder in the repo is for, and which file to open for a given change |
-| [03_tools.md](guide/03_tools.md) | the 6 tools: every argument, what each one does inside, real example replies |
+| [03_tools.md](guide/03_tools.md) | the 7 tools: every argument, what each one does inside, real example replies |
 | [04_shorthand.md](guide/04_shorthand.md) | the GH shorthand in depth: grammar, how Parser → Builder → Writer work, worked examples, `.ghs` files |
 | [05_internals.md](guide/05_internals.md) | the subsystems behind the tools: handles, deltas, checkpoints, oriented boxes, vision, layout, component state, scripts, memory, plug-in guides |
 | [06_workflow.md](guide/06_workflow.md) | building, hot reload, testing with `nx.py`, packaging, adding features, debugging, known pitfalls |
@@ -47,7 +47,7 @@ This folder is information only. It is not part of the skill: the skill is `skil
 
 ```
  LLM client (Claude Code / Desktop / any MCP)
-      │  stdio JSON-RPC (MCP): 6 tools
+      │  stdio JSON-RPC (MCP): 7 tools
       ▼
  bridge/server/index.js          Node, zero dependencies
       │  HTTP POST 127.0.0.1:<port>/call  + X-Nextra-Token

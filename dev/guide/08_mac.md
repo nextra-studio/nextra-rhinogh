@@ -71,7 +71,7 @@ the current checkout, and the bytes are identical. It was run before and after t
 | Eto.Wpf blur-behind on transparent windows (`WindowsQuirks.cs`) | switched off after the dot is shown | not needed |
 | `NextraRhinoGhFolder` | `explorer.exe` | `/usr/bin/open` |
 | data folder (`Server.AppDir`) | `%APPDATA%\NextraRhinoGh` | `~/Library/Application Support/NextraRhinoGh` (fixed path, see §4) |
-| everything else (server, token, `server-<pid>.json`, engine hot reload, 6 tools) | same code | same code |
+| everything else (server, token, `server-<pid>.json`, engine hot reload, 7 tools) | same code | same code |
 
 ## 4. The data-folder trap (why the path is fixed)
 

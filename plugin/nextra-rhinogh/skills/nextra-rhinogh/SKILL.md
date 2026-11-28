@@ -8,7 +8,7 @@ description: Drive Rhino 8 and Grasshopper through the NextraRhinoGh MCP tools (
 Six tools. The engine inside Rhino guarantees correctness (handles, checkpoints, layout, errors); you decide *what* and *where*.
 
 ## Step 0 — connect first, every session (before saying anything about Rhino)
-The six tools (`view`, `query`, `run`, `gh_edit`, `undo`, `memory`) run on the user's own computer. In the Claude app the chat runs in the cloud and only receives them after the computer link is checked, so on a first message they are usually missing. That is normal and says nothing about Rhino.
+The seven tools (`view`, `query`, `run`, `gh_edit`, `ops`, `undo`, `memory`) run on the user's own computer. In the Claude app the chat runs in the cloud and only receives them after the computer link is checked, so on a first message they are usually missing. That is normal and says nothing about Rhino.
 1. **Check the computer link.** Use tool search for `get_device_info` (also try `device`, `computer status`, `remote-devices`) and call it, or call an `enable__…remote-devices…` tool if that is what exists. Its reply lists "Local MCP server: nextra-rhinogh". Skip this only in apps that run locally (Claude Code, Codex, ChatGPT Work).
 2. **Load the Rhino tools.** Tool search `nextra` (names may be prefixed, e.g. `mcp__…nextra-rhinogh…__query`). Never call a bare `list`.
 3. **First call:** `memory {action:'list'}`.

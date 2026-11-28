@@ -46,7 +46,7 @@ From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedbac
 Known limits (not plan items; documented in `dev/guide/03_tools.md`):
 - One long native call inside a script (a huge boolean) runs to its end: the Python time guard acts between lines, and
   RhinoCommon's geometry calls take no cancellation. A script that loops is stopped; a single slow call is not.
-## Backlog (open; not part of the 2026-11-28 plan; the next plan starts here)
+## Backlog (open) — live plan: [2026-11-28_backlog.md](2026-11-28_backlog.md), worked one item at a time with a log
 
 Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
@@ -54,7 +54,7 @@ Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L9** later: Mac dialog detection; one multi-targeted host project.
 - [ ] Nexiy keeps moving while Rhino is busy (draw it off the UI thread; Mac needs a helper process).
 - [ ] MCP connectors in API mode (a small MCP client in the plug-in), not only in CLI mode.
-- [ ] `ops` through the MCP bridge, so Claude / ChatGPT / CLIs get the typed menu too. (The 0.2.0 notes say any AI client can use `ops`; the bridge does not list it yet.)
+- [x] `ops` through the MCP bridge (7th tool; 2026-11-28, regression 239/239). Ships with the next release.
 - [ ] Dev docs: a chapter on Nexiy and the assistant host side (`guide/01_architecture.md` and `guide/05_internals.md` do not cover them yet; `guide/02_file_map.md` lists the files).
 
 Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back; pictures with markup; chat follows its end; one click opens the panel.

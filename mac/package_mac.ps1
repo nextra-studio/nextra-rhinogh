@@ -31,7 +31,7 @@ name: Nextra-RhinoGh
 version: $ver
 authors:
 - Tatsuki
-description: NextraRhinoGh for Rhino 8 + Grasshopper. Six token-lean tools (view, query, run, gh_edit, undo, memory) for any MCP client.
+description: NextraRhinoGh for Rhino 8 + Grasshopper. Seven token-lean tools (view, query, run, gh_edit, ops, undo, memory) for any MCP client.
 url: https://nextra.studio/
 icon: icon.png
 keywords: [mcp, llm, ai, grasshopper]

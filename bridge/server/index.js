@@ -68,6 +68,14 @@ const TOOLS = [
     } },
   },
   {
+    name: "ops",
+    description: "Typed edit menu, checked, one undo step: list | elements | run {fn,args,targets} or {calls:[..]} (target \"$2\" = call 2's objects). Prefer over code for plain edits.",
+    inputSchema: { type: "object", properties: {
+      action: { type: "string", enum: ["list", "elements", "run"] },
+      fn: { type: "string" }, args: { type: "object" }, targets: { type: "array", items: { type: "string" } }, calls: { type: "array" },
+    } },
+  },
+  {
     name: "undo",
     description: "Revert to before a checkpoint (from run / gh_edit replies) or the last N steps. Rhino objects and layer changes are restored; GH document from its archive.",
     inputSchema: { type: "object", properties: { checkpoint: { type: "string" }, steps: { type: "integer" }, list: { type: "boolean" } } },

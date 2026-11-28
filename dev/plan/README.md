@@ -3,7 +3,7 @@
 | file | what |
 |---|---|
 | [STATUS.md](STATUS.md) | the current state: releases, what is done, what is open. Start here |
-| (no live plan) | the next one starts from the open items in STATUS.md |
+| [2026-11-28_backlog.md](2026-11-28_backlog.md) | **live plan**: the backlog (ops in the bridge, dev docs for Nexiy, Mac tab, MCP connectors in API mode, one host project, Mac dialogs, Nexiy off the UI thread, real Mac run), one item at a time, with a log |
 | [archive/](archive/) | finished plans, kept for history |
 
 Archive:
