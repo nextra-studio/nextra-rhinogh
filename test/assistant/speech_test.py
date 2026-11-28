@@ -62,8 +62,8 @@ try:
     # 4 the settings: connection in use, who does what
     js("var s=document.getElementById('settings'); if (s.hidden) { var g=document.getElementById('gear'); g.dispatchEvent(new PointerEvent('pointerdown',{button:0,bubbles:true})); } return 'ok';")
     time.sleep(1.5)
-    roles = js("var r=document.getElementById('rolesum'); var a=document.querySelector('.conn small.active'); return (a?a.textContent:'') + ' | ' + (r?r.textContent:'');")
-    check("4 settings: connection in use and who does what", "in use" in roles and "decides" in roles and "transcribes" in roles, roles)
+    roles = js("var c=document.getElementById('inuse'); return c ? c.innerText.replace(/\s+/g,' ') : 'no card';")   # U7: the "In use now" card
+    check("4 settings: connection in use and who does what", all(w.lower() in roles.lower() for w in ("In use now", "Connection", "Quick decides", "LLM chats", "Speech", "OpenAI")), roles)
 finally:
     t, m, p = (json.dumps(saved.get(k) or d) for k, d in (("t", "off"), ("m", ""), ("prefs", "")))
     cs(f'var i = Inst(); if (i != null) ((Eto.Forms.Form)i).Close(); Set("assistant_transcribe", {t}); Set("assistant_transcribe_model", {m}); Set("assistant_prefs", {p}); Console.WriteLine("restored");')

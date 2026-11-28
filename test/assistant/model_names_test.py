@@ -33,6 +33,8 @@ def check(name, cond, detail=""):
 
 def set_model(value, wait=25):
     js("var s=document.getElementById('settings'); if (s.hidden) { var g=document.getElementById('gear'); g.dispatchEvent(new PointerEvent('pointerdown',{button:0,bubbles:true})); } return 'ok';")
+    js("var t=document.querySelector('.stabs [data-tab=models]'); if (t) t.click(); return 'ok';")   # U7: the model fields are on the Models tab
+    time.sleep(0.4)
     time.sleep(1.2)
     js("var i=document.querySelector('[data-model=decision]'); i.value=" + json.dumps(value) + "; i.dispatchEvent(new Event('change')); return 'ok';")
     t0 = time.time()

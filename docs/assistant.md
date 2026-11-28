@@ -75,8 +75,12 @@ an AI works, and clicks pass through it while it moves; click it once it is back
 
 ## Set up the assistant
 
-Click Nexiy, choose **Set up the assistant…**, then the settings button (the sliders, top right of the panel). Under
-**Connection**, pick one of three ways:
+Click Nexiy, choose **Set up the assistant…**, then the settings button (the sliders, top right of the panel). Settings
+opens as a page of its own: **← Chat** (top left) or Esc takes you back to the chat. The **In use now** card on top always
+shows the connection and who does what, with which model; **change** next to a line opens the tab where it is set.
+
+On the **Connection** tab, pick one of three ways. Its three views (API keys, CLI, Desktop app) only show; **Use …**
+switches, and the one in use has a ✓. So you can add a key while a CLI is in use without changing anything else.
 
 | Way | Who does the thinking | You need |
 |---|---|---|
@@ -89,8 +93,8 @@ Click Nexiy, choose **Set up the assistant…**, then the settings button (the s
 ![Settings: API keys](img/assistant/settings-api-keys.png)
 
 1. Paste a key next to **OpenAI**, **Gemini**, **Claude** or **Jev** and press **Save**. **get a key** opens the provider's
-   key page.
-2. **Decides with:** the model that picks what to do in Quick mode (OpenAI, Gemini or Jev).
+   key page. If API keys are not in use yet, press **Use API keys**.
+2. On the **Models** tab, **Decides with:** the model that picks what to do in Quick mode (OpenAI, Gemini or Jev).
 3. **Chats with:** the model for LLM mode and for the parts a decision can't choose (OpenAI, Gemini or Claude). Jev only
    decides; it can't chat.
 
@@ -118,10 +122,12 @@ the CLI uses your own sign-in and subscription.
    | Gemini CLI | `npm install -g @google/gemini-cli` | the latest. With a Gemini key saved under API key, the CLI uses that key |
 
    Update an older one with the same `npm install -g …` command.
-2. In the panel: **CLI**, then pick the CLI. **Look for CLIs again** if you installed one with Rhino open.
-3. **Model** (optional): empty uses the CLI's default, for example `claude-sonnet-5-5`, `gpt-6-luna` or `gemini-3.8-flash`.
+2. In the panel: **Connection** tab, the **CLI** view, pick the CLI, then **Use CLI**. **Look for CLIs again** if you
+   installed one with Rhino open.
+3. **CLI model** (optional, Models tab): empty uses the CLI's default, for example `claude-sonnet-5-5`, `gpt-6-luna` or
+   `gemini-3.8-flash`.
 
-Quick mode still needs a decision key (API key tab). Without one, the panel stays in LLM mode.
+Quick mode still needs a decision key (API keys view). Without one, the panel stays in LLM mode.
 
 ### 3. Desktop app
 
@@ -184,21 +190,20 @@ Examples:
 
 ## Speech and who does what
 
-![Settings: the connection in use and who does what](img/assistant/settings-connection.png)
+![Settings: Voice](img/assistant/settings-voice.png)
 
-The settings show the connection **in use** (API key, CLI or Desktop app, ticked) and one line that says who does what. Each job can
-come from a different provider:
+Each job can come from a different provider; the **In use now** card shows the mix:
 
-- **Decides with** (Quick mode): OpenAI, Jev or Gemini.
-- **Chats with** (LLM mode): Claude, OpenAI or Gemini, or your CLI in CLI mode.
-- **Speech to text**: off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box: click to record,
-  click again to stop, and the words land in the box for you to check and send. (Windows; on a Mac the microphone is not available in
-  the panel yet.)
+- **Decides with** (Quick mode, Models tab): OpenAI, Jev or Gemini.
+- **Chats with** (LLM mode, Models tab): Claude, OpenAI or Gemini, or your CLI in CLI mode.
+- **Speech to text** (Voice tab): off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box:
+  click to record, click again to stop, and the words land in the box for you to check and send. While it records, a ring
+  around the button follows your voice; if it stays flat, the microphone hears nothing. A recording with only silence is
+  not sent ("Nothing was heard …"). OpenAI answers in about 2 s, Gemini can take 10–20 s. (Windows; on a Mac the microphone
+  is not available in the panel yet.)
 
 For example: Jev decides, Claude chats and OpenAI transcribes. Every model field takes any model name: type it, and it is checked
 with a tiny request ("works", or what to fix).
-
-![Speech to text and the models](img/assistant/settings-roles-speech.png)
 
 ## Pictures
 
@@ -218,18 +223,22 @@ snip (without the object names).
 
 ## Settings
 
-The settings button (sliders icon) opens the settings. They scroll.
+The settings button (sliders icon) opens the settings as a page of its own; **← Chat**, Esc or the settings button again
+takes you back. On top, **In use now**; below, five tabs (the open one is underlined):
 
-- **Connection:** API key, CLI or Desktop app (above).
-- **Models:** the decision model and the chat models.
-- **Decide at:** how sure the decision model must be before Quick acts (default 0.60). Below that, it asks you.
-- **Nexiy liveliness** and **Nexiy speed:** as in Nexiy's menu.
+| Tab | What you set there |
+|---|---|
+| **Models** | who decides (Quick) and who chats (LLM), each model's name, **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
+| **Connection** | API keys, CLI or Desktop app (above) |
+| **Voice** | speech to text: provider and model |
+| **Nexiy** | Nexiy's liveliness and speed, as in Nexiy's menu |
+| **Skills** | Nextra plug-ins, skills and connectors (below) |
 
-![Settings: Nexiy and plug-ins](img/assistant/settings-nexiy-plugins.png)
+![Settings: Models](img/assistant/settings-models.png)
 
 ## Skills, connectors and Nextra Design
 
-![Settings: skills and connectors](img/assistant/settings-skills-connectors.png)
+![Settings: Skills](img/assistant/settings-skills.png)
 
 - **Skills** are instructions LLM mode reads when a request needs them. Add one by a GitHub repository or marketplace URL,
   with **File…**, or drop a `.zip`, `.skill` or `.md` onto the panel. Skills from a web address update themselves (checked once
