@@ -105,7 +105,9 @@ namespace Nextra.Host
         static string Short(string s) => s.Length > 120 ? s.Substring(0, 120) + "…" : s;
 
         /// the default transcription model per provider (the person can type another in the settings)
-        public static string DefaultTranscribeModel(string provider) => provider == "gemini" ? "gemini-3.8-flash" : "gpt-4o-mini-transcribe";
+        /// the providers' own speech-to-text models (checked on their docs 2026-11-28, U10): OpenAI gpt-transcribe (gpt-4o-mini-transcribe,
+        /// gpt-4o-transcribe and whisper-1 shut down 2027-02-26); Gemini gemini-3.5-transcribe (a transcription model, not a chat model)
+        public static string DefaultTranscribeModel(string provider) => provider == "gemini" ? "gemini-3.5-transcribe" : "gpt-transcribe";
 
         /// Speech to text for the panel's microphone (user 2026-11-28): the recorded audio goes straight to the chosen provider with
         /// the person's key. OpenAI: /audio/transcriptions (multipart). Gemini: generateContent with the audio inline. Returns the text,
@@ -136,6 +138,21 @@ namespace Nextra.Host
             }
             else
             {
+              if (model.IndexOf("transcribe", StringComparison.OrdinalIgnoreCase) >= 0)
+              {
+                // Gemini's transcription models: the Interactions API, the audio inline (no instruction: the model only transcribes)
+                req = new HttpRequestMessage(HttpMethod.Post, GeminiNative + "interactions");
+                req.Headers.Add("x-goog-api-key", key);
+                var ib = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["model"] = model,
+                    ["input"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["type"] = "audio", ["data"] = Convert.ToBase64String(audio), ["mime_type"] = mime }),
+                };
+                req.Content = new StringContent(ib.ToJsonString(), Encoding.UTF8, "application/json");
+              }
+              else
+              {
+                // a general Gemini model typed by the person: generateContent with the instruction
                 req = new HttpRequestMessage(HttpMethod.Post, GeminiNative + "models/" + Uri.EscapeDataString(model) + ":generateContent");
                 req.Headers.Add("x-goog-api-key", key);
                 var body = new System.Text.Json.Nodes.JsonObject
@@ -148,6 +165,7 @@ namespace Nextra.Host
                     }),
                 };
                 req.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+              }
             }
             using (req)
             {
@@ -166,6 +184,11 @@ namespace Nextra.Host
                             ((int)res.StatusCode == 404 || (msg ?? "").IndexOf("model", StringComparison.OrdinalIgnoreCase) >= 0 ? $". Check the transcription model name \"{model}\" in the settings." : ""));
                     }
                     if (provider == "openai") return ((string)j?["text"] ?? "").Trim();
+                    // the Interactions API: the text parts of the model's output step
+                    if (j?["steps"] is System.Text.Json.Nodes.JsonArray steps)
+                        return string.Join(" ", steps.Where(st => (string)st?["type"] == "model_output")
+                            .SelectMany(st => (st?["content"] as System.Text.Json.Nodes.JsonArray) ?? new System.Text.Json.Nodes.JsonArray())
+                            .Where(c => (string)c?["type"] == "text").Select(c => ((string)c?["text"] ?? "").Trim()).Where(t => t.Length > 0)).Trim();
                     // Gemini: every text part of the answer (not only the first), never a thought; an empty answer says why
                     var cand = j?["candidates"]?[0];
                     var parts = (cand?["content"]?["parts"] as System.Text.Json.Nodes.JsonArray) ?? new System.Text.Json.Nodes.JsonArray();

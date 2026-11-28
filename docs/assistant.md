@@ -197,8 +197,8 @@ Each job can come from a different provider; the **In use now** card shows the m
 - **Decides with** (Quick mode, Models tab): OpenAI, Jev or Gemini.
 - **Chats with** (LLM mode, Models tab): Claude, OpenAI or Gemini, or your CLI in CLI mode.
 - **Speech to text** (Voice tab): off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box.
-  OpenAI answers in about 2 s; Gemini can take 10–20 s and sometimes writes words into a quiet stretch. (Windows; on a Mac
-  the microphone is not available in the panel yet.)
+  The default models are the providers' own speech-to-text models, `gpt-transcribe` (OpenAI) and `gemini-3.5-transcribe`
+  (Gemini); both answer in about 1–2 s. (Windows; on a Mac the microphone is not available in the panel yet.)
 - **Voice mode** (Voice tab):
   - **Push to talk** (default): hold the microphone button while you speak and let go; or click once to start and again to
     stop. The words land in the box for you to check and send. While it records, a ring around the button follows your
