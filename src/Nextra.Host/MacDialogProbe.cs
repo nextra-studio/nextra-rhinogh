@@ -172,7 +172,7 @@ namespace Nextra.Host
                 Done.Reset();
                 ObjC.PerformOnMain(Runner(), ObjC.Sel("nxRun:"));
                 timedOut = !Done.Wait(1500);
-                _job = null;
+                Interlocked.Exchange(ref _job, null);
                 if (error != null) throw error;
                 return timedOut ? null : result;
             }
@@ -186,7 +186,9 @@ namespace Nextra.Host
             if (cls == IntPtr.Zero)
             {
                 cls = ObjC.objc_allocateClassPair(ObjC.Class("NSObject"), "NxDialogRunner", IntPtr.Zero);
-                _callback = (self, cmd, arg) => { try { _job?.Invoke(); } finally { Done.Set(); } };
+                // the job is taken, not read: a late callback from a call that timed out runs the next call's job once, and
+                // that call's own callback then finds nothing to do (a Dismiss never acts twice)
+                _callback = (self, cmd, arg) => { try { Interlocked.Exchange(ref _job, null)?.Invoke(); } finally { Done.Set(); } };
                 ObjC.class_addMethod(cls, ObjC.Sel("nxRun:"), Marshal.GetFunctionPointerForDelegate(_callback), "v@:@");
                 ObjC.objc_registerClassPair(cls);
             }
