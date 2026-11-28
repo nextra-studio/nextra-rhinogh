@@ -76,5 +76,6 @@ try:
     check("4 + starts over: the chat is cleared", "make a 100 x 100 x 100 box" not in after, after[-120:])
 finally:
     m, p = json.dumps(saved.get("mode") or "api"), json.dumps(saved.get("prefs") or "")
-    cs(f'Set("assistant_mode", {m}); Set("assistant_prefs", {p}); if (Inst() != null) {{ var f = (Eto.Forms.Form)Inst(); f.Close(); }} Console.WriteLine("restored");')
+    # close the page first (it saves its settings while it lives), then put back what was there
+    cs(f'if (Inst() != null) {{ var f = (Eto.Forms.Form)Inst(); f.Close(); }} Set("assistant_mode", {m}); Set("assistant_prefs", {p}); Console.WriteLine("restored");')
 print("ALL PASS" if not fails else f"{len(fails)} FAIL: {fails}")
