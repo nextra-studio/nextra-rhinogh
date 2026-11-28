@@ -5,7 +5,10 @@ One click must always end with the panel in sight:
   C  panel open, Rhino in front                    -> one click closes it
   D  a click that wobbles 3 px                     -> still a click (not a drag)
 Nexiy is set to Calm during the test (no roaming) and put back afterwards.
-usage: python test/assistant/click_test.py"""
+usage: python test/assistant/click_test.py          real clicks (needs Nexiy's corner uncovered; SKIP otherwise)
+       python test/assistant/click_test.py --post   clicks posted to Nexiy's window instead (diagnostic only: WPF handles posted
+                                                    mouse messages only while Rhino is the active program, so this mode cannot
+                                                    test A / B; use real clicks with Nexiy's corner uncovered)"""
 import ctypes, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
 import nx  # noqa: E402
@@ -42,7 +45,24 @@ def panel():
     return json.loads(N.cs(PANEL).strip().splitlines()[-1])
 
 
+POST = "--post" in sys.argv
+HWND = None
+
+
+def post_click(wobble=0):
+    """WM_LBUTTONDOWN / (MOUSEMOVE) / WM_LBUTTONUP straight into Nexiy's window, at its centre (client pixels)"""
+    r = ctypes.wintypes.RECT(); u32.GetClientRect(HWND, ctypes.byref(r))
+    x, y = (r.right - r.left) // 2, int((r.bottom - r.top) * 0.6)
+    lp = lambda a, b: (b << 16) | (a & 0xFFFF)
+    # a real mouse always moves onto the window first; WPF drops a button press that comes without one
+    u32.PostMessageW(HWND, 0x0200, 0, lp(x - 1, y)); time.sleep(0.05); u32.PostMessageW(HWND, 0x0200, 0, lp(x, y)); time.sleep(0.05)
+    u32.PostMessageW(HWND, 0x0201, 1, lp(x, y)); time.sleep(0.05)
+    if wobble: u32.PostMessageW(HWND, 0x0200, 1, lp(x + wobble, y + wobble)); time.sleep(0.05)
+    u32.PostMessageW(HWND, 0x0202, 0, lp(x + wobble, y + wobble))
+
+
 def click(x, y, wobble=0):
+    if POST: return post_click(wobble)
     u32.SetCursorPos(x, y); time.sleep(0.05)
     u32.mouse_event(0x0002, 0, 0, 0, 0)          # left down
     if wobble: time.sleep(0.03); u32.SetCursorPos(x + wobble, y + wobble); time.sleep(0.03)
@@ -113,9 +133,12 @@ cx, cy = int((s["x"] + s["w"] / 2) * sc), int((s["y"] + s["h"] * 0.6) * sc)
 if s["open"]:
     click(cx, cy); time.sleep(1.2)
 
+import ctypes.wintypes
+if POST:
+    HWND = int(N.cs('Console.WriteLine(win.NativeHandle.ToInt64());').strip().splitlines()[-1])
 np = other_in_front()
 try:
-    c0 = covered(cx, cy)
+    c0 = None if POST else covered(cx, cy)
     if c0:
         print(f"SKIP: Nexiy's corner is covered by '{c0}' (move that window off Rhino's bottom-right corner and run again)")
         raise SystemExit(2)
@@ -126,11 +149,14 @@ try:
     b = panel(); check("B open + other program in front: one click shows it (not closed)", b["open"] and b["shown"], b)
     np2.kill()
     time.sleep(0.8)
-    click(cx, cy); time.sleep(1.5)
-    c = panel(); check("C open + Rhino in front: one click closes", not c["open"], c)
+    if not POST:
+        click(cx, cy); time.sleep(1.5)
+        c = panel(); check("C open + Rhino in front: one click closes", not c["open"], c)
+    else:
+        N.cs('var P = asm.GetType("Nextra.Host.AssistantPanel"); P.GetMethod("Toggle", BF).Invoke(null, null); Console.WriteLine("closed");'); time.sleep(1)
     click(cx, cy, wobble=3); time.sleep(1.5)
     d = panel(); check("D a click that wobbles 3 px is a click", d["open"], d)
-    if d["open"]: click(cx, cy); time.sleep(1.2)
+    if d["open"]: N.cs('var P = asm.GetType("Nextra.Host.AssistantPanel"); P.GetMethod("Toggle", BF).Invoke(null, null); Console.WriteLine("closed");'); time.sleep(1.2)
 finally:
     np.kill()
     set_level(old_level)
