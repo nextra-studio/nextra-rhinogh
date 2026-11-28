@@ -48,6 +48,9 @@ Known limits (not plan items; documented in `dev/guide/03_tools.md`):
   RhinoCommon's geometry calls take no cancellation. A script that loops is stopped; a single slow call is not.
 ## Backlog (open) — live plan: [2026-11-28_backlog.md](2026-11-28_backlog.md), worked one item at a time with a log
 
+- [x] "delete all layers except for Default" deleted Default (user, 16:39; it was the latest 0.2.3): exclusions are read now, and an
+  edit never acts on what was excluded. 12/12 new exclusion cases on three deciders (dev build; next release).
+
 Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
@@ -58,3 +61,53 @@ Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] Dev docs: a chapter on Nexiy and the assistant host side (`guide/01_architecture.md` and `guide/05_internals.md` do not cover them yet; `guide/02_file_map.md` lists the files).
 
 Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back; pictures with markup; chat follows its end; one click opens the panel.
+
+
+## Additional
+- add transcribe gpt and gemini option and when its selected or setup then microphone mark comeup and usre can use it as well. and because of this is it possbile to mix so transcribe is gpt and decision is jev and chatmode is claude or so on? so setting panel need to be changed well ui cuz now also not really clear cli and apikey tab and the current tab is the selected but its not really clear now. fix
+- when close the chatpanel then conv is gone, but keep it and once user + then all finish and reset plz. 
+- model name input part user can select defalt but its always changing so usre can also put string from the website or whatever and it should work well as well. the model name strings. and current model picking is notreally clear, fix that. if user put something whihc is not correct string or cli then the model is not there then retur nthat error in a clear way and say to user what to check what to do well.
+- desiion api, can consider parallel exexution or decision to speedup?
+- check decision api with these examples as well:
+    - delete all layers except for one
+    - create a layer
+    - put material to the layer
+    - all layer should have differnt material
+    - all layer should have differnt colour
+    - move point
+    - selected polyline into line
+    - make this surface into planer
+    - make timber skyscraper
+    - select all vertical element
+    - free form surface create
+    - move the all control points so that all the walls and columns end align at z=0
+    - boundary surface to the slanted buidling as facade walls create.
+    - cut this building at 4m (clipping plane)
+    - camera move to perpendicular to the selected surface
+    - show top view only
+    - show render view
+    - clipping plane to the slanted plane.
+    - connect all the lines of the building(assuming few cont acutally connected well beam column or so on tolerance issues as well)
+    - get centerline from brep
+    - from ifc added model (brep) into struurral model line and surface plz. with grids.
+
+
+    nextra.design
+    - assing IP200 to all polyline
+    - assing material to polyline
+    - select member with IP200
+    - select member with end release pin
+    - change all beams end release into pin
+    - run anlaysis and find select the critical member
+    - add member to make the strucure rigid, just one member to optimize the strucure
+    - optimize all the member sections
+    - add load dl1kpa sdl 2kpa ll1.75kpa
+    - add wind load in 0 and 90 degree
+    - add snow load on roof
+    - add support at the bottom of the columns
+    - create studs wall and run analysis and find the deflection, 3 storey studs wall
+    - create clt walls 10m and find optimal thickness of the clt
+    - floor timber deflectin and vibration check well all and make section that pass these
+    - make section that pass only uls
+    - from floor plan and elevation pdf(find some example online), assing add columns beams walls reasonable one and assing material seciton and do seciton optimzation timber case and rc case then compare mki.
+    - from floor plan pdf, create exact strucurla model and run analysis nad optimzatio nas well.
