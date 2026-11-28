@@ -163,8 +163,17 @@ namespace Nextra.Host
                         throw new InvalidOperationException($"{KeyStore.Label(provider)} refused ({(int)res.StatusCode}): {Short(Mask(msg))}" +
                             ((int)res.StatusCode == 404 || (msg ?? "").IndexOf("model", StringComparison.OrdinalIgnoreCase) >= 0 ? $". Check the transcription model name \"{model}\" in the settings." : ""));
                     }
-                    var said = provider == "openai" ? (string)j?["text"] : (string)j?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"];
-                    return (said ?? "").Trim();
+                    if (provider == "openai") return ((string)j?["text"] ?? "").Trim();
+                    // Gemini: every text part of the answer (not only the first), never a thought; an empty answer says why
+                    var cand = j?["candidates"]?[0];
+                    var parts = (cand?["content"]?["parts"] as System.Text.Json.Nodes.JsonArray) ?? new System.Text.Json.Nodes.JsonArray();
+                    var said = string.Join(" ", parts.Where(p => p?["thought"] == null || !(bool)p["thought"]).Select(p => ((string)p?["text"] ?? "").Trim()).Where(t => t.Length > 0));
+                    if (said.Length == 0)
+                    {
+                        var why = (string)cand?["finishReason"] ?? (string)j?["promptFeedback"]?["blockReason"];
+                        if (!string.IsNullOrEmpty(why) && why != "STOP") throw new InvalidOperationException($"Gemini gave no words (reason: {why})");
+                    }
+                    return said.Trim();
                 }
             }
         }
