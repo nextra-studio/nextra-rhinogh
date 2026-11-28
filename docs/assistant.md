@@ -207,6 +207,12 @@ Each job can come from a different provider; the **In use now** card shows the m
     computer) hears where each request starts and ends; after about a second of quiet the words are shown as your message
     and sent. Listening pauses while Nexiy works and stops when you click the microphone again or close the panel.
   - Numbers you say become digits ("one hundred by two hundred" → "100 by 200"), so Quick can read them.
+- **Voice details** (Voice tab): **Send what you said at once** (hands-free; off: the words wait in the box), the **pause that
+  ends a request** (0.6–2.5 s, default 1 s), the detector's **sensitivity** (low ignores more background, high hears quiet
+  speech), and the microphone's **noise suppression**, **echo cancellation** and **automatic volume** (each on by default).
+- **Who does what, at a glance:** next to Quick / LLM the panel shows one small chip per provider with its jobs, e.g.
+  "OpenAI decides chats voice" or "Jev decides" + "Claude chats". The job of the mode you are in is highlighted; hover for
+  the exact models; click to open Settings > Models.
 
 For example: Jev decides, Claude chats and OpenAI transcribes. Every model field takes any model name: type it, and it is checked
 with a tiny request ("works", or what to fix).

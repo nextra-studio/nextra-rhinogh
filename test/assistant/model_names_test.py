@@ -1,5 +1,5 @@
 """Model names in the panel's settings (user 2026-11-28): any model name can be typed; a wrong one is refused with a clear message
-and not saved; a right one says "works"; the header shows the models in use. Live Rhino, the real page, API-key mode.
+and not saved; a right one says "works"; the header says who does which job (the models in its tooltips). Live Rhino, the real page, API-key mode.
 usage: python test/assistant/model_names_test.py"""
 import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
@@ -56,8 +56,9 @@ try:
     check("... and not saved", "gpt-6-lunaa" not in saved, saved[:120])
     good = set_model("gpt-6-luna")
     check("a right model name says works", good == "works", good)
-    who = js("return document.getElementById('who').textContent;")
-    check("the header shows the model in use", "gpt-6-luna" in who, who)
+    # U8: the header says who does which job; the exact model is in each chip's tooltip
+    who = js("return document.getElementById('who').textContent + ' | ' + [...document.querySelectorAll('#who .rolechip')].map(function(c){return c.title;}).join(' / ');")
+    check("the header shows who decides and the model in use", "decides" in who and "gpt-6-luna" in who, who)
 finally:
     # the page saves its settings while it lives: close it, then put back the settings it found
     cs('var i = Inst(); if (i != null) ((Eto.Forms.Form)i).Close(); Cfg.GetMethod("Set", BF).Invoke(null, new object[]{ "assistant_prefs", System.Text.Json.Nodes.JsonValue.Create(' + json.dumps(before) + ') }); Console.WriteLine("restored");')
