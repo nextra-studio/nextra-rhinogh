@@ -19,6 +19,9 @@ var BF = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlag
 var inst = T.GetField("_instance", BF).GetValue(null);
 var win = (Eto.Forms.Window)inst;
 object F(string n) => T.GetField(n, BF).GetValue(inst);
+// Nexiy runs on its own thread (B7): its window is read through ScreenBounds (kept for other threads) or on its thread
+Eto.Drawing.Rectangle NB() => (Eto.Drawing.Rectangle)(T.GetProperty("ScreenBounds", BF).GetValue(null) ?? new Eto.Drawing.Rectangle());
+long NexiyHandle() { long h = 0; var done = new System.Threading.ManualResetEventSlim(); Action a = () => { h = win.NativeHandle.ToInt64(); done.Set(); }; asm.GetType("Nextra.Host.PlatformQuirks").GetMethod("OnNexiy", BF).Invoke(null, new object[]{ a }); done.Wait(2000); return h; }
 '''
 
 
@@ -37,7 +40,7 @@ except Exception: pass
 
 PANEL = r'''var P = asm.GetType("Nextra.Host.AssistantPanel");
 Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { open = (bool)P.GetProperty("IsOpen").GetValue(null), shown = (bool)P.GetProperty("Shown").GetValue(null),
-  x = win.Location.X, y = win.Location.Y, w = win.Size.Width, h = win.Size.Height, level = (int)F("_level"),
+  x = NB().X, y = NB().Y, w = NB().Width, h = NB().Height, level = (int)F("_level"),
   scale = (double)Rhino.UI.RhinoEtoApp.MainWindow.Screen.LogicalPixelSize }));'''
 
 
@@ -135,7 +138,7 @@ if s["open"]:
 
 import ctypes.wintypes
 if POST:
-    HWND = int(N.cs('Console.WriteLine(win.NativeHandle.ToInt64());').strip().splitlines()[-1])
+    HWND = int(N.cs('Console.WriteLine(NexiyHandle());').strip().splitlines()[-1])
 np = other_in_front()
 try:
     c0 = None if POST else covered(cx, cy)
