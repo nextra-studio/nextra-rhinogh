@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.2** (2026-11-20). Yak (Windows + Mac) and GitHub release `v0.2.2` (Latest).
+Latest release: **0.2.3** (2026-11-28) on GitHub (`v0.2.3`, Latest). Yak still has 0.2.2: pushing the two 0.2.3 `.yak` files is open.
 
 ## Releases
 
@@ -13,6 +13,7 @@ Latest release: **0.2.2** (2026-11-20). Yak (Windows + Mac) and GitHub release `
 | 0.2.0 | 2026-11-20 | **Nexiy** replaces the dot; the optional **assistant** (API key / CLI / desktop app; Quick and LLM modes); skills and connectors; `ops` typed function menu (engine tool) |
 | 0.2.1 | 2026-11-20 | pictures in the chat (snip, draw, paste / attach / drop); one click on Nexiy opens the assistant; Ctrl+C/V in the panel |
 | 0.2.2 | 2026-11-20 | before setup the panel shows the settings only; CLI model dropdown; Claude tool schemas; Nexiy floats only over Rhino |
+| 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks. GitHub release; not on Yak yet |
 
 ## Done (by area)
 
@@ -28,8 +29,8 @@ Latest release: **0.2.2** (2026-11-20). Yak (Windows + Mac) and GitHub release `
 
 ## Open
 
-From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedback.md](archive/2026-11-28_nexiy-feedback.md)), **done in the dev build
-2026-11-28, not released yet** (draft notes `dist/release-notes-0.2.3.md`):
+From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedback.md](archive/2026-11-28_nexiy-feedback.md)), **done and released as
+0.2.3 on GitHub (2026-11-28)**:
 - [x] Several items in one request: 12/12 for every decider (was 2/12). Overall 26 sequences: 2–6 → 26 of 26 for every decider (clean runs on the final build).
 - [x] Follow-ups: 10/10 for every decider (was 0/10).
 - [x] Resolve before asking (memory, selection, object sizes; no "which function?" questions when a chat model can read).
@@ -38,7 +39,9 @@ From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedbac
 - [x] A chat model's Python could freeze Rhino: the assistant's scripts now run under a 90 s time guard.
 - [x] Python `run` from any client (Claude, ChatGPT, CLIs, the assistant) has a time guard: config `run_guard_s`, default 120 s.
 - [ ] One long native call (a huge boolean) inside a script still runs to its end; only a cancellable RhinoCode run would stop it.
-- [ ] Release 0.2.3 (both .yak, GitHub release) and publish the journal post: the user's call.
+- [x] GitHub release v0.2.3 (both .yak, plug-in ZIPs, .mcpb, setup script), 2026-11-28.
+- [ ] Yak push of the two 0.2.3 `.yak` files (`dist/…-win.yak`, `mac/dist/…-mac.yak`): the user's call.
+- [ ] Website: merge nextra-site branch `journal-nexiy-review-2026-11-28` (review post, new Nexiy GIFs) and deploy; optionally `update-rhinogh-docs.mjs` for the how-to: the user's call.
 
 Carried over from the archived build checklist and the Nexiy plan:
 - [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
