@@ -26,7 +26,7 @@ the portability scan, the packaging and the output folder `mac/out/`.
 
 | Windows feature | Mac behaviour |
 |---|---|
-| Dialog detection/dismiss (user32 + UI Automation) | not available: a blocked Rhino shows as a timeout, and `dismiss_dialog` asks the user to answer the dialog in Rhino |
+| Dialog detection/dismiss (user32 + UI Automation) | `MacDialogProbe.cs` (since 2026-11-28): Rhino's modal window and sheets through the Objective-C runtime (title, labels, buttons; Cancel / Esc button, else abort the modal session or close). Compiled and scanned, **not yet run on a Mac** |
 | Switching off Eto.Wpf's blur-behind on the transparent dot (`WindowsQuirks.cs`) | not needed (no-op) |
 
 Everything else is the same code as on Windows: the status dot and the Grasshopper canvas dot (Eto), the clipboard,
@@ -75,7 +75,11 @@ release asset only gets the fix with the next release that rebuilds it.
    - `run` with a 1-line Python script
    - open Grasshopper, then `gh_edit` with `n = Number Slider`
    - `view {target:'gh'}`
-6. Logs: `~/Library/Application Support/NextraRhinoGh/logs/`.
+6. Dialogs (MacDialogProbe.cs, never run on a Mac before): in Rhino open a modal dialog (e.g. `Options`) and leave it open,
+   then ask Claude for `query {scope:'status'}`: it should name the dialog (title, text, buttons). Then
+   `query {scope:'status', dismiss_dialog:true}`: the dialog should close as if Cancel was pressed. Note what it said if not; also whether Rhino
+   stayed responsive (the probe waits at most 1.5 s for Rhino's main thread).
+7. Logs: `~/Library/Application Support/NextraRhinoGh/logs/`.
 
 ## Building
 

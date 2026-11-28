@@ -222,7 +222,7 @@ it up. How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
 The Mac version is new. Everything above works the same, with these differences:
 
 - **Nexiy and the assistant:** the same as on Windows (keys in the Keychain), but not yet confirmed on a real Mac. Type `NextraRhinoGh` any time to see the state on the command line.
-- **Dialogs.** If a Rhino dialog is open, the AI cannot see or close it. It may just wait. Answer the dialog in Rhino yourself.
+- **Dialogs.** The plug-in now looks for a Rhino dialog that blocks the work (its title, text and buttons) and can cancel it, as on Windows. This part has not been tried on a real Mac yet: if the AI just waits, answer the dialog in Rhino yourself.
 - **Your folder** is `~/Library/Application Support/NextraRhinoGh` (Windows: `%APPDATA%\NextraRhinoGh`). The `NextraRhinoGhFolder` command opens it in Finder.
 
 Something not working on your Mac? Please [open an issue](https://github.com/nextra-studio/nextra-rhinogh/issues). Include what the `NextraRhinoGh` command shows.

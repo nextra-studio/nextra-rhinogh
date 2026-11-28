@@ -57,7 +57,8 @@ the current checkout, and the bytes are identical. It was run before and after t
 |---|---|
 | `src/Directory.Build.props` (`net7.0` part) | `NEXTRA_MAC`, output `mac/out/<Config>/`, obj `obj/mac/<Config>/`, `RhinoCodeDll` path (Windows default `C:\Program Files\Rhino 8\System\Rhino.Runtime.Code.dll`; Mac/Linux: pass `-p:RhinoCodeDll=…` or put it in `mac/refs/`) |
 | `src/Nextra.Host/Nextra.Host.csproj` | `net7.0`: leaves out `DialogProbe.cs`, `WindowsQuirks.cs`, `WindowsSecrets.cs`; Windows leaves out `MacPlatform.cs`. RhinoCommon + Grasshopper NuGet 8.0.23304 on both (→ Yak tag `rh8_0`; brings Eto 2.7 + Rhino.UI) |
-| `src/Nextra.Host/MacPlatform.cs` | the Mac stand-ins: `DialogProbe` (reports nothing), `PlatformQuirks` (no-ops, the system's screen capture), `PlatformSecrets` (Keychain), `MacShell.Reveal` (Finder `open`) |
+| `src/Nextra.Host/MacDialogProbe.cs` | Mac `DialogProbe` (2026-11-28, B6): Rhino's modal window and attached sheets through the Objective-C runtime (P/Invoke to libobjc; AppKit on the main thread via a registered class and performSelectorOnMainThread in the modal run-loop mode, 1.5 s limit); text = title, labels, buttons; close = Esc / Cancel button, else abort the modal session or close the window; then a re-check. **Not yet run on a Mac** |
+| `src/Nextra.Host/MacPlatform.cs` | the Mac stand-ins: `PlatformQuirks` (no-ops, the system's screen capture), `PlatformSecrets` (Keychain), `MacShell.Reveal` (Finder `open`) |
 | `src/Nextra.Engine/Nextra.Engine.csproj` | `net7.0`: **all** engine sources, unchanged; RhinoCommon + Grasshopper NuGet 8.36.26296.17001 (keep equal to the Windows engine's Rhino) instead of the local Rhino install |
 | `mac/GrasshopperApiRefs.props` | imported by both projects for `net7.0`: Grasshopper's API types (WinForms canvas/menus, System.Drawing) from `Microsoft.WindowsDesktop.App.Ref 7.0.20`, **compile-only** |
 | `mac/tools/PortScan/` | metadata checker: `refs` lists assembly refs + P/Invokes, `check` fails on Windows-only ones |
@@ -74,7 +75,7 @@ the current checkout, and the bytes are identical. It was run before and after t
 | status dot over Rhino (`StatusDot.cs`) | **same Eto code** | **same Eto code** (not yet seen on a real Mac) |
 | status dot on the GH canvas (`GhDot.cs`) | **same code** (Grasshopper canvas API, Eto timer) | **same code** (not yet seen on a real Mac) |
 | `CopyBridgePath` clipboard | **Eto** `Clipboard` | **Eto** `Clipboard` |
-| dialog detection / `dismiss_dialog` (`DialogProbe.cs`) | user32 + UI Automation | not available: a blocked Rhino is a plain timeout; dismiss says "answer the dialog in Rhino" (deliberate exception: no UI library can read another window's contents) |
+| dialog detection / `dismiss_dialog` (`DialogProbe.cs`) | user32 + UI Automation | `MacDialogProbe.cs`: Objective-C runtime, Rhino's own windows (no Accessibility permission needed); not yet run on a Mac (deliberate exception: no UI library can read another window's contents) |
 | Eto.Wpf blur-behind on transparent windows (`WindowsQuirks.cs`) | switched off after the dot is shown | not needed |
 | `NextraRhinoGhFolder` | `explorer.exe` | `/usr/bin/open` |
 | data folder (`Server.AppDir`) | `%APPDATA%\NextraRhinoGh` | `~/Library/Application Support/NextraRhinoGh` (fixed path, see §4) |
@@ -161,8 +162,8 @@ If you bump the Windows engine's Rhino, change the `net7.0` RhinoCommon/Grasshop
 
 ## 9. Ideas for later
 
-- Dialog detection on Mac: macOS Accessibility API (needs a permission prompt).
-- Once proven on a real Mac: one multi-targeted host project instead of `src/` + `mac/` projects.
+- ~~Dialog detection on Mac~~ written 2026-11-28 (B6, `MacDialogProbe.cs`), waiting for the first real-Mac test.
+- ~~One multi-targeted host project~~ done 2026-11-28 (B5).
 
 ## 10. Eto UI: one implementation for Windows and Mac (branch `eto-ui`, 2026-11-13)
 

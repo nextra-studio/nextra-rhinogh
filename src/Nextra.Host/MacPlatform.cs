@@ -4,19 +4,10 @@ using System.Diagnostics;
 
 namespace Nextra.Host
 {
-    /// The only Mac stand-ins left. The status dot, the Grasshopper canvas dot and the clipboard are shared code (Eto)
-    /// and compile on Mac unchanged; only DialogProbe.cs is excluded from the Mac build.
+    /// The Mac stand-ins for the Windows-only files (WindowsQuirks.cs, WindowsSecrets.cs). The status dot, the panel, the
+    /// Grasshopper canvas dot and the clipboard are shared code (Eto) and compile on Mac unchanged.
 
-    /// Windows reads blocking dialogs of Rhino through user32 / UI Automation; no UI library can read another window's
-    /// contents, and macOS would need the Accessibility API (with a permission prompt). Until then: report nothing, so a
-    /// busy Rhino shows up as a plain timeout instead of a dialog description. Deliberate, documented exception.
-    static class DialogProbe
-    {
-        public static IntPtr MainHandle;
-        public static string Describe() => null;
-        public static string AutoDismiss() => null;
-        public static string Dismiss() => "dialog detection is not available on Mac — ask the user to answer the dialog in Rhino";
-    }
+    /// Rhino's blocking dialogs on a Mac: MacDialogProbe.cs (the Objective-C runtime; Windows: DialogProbe.cs).
 
     /// Windows undoes an Eto.Wpf blur-behind here (src/Nextra.Host/WindowsQuirks.cs). Eto on Mac has no such quirk.
     static class PlatformQuirks
