@@ -66,6 +66,7 @@ These files are also served to any non-Claude LLM through `query {scope:'docs'}`
 | `KeyStore.cs` + `WindowsSecrets.cs` | 140 | API keys: Windows DPAPI (current user); Mac Keychain stand-in |
 | `DecisionApiDialog.cs` | 170 | `NextraDecisionApi` command: key dialog, check keys |
 | `CliRunner.cs` | 380 | CLI mode: runs the person's own AI command-line tool and streams its steps to the panel |
+| `McpClients.cs` | 250 | the person's MCP connectors for API mode: a small stdio MCP client (start, tools/list, tools/call, restart, stop) |
 | `SkillStore.cs` | 280 | skills and connectors the panel can use |
 | `Snip.cs` | 160 | screen snip for pictures in the chat |
 | `WindowsQuirks.cs` | 390 | Windows-only window details (no DWM blur, acrylic backdrop, click-through, app-in-front, the panel's secure page address and microphone permission); Mac stand-ins in `mac/` |

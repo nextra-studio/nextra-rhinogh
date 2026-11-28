@@ -56,7 +56,7 @@ Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
 - [ ] **L9** later: Mac dialog detection; one multi-targeted host project.
 - [ ] Nexiy keeps moving while Rhino is busy (draw it off the UI thread; Mac needs a helper process).
-- [ ] MCP connectors in API mode (a small MCP client in the plug-in), not only in CLI mode.
+- [x] MCP connectors in API mode: a small stdio MCP client in the plug-in (`McpClients.cs`), one `connector` tool in LLM mode (B4, 2026-11-28; tests 10/10 + 3/3, regression 239/239). Remote URL servers not yet.
 - [x] `ops` through the MCP bridge (7th tool; 2026-11-28, regression 239/239). Ships with the next release.
 - [x] Dev docs: a chapter on Nexiy and the assistant host side: [guide/09_nexiy_assistant.md](../guide/09_nexiy_assistant.md) (B2, 2026-11-28).
 

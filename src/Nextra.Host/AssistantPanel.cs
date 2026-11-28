@@ -291,6 +291,7 @@ namespace Nextra.Host
                 case "assistantSet":
                     foreach (var k in new[] { "mode", "decider", "chat", "cli", "cli_model", "transcribe", "transcribe_model" })
                         if (m[k] != null) Config.Set("assistant_" + k, (string)m[k]);
+                    if (m["mode"] != null && (string)m["mode"] != "api") McpClients.StopAll();   // CLI mode hands the connectors to the CLI
                     Config.Set("assistant_enabled", true);
                     Reply(id, "{}");
                     break;
@@ -404,16 +405,19 @@ namespace Nextra.Host
                     {
                         var cargs = (m["args"] as JsonArray)?.Select(x => (string)x).ToList() ?? new System.Collections.Generic.List<string>();
                         Connectors.Add((string)m["name"], (string)m["command"], cargs, null);
+                        McpClients.StopAll();
                         Reply(id, "{\"ok\":true}");
                     }
                     catch (Exception e) { Reply(id, new JsonObject { ["ok"] = false, ["text"] = e.Message }.ToJsonString()); }
                     break;
                 case "connectorRemove":
                     Connectors.Remove((string)m["name"]);
+                    McpClients.StopAll();
                     Reply(id, "{}");
                     break;
                 case "connectorToggle":
                     Connectors.Toggle((string)m["name"], (bool?)m["enabled"] ?? true);
+                    McpClients.StopAll();
                     Reply(id, "{}");
                     break;
                 case "openUrl":
@@ -533,6 +537,25 @@ namespace Nextra.Host
                         try { var text = await AiProxy.Transcribe(provider, model, Convert.FromBase64String(b64), mime).ConfigureAwait(false); r = new JsonObject { ["ok"] = true, ["text"] = text }; }
                         catch (Exception e) { r = new JsonObject { ["ok"] = false, ["text"] = e.Message }; }
                         Reply(id, r.ToJsonString());
+                    });
+                    break;
+                }
+                case "mcpTools":
+                    // the connectors' tools for API mode (LLM mode with the person's keys); off the UI thread: a start can take a while
+                    Task.Run(async () =>
+                    {
+                        try { Reply(id, new JsonObject { ["ok"] = true, ["tools"] = await McpClients.ToolsAsync().ConfigureAwait(false) }.ToJsonString()); }
+                        catch (Exception e) { Reply(id, new JsonObject { ["ok"] = false, ["text"] = e.Message }.ToJsonString()); }
+                    });
+                    break;
+                case "mcpCall":
+                {
+                    string server = (string)m["server"], ctool = (string)m["tool"];
+                    var cargs = m["args"] is JsonObject ao ? JsonNode.Parse(ao.ToJsonString()) as JsonObject : new JsonObject();
+                    Task.Run(async () =>
+                    {
+                        try { Reply(id, (await McpClients.CallAsync(server, ctool, cargs).ConfigureAwait(false)).ToJsonString()); }
+                        catch (Exception e) { Reply(id, new JsonObject { ["ok"] = false, ["text"] = e.Message }.ToJsonString()); }
                     });
                     break;
                 }

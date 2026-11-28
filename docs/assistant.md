@@ -235,7 +235,9 @@ The settings button (sliders icon) opens the settings. They scroll.
   with **File…**, or drop a `.zip`, `.skill` or `.md` onto the panel. Skills from a web address update themselves (checked once
   a day); **Check for skill updates** checks now. Switch a skill on or off, or remove it with ×.
 - **Connectors** are MCP servers with tools from other apps (name + command). Dropping a plug-in with a `.mcp.json` adds its
-  connector. Connectors are used in CLI mode.
+  connector. They work in both modes: in **CLI mode** your CLI runs them; with **API keys**, LLM mode runs them itself (the
+  plug-in starts a connector the first time a request needs it, and stops it when you change or switch off a connector or
+  close Rhino). Quick mode does not use connectors. Only connectors started by a command work for now (not web addresses).
 - **Nextra Design** (off by default): switch it on and Nexiy gets Nextra Design's structural guides and tools, from the official
   skill at [nextra.studio/tools/design/install](https://nextra.studio/tools/design/install). It updates itself.
   **Download the AI skill (ZIP)** gets the same skill for your own AI app; **Install page** opens the install guide.

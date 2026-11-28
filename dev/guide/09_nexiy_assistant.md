@@ -15,6 +15,7 @@ Rhino main window
           ai / transcribe ──► AiProxy ──► OpenAI · Gemini · Jev · Anthropic   (the key is added here; KeyStore)
           tool ─────────────► Dispatcher.Call ──► the same 7 tools the MCP clients use
           cliStart / cliPoll ► CliRunner ──► claude · codex · gemini CLI (works Rhino through the MCP bridge)
+          mcpTools / mcpCall ► McpClients ──► the person's MCP connectors (API mode)
           snip / capture ───► Snip / view capture        skills* / connectors* ► SkillStore
 ```
 
@@ -97,7 +98,8 @@ answered with the error, never dropped (the page would otherwise wait for ever).
 | `nexiyLevel` · `nexiySpeed` · `state` | Nexiy's liveliness and speed; `state` tells Nexiy the panel is thinking / done / failed |
 | `snip` · `capture` · `ghOpen` | a screen snip (`Snip`), a view capture, open Grasshopper |
 | `skills` · `skillAdd` · `skillToggle` · `skillRemove` · `skillRead` · `skillsUpdate` | `SkillStore` |
-| `connectors` · `connectorAdd` · `connectorRemove` · `connectorToggle` · `integrations` · `integrationSet` | MCP connectors and integrations for CLI mode |
+| `connectors` · `connectorAdd` · `connectorRemove` · `connectorToggle` · `integrations` · `integrationSet` | the person's MCP connectors (`Connectors` in `CliRunner.cs`, config `assistant_connectors`) and integrations; a change stops the running connector clients |
+| `mcpTools` · `mcpCall` | `McpClients`: the connectors' tools and a call, for LLM mode with API keys (see below) |
 | `activate` · `close` · `drag` · `resize` · `moveBy` · `openUrl` | the window itself; links open in the system browser |
 
 **Threading.** The WebView calls back on the UI thread, and `Dispatcher.Call` waits for the UI thread. So every `ai`, `tool`
@@ -130,6 +132,25 @@ per-server tool approval for codex; `--allowed-mcp-server-names` for gemini. The
 line. The CLI's JSON event stream comes back as steps the panel shows (`cliPoll`). On Windows an npm `.cmd` shim is resolved
 to `node <script>` so that every argument is passed intact.
 
+## Connectors in API mode — `McpClients.cs`
+
+In CLI mode the CLI runs the connectors. With API keys the plug-in runs them itself: a small MCP client, stdio servers only
+(remote URL servers are not supported yet).
+
+- One process per connector, started on the page's first `mcpTools` / `mcpCall` and kept; started again if it has exited.
+  The command is resolved as in CLI mode (PATH lookup, npm `.cmd` shim → `node <script>`, the login shell's PATH on a Mac).
+  Start-up may take 90 s (a first `npx -y` downloads the package); each call has 60 s.
+- JSON-RPC 2.0, one message per line, UTF-8 without BOM both ways: `initialize` → `notifications/initialized` →
+  `tools/list` (all pages) and `tools/call`. Replies are matched by id, so calls can overlap. The server's notifications are
+  ignored, its `ping` is answered and its other requests are refused. stderr is read all the time (a full pipe would block
+  the server).
+- A result's text blocks are joined; images are named, not sent; `isError` is kept.
+- The whole process tree is stopped when a connector is added, removed or switched, when the mode changes away from API, and
+  when Rhino closes (`TurnOff`). A connector's `env` never leaves the plug-in.
+- The page gives the model ONE `connector` tool (describe / call). The enabled tools are listed in the system message as
+  `server/tool` plus one line, capped at 40 tools or 1,500 characters; a tool's schema comes on demand. That keeps many
+  connector tools from growing every request.
+
 ## Skills — `SkillStore.cs`
 
 Skills for LLM mode: folders with a `SKILL.md` (front matter name + description, then instructions), the same format as
@@ -161,6 +182,8 @@ wait timeout would stop only the waiting while the script kept Rhino busy.
 | `test/assistant/model_names_test.py` | free model names, checked; a wrong model gives a clear error |
 | `test/assistant/speech_test.py` | transcription (OpenAI, Gemini), the microphone button follows the setting, microphone permission, "who does what" |
 | `test/assistant/ops_smoke.py` | the `ops` functions the panel decides from |
+| `test/assistant/mcp_test.py` | the MCP client against `fake_mcp.js` (stderr flood, banner, notifications, ping, overlapping calls, error results, crash and restart, switched off, no process left) |
+| `test/assistant/connector_llm_test.py` | LLM mode with API keys uses a connector end to end; Quick mode starts none |
 | `test/assistant/make_nexiy_gifs.py` | renders Nexiy's acts to GIFs (docs) |
 
 Each test saves and restores the settings it changes, and closes the page before restoring (a hidden page would otherwise

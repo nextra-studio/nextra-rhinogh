@@ -87,6 +87,7 @@ namespace Nextra.Host
             GhDotHook.Stop();
             try { Server.Stop(); } catch { }
             try { EngineLoader.Unload(); } catch { }
+            try { McpClients.StopAll(); } catch { }
         }
 
         protected override void OnShutdown() => TurnOff();

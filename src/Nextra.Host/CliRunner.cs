@@ -49,7 +49,7 @@ namespace Nextra.Host
 
         static bool Windows => OperatingSystem.IsWindows();
 
-        static string Which(string name)
+        internal static string Which(string name)
         {
             try
             {
@@ -67,7 +67,7 @@ namespace Nextra.Host
 
         /// (file, args) to start a CLI: on Windows an npm .cmd shim is resolved to `node <script>`, so every argument is passed
         /// as a separate argument (no shell quoting of config values or paths)
-        static (string, List<string>) Launcher(string path)
+        internal static (string, List<string>) Launcher(string path)
         {
             if (Windows && path.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
             {
@@ -83,7 +83,7 @@ namespace Nextra.Host
             return (path, new List<string>());
         }
 
-        static string NodeAndPathEnv()
+        internal static string NodeAndPathEnv()
         {
             if (Windows) return Environment.GetEnvironmentVariable("PATH");
             // Rhino on Mac is started by the Finder, without the login shell's PATH (node, npm globals, ~/.local/bin)
