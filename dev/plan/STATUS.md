@@ -112,3 +112,6 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
     - make section that pass only uls
     - from floor plan and elevation pdf(find some example online), assing add columns beams walls reasonable one and assing material seciton and do seciton optimzation timber case and rc case then compare mki.
     - from floor plan pdf, create exact strucurla model and run analysis nad optimzatio nas well.
+
+- [ ] (→ U6 in the backlog plan) voice mode still seems not working well: and my recocomendation, user can setup push to talk or automatic mode:![alt text](image.png)
+- [ ] (→ U7 in the backlog plan) still the ui of setting is really bad make one more tab used model or so then inside two tab cli and api key so that it will beocme clear and now when setting view is open user do not know how to go back to the chat, since top part keep showing always same htings ui can you improve that well, user experince consider more and more.
