@@ -33,7 +33,8 @@ namespace Nextra.Host
         bool _draining, _loaded;
         DateTime _drainStart;
 
-        public static bool IsOpen => _instance != null;
+        /// open = in use on screen (a panel that was closed is only hidden: the page keeps the chat; see Toggle)
+        public static bool IsOpen => _instance != null && !_instance._closing && _instance.Visible;
 
         /// open and in sight: visible, not closing, not minimised (an open panel behind another program counts as not shown
         /// by the caller, which knows whether Rhino was in front)
@@ -43,7 +44,7 @@ namespace Nextra.Host
         public static void Front()
         {
             var p = _instance;
-            if (p == null || p._closing) { if (p == null) Toggle(); return; }
+            if (p == null || p._closing || !p.Visible) { Toggle(); return; }
             try
             {
                 if (p.WindowState == WindowState.Minimized) p.WindowState = WindowState.Normal;
@@ -55,9 +56,23 @@ namespace Nextra.Host
 
         public static void Toggle()
         {
-            // a close that never finished (its animation or Close failed) must not swallow every later click
-            if (_instance != null && _instance._closing && (DateTime.Now - _instance._closeStart).TotalSeconds > 1) { try { _instance.Close(); } catch { } _instance = null; }
-            if (_instance != null) { _instance.AnimatedClose(); return; }
+            // a close that never finished (its animation failed) must not swallow every later click
+            if (_instance != null && _instance._closing && (DateTime.Now - _instance._closeStart).TotalSeconds > 1) { _instance._closing = false; try { _instance.Visible = false; } catch { } }
+            if (_instance != null && _instance.Visible && !_instance._closing) { _instance.AnimatedClose(); return; }
+            // closed before: the same page again (the chat, the session memory and a pending question are still there; only
+            // the page's + starts over), grown out of Nexiy to where it was
+            if (_instance != null && !_instance._closing)
+            {
+                var q = _instance;
+                var to = q._lastBounds ?? q.Target();
+                var nx0 = StatusDot.ScreenBounds;
+                if (nx0 is Rectangle a0) { q.MinimumSize = new Size(1, 1); q.Bounds = a0; } else q.Bounds = to;
+                q.Visible = true;
+                try { q.BringToFront(); q.Focus(); } catch { }
+                if (nx0 is Rectangle a1) q.Animate(a1, to, 0.2, () => q.MinimumSize = new Size(320, 380));
+                try { _ = q._web.ExecuteScriptAsync("window.__nxShown && window.__nxShown(); return '';"); } catch { }   // settings may have changed meanwhile
+                return;
+            }
             var html = FindPage();
             if (html == null)
             {
@@ -163,18 +178,23 @@ namespace Nextra.Host
             _anim.Start();
         }
 
-        /// shrink back into Nexiy, then close (straight away when Nexiy is hidden)
+        Rectangle? _lastBounds;
+
+        /// shrink back into Nexiy, then HIDE (not close): the page and its chat stay for the next open (user 2026-11-28: "when I
+        /// close the chat panel the conversation is gone; keep it, and only + resets")
         public void AnimatedClose()
         {
-            if (_closing) return;
+            if (_closing || !Visible) return;
             _closing = true;
             _closeStart = DateTime.Now;
+            _lastBounds = Bounds;
+            void hide() { try { Visible = false; } catch { } _closing = false; }   // a request still running in the page keeps Nexiy thinking
             if (StatusDot.ScreenBounds is Rectangle nx)
             {
                 MinimumSize = new Size(1, 1);
-                Animate(Bounds, nx, 0.16, () => { try { Close(); } catch { } });
+                Animate(Bounds, nx, 0.16, hide);
             }
-            else Close();
+            else hide();
         }
 
         /// the setup guide on the website (the panel's "How to set up" button)

@@ -64,8 +64,9 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
 
 
 ## Additional
+(→ planned as U1–U5 in [2026-11-28_backlog.md](2026-11-28_backlog.md), worked one at a time; progress is logged there)
 - add transcribe gpt and gemini option and when its selected or setup then microphone mark comeup and usre can use it as well. and because of this is it possbile to mix so transcribe is gpt and decision is jev and chatmode is claude or so on? so setting panel need to be changed well ui cuz now also not really clear cli and apikey tab and the current tab is the selected but its not really clear now. fix
-- when close the chatpanel then conv is gone, but keep it and once user + then all finish and reset plz. 
+- [x] (U1, done) when close the chatpanel then conv is gone, but keep it and once user + then all finish and reset plz. → closing hides the panel now; the chat and memory stay; + resets (test 5/5).
 - model name input part user can select defalt but its always changing so usre can also put string from the website or whatever and it should work well as well. the model name strings. and current model picking is notreally clear, fix that. if user put something whihc is not correct string or cli then the model is not there then retur nthat error in a clear way and say to user what to check what to do well.
 - desiion api, can consider parallel exexution or decision to speedup?
 - check decision api with these examples as well:
