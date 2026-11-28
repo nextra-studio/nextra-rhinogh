@@ -191,6 +191,8 @@ namespace Nextra.Host
             _closing = true;
             _closeStart = DateTime.Now;
             _lastBounds = Bounds;
+            // hidden, not closed: the page stops listening (hands-free voice) and recording, so nothing hears behind it
+            try { _ = _web.ExecuteScriptAsync("window.__nxHidden && window.__nxHidden(); return '';"); } catch { }
             void hide() { try { Visible = false; } catch { } _closing = false; }   // a request still running in the page keeps Nexiy thinking
             if (StatusDot.ScreenBounds is Rectangle nx)
             {

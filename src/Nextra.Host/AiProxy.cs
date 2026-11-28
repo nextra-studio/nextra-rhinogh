@@ -130,6 +130,8 @@ namespace Nextra.Host
                 var ext = mime.Contains("wav") ? "wav" : mime.Contains("mp4") || mime.Contains("m4a") ? "m4a" : mime.Contains("ogg") ? "ogg" : mime.Contains("mpeg") ? "mp3" : "webm";
                 form.Add(file, "file", "speech." + ext);
                 form.Add(new StringContent(model), "model");
+                // numbers as digits: Quick reads "100", not "one hundred" (U6: a spelled-out size was asked back)
+                form.Add(new StringContent("A request to change a 3D model, for example: Move the box 500 up. Make 3 columns 2.5 m apart."), "prompt");
                 req.Content = form;
             }
             else
@@ -141,7 +143,7 @@ namespace Nextra.Host
                     ["contents"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
                     {
                         ["parts"] = new System.Text.Json.Nodes.JsonArray(
-                            new System.Text.Json.Nodes.JsonObject { ["text"] = "Transcribe this recording word for word. Reply with the words only, nothing else." },
+                            new System.Text.Json.Nodes.JsonObject { ["text"] = "Transcribe this recording word for word, writing numbers as digits (100, 2.5, 3000). Reply with the words only, nothing else." },
                             new System.Text.Json.Nodes.JsonObject { ["inline_data"] = new System.Text.Json.Nodes.JsonObject { ["mime_type"] = mime, ["data"] = Convert.ToBase64String(audio) } }),
                     }),
                 };

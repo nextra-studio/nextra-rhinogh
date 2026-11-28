@@ -196,11 +196,17 @@ Each job can come from a different provider; the **In use now** card shows the m
 
 - **Decides with** (Quick mode, Models tab): OpenAI, Jev or Gemini.
 - **Chats with** (LLM mode, Models tab): Claude, OpenAI or Gemini, or your CLI in CLI mode.
-- **Speech to text** (Voice tab): off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box:
-  click to record, click again to stop, and the words land in the box for you to check and send. While it records, a ring
-  around the button follows your voice; if it stays flat, the microphone hears nothing. A recording with only silence is
-  not sent ("Nothing was heard …"). OpenAI answers in about 2 s, Gemini can take 10–20 s. (Windows; on a Mac the microphone
-  is not available in the panel yet.)
+- **Speech to text** (Voice tab): off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box.
+  OpenAI answers in about 2 s; Gemini can take 10–20 s and sometimes writes words into a quiet stretch. (Windows; on a Mac
+  the microphone is not available in the panel yet.)
+- **Voice mode** (Voice tab):
+  - **Push to talk** (default): hold the microphone button while you speak and let go; or click once to start and again to
+    stop. The words land in the box for you to check and send. While it records, a ring around the button follows your
+    voice; if it stays flat, the microphone hears nothing. A recording with only silence is not sent ("Nothing was heard …").
+  - **Hands-free**: click the microphone once and just speak. A speech detector in the panel (Silero VAD, running on your
+    computer) hears where each request starts and ends; after about a second of quiet the words are shown as your message
+    and sent. Listening pauses while Nexiy works and stops when you click the microphone again or close the panel.
+  - Numbers you say become digits ("one hundred by two hundred" → "100 by 200"), so Quick can read them.
 
 For example: Jev decides, Claude chats and OpenAI transcribes. Every model field takes any model name: type it, and it is checked
 with a tiny request ("works", or what to fix).

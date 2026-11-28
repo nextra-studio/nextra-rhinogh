@@ -24,6 +24,8 @@ Copy-Item "$repo\bridge" (Join-Path $stage "bridge") -Recurse
 if (-not (Test-Path "$repo\assistant\assistant.html")) { throw "assistant/assistant.html missing: run 'node build.mjs' in nextra-assistant-rhino first" }
 New-Item -ItemType Directory -Force (Join-Path $stage "assistant") | Out-Null
 Copy-Item "$repo\assistant\assistant.html" (Join-Path $stage "assistant\assistant.html")
+# hands-free voice files (on a Mac the microphone is not available in the panel yet; shipped so both packages hold the same page)
+if (Test-Path "$repo\assistant\vad") { Copy-Item "$repo\assistant\vad" (Join-Path $stage "assistant\vad") -Recurse }
 # Package Manager icon (Nextra N; made by tools/make_icon.py)
 Copy-Item "$repo\docs\img\icon.png" (Join-Path $stage "icon.png")
 @"

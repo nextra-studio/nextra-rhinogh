@@ -20,6 +20,9 @@ Copy-Item "$repo\bridge" (Join-Path $stage "bridge") -Recurse
 if (-not (Test-Path "$repo\assistant\assistant.html")) { throw "assistant/assistant.html missing: run 'node build.mjs' in nextra-assistant-rhino first" }
 New-Item -ItemType Directory -Force (Join-Path $stage "assistant") | Out-Null
 Copy-Item "$repo\assistant\assistant.html" (Join-Path $stage "assistant\assistant.html")
+# hands-free voice: the speech detector's files next to the page (assistant/vad/: onnxruntime wasm, Silero model, worklet, notices)
+if (-not (Test-Path "$repo\assistant\vad\ort-wasm-simd.wasm")) { throw "assistant/vad/ missing: run 'node build.mjs' in nextra-assistant-rhino first" }
+Copy-Item "$repo\assistant\vad" (Join-Path $stage "assistant\vad") -Recurse
 # Package Manager icon (Nextra N; made by tools/make_icon.py)
 Copy-Item "$repo\docs\img\icon.png" (Join-Path $stage "icon.png")
 @"

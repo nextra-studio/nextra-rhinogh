@@ -21,6 +21,7 @@ Copy-Item "$repo\src\Nextra.Engine\bin\$cfg\Nextra.Engine.dll" $pkg -Force
 if (Test-Path "$repo\assistant\assistant.html") {
     New-Item -ItemType Directory -Force "$pkg\assistant" | Out-Null
     Copy-Item "$repo\assistant\assistant.html" "$pkg\assistant\" -Force
+    if (Test-Path "$repo\assistant\vad") { Copy-Item "$repo\assistant\vad" "$pkg\assistant\" -Recurse -Force }
 }
 @"
 ---

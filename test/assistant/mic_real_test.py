@@ -45,15 +45,17 @@ provs = (args[0] if args else "openai,gemini").split(",")
 saved = json.loads(cs('Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { t = Get("assistant_transcribe"), m = Get("assistant_transcribe_model"), mode = Get("assistant_mode"), prefs = Get("assistant_prefs") }));'))
 try:
     for prov in provs:
-        cs(f'Set("assistant_mode", "api"); Set("assistant_transcribe", "{prov}"); Set("assistant_transcribe_model", ""); if (Inst() != null) ((Eto.Forms.Form)Inst()).Close(); P.GetMethod("Toggle", BF).Invoke(null, null); Console.WriteLine("open");')
+        cs(f'Set("assistant_mode", "api"); Set("assistant_transcribe", "{prov}"); Set("assistant_transcribe_model", ""); Set("assistant_prefs", "{{\\"mode\\":\\"quick\\",\\"apply\\":\\"manual\\",\\"voice\\":\\"push\\"}}"); if (Inst() != null) ((Eto.Forms.Form)Inst()).Close(); P.GetMethod("Toggle", BF).Invoke(null, null); Console.WriteLine("open");')
         time.sleep(4)
         js("window.__errs=[]; window.addEventListener('error', function(e){ window.__errs.push(String(e.message)); }); window.addEventListener('unhandledrejection', function(e){ window.__errs.push('rejection: ' + String(e.reason && (e.reason.message || e.reason))); }); document.getElementById('q').value=''; return 'ok';")
         n0 = int(js("return String(document.querySelectorAll('#log .msg').length);"))
         hidden = js("return String(document.getElementById('mic').hidden);")
-        js("document.getElementById('mic').click(); return 'pressed';")
-        time.sleep(5)
+        # click to start, click to stop (the button acts on the press since U6: press + release quickly = a click)
+        tap = "var m=document.getElementById('mic'); m.dispatchEvent(new PointerEvent('pointerdown',{button:0,bubbles:true})); m.dispatchEvent(new PointerEvent('pointerup',{button:0,bubbles:true})); return 'pressed';"
+        js(tap)
+        time.sleep(8)
         state = js("return document.getElementById('mic').className;")
-        js("document.getElementById('mic').click(); return 'pressed';")
+        js(tap)
         t0 = time.time(); q = ""; seen = []
         while time.time() - t0 < 60:      # until the words land or a message (an error) appears
             time.sleep(1)
