@@ -41,12 +41,11 @@ From the user's test of 0.2.2 (plan, archived: [archive/2026-11-28_nexiy-feedbac
 - [x] GitHub release v0.2.3 (both .yak, plug-in ZIPs, .mcpb, setup script), 2026-11-28.
 - [x] Yak push of both 0.2.3 `.yak` files (Windows + Mac); Package Manager lists 0.2.3.
 - [x] Website: journal branch merged and deployed (review post, Meet Nexiy with sushi / onigiri, new GIFs live on nextra.studio).
+- [x] Website docs pages (Rhino & Grasshopper > Nexiy, Assistant) updated to 0.2.3 (`update-rhinogh-docs.mjs --apply`, read back live).
 
 Known limits (not plan items; documented in `dev/guide/03_tools.md`):
 - One long native call inside a script (a huge boolean) runs to its end: the Python time guard acts between lines, and
   RhinoCommon's geometry calls take no cancellation. A script that loops is stopped; a single slow call is not.
-- The website's Rhino & Grasshopper docs page still has the 0.2.2 how-to text (`scripts/update-rhinogh-docs.mjs` updates it).
-
 ## Backlog (open; not part of the 2026-11-28 plan; the next plan starts here)
 
 Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
