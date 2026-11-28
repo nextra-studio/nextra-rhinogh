@@ -33,6 +33,9 @@ Latest release: **0.2.3** (2026-11-28): Yak (Windows + Mac) and GitHub release `
 - **U13** (2026-11-29): "assign material to all layers" works: "all layers" means every layer (one undo step), an answer to a
   question is folded into the request ("concrete", "all"), questions read properly ("Which material? (timber, concrete, …)");
   5/5 new cases, the user's case 2.2 s; regression 46/47 (the miss is older, now part of U15) and 63/66.
+- **U17** (2026-11-29): every eval run is recorded (accuracy, time, tokens, price per request; prices from the providers'
+  pages) and summarised as Quick vs LLM mode on the same 47 sequences, with a plain-results section for a journal post (in the
+  private assistant repo, a summary page). First result: Quick 45/47, 2.9 s, $2.28 per 1000; LLM 44/47, 7.7 s, $0.55.
 - **Docs**: [docs/assistant.md](../../docs/assistant.md) (how-to with pictures), README section, website tool page and six journal posts (2026-11-20).
 
 ## The 2026-11-28 plan (finished)
@@ -82,4 +85,3 @@ items move to "Done" above)
   PDF plans): these belong to nextra.design, not RhinoGh; kept here so they are not lost.
 - [ ] **U15** (user, after U13) decision api style, speed also matters so do not or get that and paralle l somehow if can make use of it the nto make it accurate and fast thats great.
 - [ ] **U16** (user) microphone problem settled down well? last time did not work cuz of issue saying microphone soulnd is not or so on even though setting is not wrong. and try to seutp based on what it error says but not possible.
-- [ ] **U17** (user) alaways record the performance and later summarze int ocomparison chat mode and quick mode and token and price as well and accuracy. later can use it for jurnal on website. but in jurnal not really in detail architecture or system.
