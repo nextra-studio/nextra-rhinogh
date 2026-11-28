@@ -29,6 +29,10 @@ namespace Nextra.Host
 
         /// Windows only: Rhino took Ctrl+C / V from WebView2 there. WKWebView gets Cmd+C / V through the menu as usual.
         public static void KeepEditKeys(Eto.Forms.WebView web) { }
+        /// WKWebView asks macOS itself (Rhino's microphone permission); nothing to hook here (not testable without a Mac)
+        public static void AllowMicrophone(Eto.Forms.WebView web) { }
+        /// Mac: the page is loaded as before (a secure address for WKWebView is not built yet; the microphone button hides itself)
+        public static bool ServeSecure(Eto.Forms.WebView web, string folder, string file) => false;
 
         [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib")] static extern IntPtr sel_registerName(string name);
         [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")] static extern void SendBool(IntPtr receiver, IntPtr selector, bool value);

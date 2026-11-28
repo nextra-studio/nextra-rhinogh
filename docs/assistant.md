@@ -14,6 +14,7 @@ The same guide, with more pictures, is on the website:
   - [CLI (your own AI command-line tool)](#2-cli)
   - [Desktop app](#3-desktop-app)
 - [Use the assistant](#use-the-assistant)
+- [Speech and who does what](#speech-and-who-does-what)
 - [Pictures](#pictures)
 - [Settings](#settings)
 - [Skills, connectors and Nextra Design](#skills-connectors-and-nextra-design)
@@ -180,6 +181,24 @@ Examples:
 | ![](img/assistant/tidy-panel.png) | ![](img/assistant/massing-panel.png) | ![](img/assistant/gh-panel.png) |
 
 ![The Grasshopper definition it built](img/assistant/gh-canvas.png)
+
+## Speech and who does what
+
+![Settings: the connection in use and who does what](img/assistant/settings-connection.png)
+
+The settings show the connection **in use** (API key, CLI or Desktop app, ticked) and one line that says who does what. Each job can
+come from a different provider:
+
+- **Decides with** (Quick mode): OpenAI, Jev or Gemini.
+- **Chats with** (LLM mode): Claude, OpenAI or Gemini, or your CLI in CLI mode.
+- **Speech to text**: off, OpenAI or Gemini. With speech on, a **microphone** button appears next to the text box: click to record,
+  click again to stop, and the words land in the box for you to check and send. (Windows; on a Mac the microphone is not available in
+  the panel yet.)
+
+For example: Jev decides, Claude chats and OpenAI transcribes. Every model field takes any model name: type it, and it is checked
+with a tiny request ("works", or what to fix).
+
+![Speech to text and the models](img/assistant/settings-roles-speech.png)
 
 ## Pictures
 

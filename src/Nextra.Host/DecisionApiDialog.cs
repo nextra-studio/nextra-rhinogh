@@ -24,6 +24,9 @@ namespace Nextra.Host
         public static string Decider => Config.GetString("assistant_decider", "openai");
         /// the chat provider (LLM mode, fallbacks): openai | gemini; Jev has no chat
         public static string Chat => Config.GetString("assistant_chat", "openai");
+        /// speech to text for the panel's microphone: "off" | "openai" | "gemini", and the model (empty = the provider's default)
+        public static string Transcribe => Config.GetString("assistant_transcribe", "off");
+        public static string TranscribeModel => Config.GetString("assistant_transcribe_model", "");
         /// ready to open: switched on and the decider's key saved
         public static bool Ready => Enabled && KeyStore.Has(Decider);
         public static bool ChatReady => KeyStore.Has(Chat);

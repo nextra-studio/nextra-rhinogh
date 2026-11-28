@@ -115,6 +115,80 @@ namespace Nextra.Host
         /// WebView2 hands Ctrl shortcuts to its host first, and Rhino takes them as its own Copy / Paste, so text never got
         /// pasted. The page keeps these keys: WPF does not pass them on (PreviewKeyDown handled) and the browser runs them
         /// (AcceleratorKeyPressed: Handled = false). Reflection, so the plug-in needs no WebView2 reference.
+        /// The panel's microphone button (speech to text, 2026-11-28): WebView2 asks the host before the page may record; the panel
+        /// only ever shows its own page (navigation elsewhere is blocked), so the microphone is allowed for it, nothing else.
+        public static void AllowMicrophone(Eto.Forms.WebView web)
+        {
+            try
+            {
+                if (!(web.ControlObject is System.Windows.UIElement el)) return;
+                void Hook()
+                {
+                    var ctl = el.GetType().GetProperty("CoreWebView2Controller", Any)?.GetValue(el);
+                    var core = ctl?.GetType().GetProperty("CoreWebView2")?.GetValue(ctl);
+                    var ev = core?.GetType().GetEvent("PermissionRequested");
+                    if (ev == null) return;
+                    var mi = typeof(PlatformQuirks).GetMethod(nameof(OnPermission), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                    ev.AddEventHandler(core, Delegate.CreateDelegate(ev.EventHandlerType, mi));
+                    if (Config.GetBool("nexiy_debug", false)) Rhino.RhinoApp.WriteLine("Nexiy panel: microphone permission hook attached");
+                }
+                if (el.GetType().GetProperty("CoreWebView2Controller", Any)?.GetValue(el) != null) Hook();
+                else
+                {
+                    var init = el.GetType().GetEvent("CoreWebView2InitializationCompleted");
+                    EventHandler done = null;
+                    done = (s, e) => { try { Hook(); } catch { } };
+                    if (init != null) init.AddEventHandler(el, Delegate.CreateDelegate(init.EventHandlerType, done.Target, done.Method));
+                }
+            }
+            catch { }
+        }
+
+        /// Load the panel page from a private https address mapped to its own folder (https://nexiy.assistant/<file>), not from a
+        /// string: a page loaded from a string is "about:blank" with a null origin, not a secure context, so the browser offers no
+        /// microphone (navigator.mediaDevices is undefined). False when WebView2 is not there (the caller loads the string).
+        public static bool ServeSecure(Eto.Forms.WebView web, string folder, string file)
+        {
+            try
+            {
+                if (!(web.ControlObject is System.Windows.UIElement el)) return false;
+                void Go()
+                {
+                    var ctl = el.GetType().GetProperty("CoreWebView2Controller", Any)?.GetValue(el);
+                    var core = ctl?.GetType().GetProperty("CoreWebView2")?.GetValue(ctl);
+                    if (core == null) return;
+                    var map = core.GetType().GetMethod("SetVirtualHostNameToFolderMapping");
+                    var kindType = map.GetParameters()[2].ParameterType;
+                    map.Invoke(core, new object[] { "nexiy.assistant", folder, Enum.Parse(kindType, "Allow") });
+                    core.GetType().GetMethod("Navigate").Invoke(core, new object[] { "https://nexiy.assistant/" + Uri.EscapeDataString(file) });
+                }
+                if (el.GetType().GetProperty("CoreWebView2Controller", Any)?.GetValue(el) != null) { Go(); return true; }
+                var init = el.GetType().GetEvent("CoreWebView2InitializationCompleted");
+                if (init == null) return false;
+                EventHandler done = null;
+                done = (s, e) => { try { Go(); } catch { } };
+                init.AddEventHandler(el, Delegate.CreateDelegate(init.EventHandlerType, done.Target, done.Method));
+                // Eto starts WebView2 lazily; touching its source starts it
+                var ensure = el.GetType().GetMethod("EnsureCoreWebView2Async", new[] { Type.GetType("Microsoft.Web.WebView2.Core.CoreWebView2Environment, Microsoft.Web.WebView2.Core") });
+                try { ensure?.Invoke(el, new object[] { null }); } catch { }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        static void OnPermission(object sender, EventArgs e)
+        {
+            try
+            {
+                var kind = e.GetType().GetProperty("PermissionKind")?.GetValue(e)?.ToString();
+                if (Config.GetBool("nexiy_debug", false)) Rhino.RhinoApp.WriteLine($"Nexiy panel: permission asked: {kind} ({e.GetType().GetProperty("Uri")?.GetValue(e)})");
+                if (kind != "Microphone") return;
+                var p = e.GetType().GetProperty("State");
+                if (p != null) p.SetValue(e, Enum.Parse(p.PropertyType, "Allow"));
+            }
+            catch { }
+        }
+
         public static void KeepEditKeys(Eto.Forms.WebView web)
         {
             try

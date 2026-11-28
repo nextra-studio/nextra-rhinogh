@@ -103,5 +103,70 @@ namespace Nextra.Host
         }
 
         static string Short(string s) => s.Length > 120 ? s.Substring(0, 120) + "…" : s;
+
+        /// the default transcription model per provider (the person can type another in the settings)
+        public static string DefaultTranscribeModel(string provider) => provider == "gemini" ? "gemini-3.8-flash" : "gpt-4o-mini-transcribe";
+
+        /// Speech to text for the panel's microphone (user 2026-11-28): the recorded audio goes straight to the chosen provider with
+        /// the person's key. OpenAI: /audio/transcriptions (multipart). Gemini: generateContent with the audio inline. Returns the text,
+        /// or throws with a plain reason.
+        public static async Task<string> Transcribe(string provider, string model, byte[] audio, string mime, CancellationToken ct = default)
+        {
+            if (provider != "openai" && provider != "gemini") throw new InvalidOperationException($"{provider} does not transcribe here (OpenAI or Gemini)");
+            var key = KeyStore.Get(provider);
+            if (string.IsNullOrEmpty(key)) throw new InvalidOperationException($"no {KeyStore.Label(provider)} key saved: add one in the settings");
+            if (audio == null || audio.Length == 0) throw new InvalidOperationException("nothing was recorded");
+            if (audio.Length > 24 * 1024 * 1024) throw new InvalidOperationException("the recording is too long (more than 24 MB)");
+            model = string.IsNullOrWhiteSpace(model) ? DefaultTranscribeModel(provider) : model.Trim();
+            mime = string.IsNullOrWhiteSpace(mime) ? "audio/webm" : mime.Split(';')[0].Trim();
+            HttpRequestMessage req;
+            if (provider == "openai")
+            {
+                req = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/audio/transcriptions");
+                req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + key);
+                var form = new MultipartFormDataContent();
+                var file = new ByteArrayContent(audio);
+                file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mime);
+                var ext = mime.Contains("wav") ? "wav" : mime.Contains("mp4") || mime.Contains("m4a") ? "m4a" : mime.Contains("ogg") ? "ogg" : mime.Contains("mpeg") ? "mp3" : "webm";
+                form.Add(file, "file", "speech." + ext);
+                form.Add(new StringContent(model), "model");
+                req.Content = form;
+            }
+            else
+            {
+                req = new HttpRequestMessage(HttpMethod.Post, GeminiNative + "models/" + Uri.EscapeDataString(model) + ":generateContent");
+                req.Headers.Add("x-goog-api-key", key);
+                var body = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["contents"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+                    {
+                        ["parts"] = new System.Text.Json.Nodes.JsonArray(
+                            new System.Text.Json.Nodes.JsonObject { ["text"] = "Transcribe this recording word for word. Reply with the words only, nothing else." },
+                            new System.Text.Json.Nodes.JsonObject { ["inline_data"] = new System.Text.Json.Nodes.JsonObject { ["mime_type"] = mime, ["data"] = Convert.ToBase64String(audio) } }),
+                    }),
+                };
+                req.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+            using (req)
+            {
+                HttpResponseMessage res;
+                try { res = await Http.SendAsync(req, ct).ConfigureAwait(false); }
+                catch (Exception e) { throw new InvalidOperationException($"could not reach {KeyStore.Label(provider)}: {Mask(e.Message)}"); }
+                using (res)
+                {
+                    var text = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                    System.Text.Json.Nodes.JsonNode j = null;
+                    try { j = System.Text.Json.Nodes.JsonNode.Parse(text); } catch { }
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        var msg = (string)(j?["error"]?["message"]) ?? Short(Mask(text));
+                        throw new InvalidOperationException($"{KeyStore.Label(provider)} refused ({(int)res.StatusCode}): {Short(Mask(msg))}" +
+                            ((int)res.StatusCode == 404 || (msg ?? "").IndexOf("model", StringComparison.OrdinalIgnoreCase) >= 0 ? $". Check the transcription model name \"{model}\" in the settings." : ""));
+                    }
+                    var said = provider == "openai" ? (string)j?["text"] : (string)j?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"];
+                    return (said ?? "").Trim();
+                }
+            }
+        }
     }
 }

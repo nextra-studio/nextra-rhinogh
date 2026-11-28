@@ -94,6 +94,7 @@ namespace Nextra.Host
             PlatformQuirks.RoundCorners(p);
             p._backdrop = PlatformQuirks.Backdrop(p, p._web, p._dark);
             PlatformQuirks.KeepEditKeys(p._web);     // Ctrl+C / V / X / A / Z in the page are the page's, not Rhino's
+            PlatformQuirks.AllowMicrophone(p._web);  // the microphone button (speech to text)
             if (from is Rectangle nx2) p.Animate(nx2, target, 0.2, () => p.MinimumSize = new Size(320, 380));
         }
 
@@ -133,12 +134,14 @@ namespace Nextra.Host
                 // LoadHtml from a local address, so loads before that are never touched.)
                 if (!_loaded) return;
                 var u = e.Uri;
-                if (u == null || u.IsLoopback || u.Scheme == "about" || u.Scheme == "data") { _loaded = false; return; }
+                if (u == null || u.IsLoopback || u.Scheme == "about" || u.Scheme == "data" || u.Host == "nexiy.assistant") { _loaded = false; return; }
                 e.Cancel = true;
                 if (u.Scheme == "https" || u.Scheme == "http") { try { Application.Instance.Open(u.ToString()); } catch { } }
             };
             _web.DocumentLoaded += (s, e) => { _loaded = true; _draining = false; };
-            _web.LoadHtml(File.ReadAllText(page).Replace("<html lang=\"en\">", $"<html lang=\"en\" data-theme=\"{(_dark ? "dark" : "light")}\">"));
+            // a secure address where the platform allows it (the microphone needs a secure context); else the page as a string
+            if (!PlatformQuirks.ServeSecure(_web, Path.GetDirectoryName(page), Path.GetFileName(page)))
+                _web.LoadHtml(File.ReadAllText(page).Replace("<html lang=\"en\">", $"<html lang=\"en\" data-theme=\"{(_dark ? "dark" : "light")}\">"));
             _poll.Elapsed += async (s, e) => await Drain();
             _poll.Start();
         }
@@ -268,6 +271,8 @@ namespace Nextra.Host
                     {
                         ["decider"] = AssistantSettings.Decider,
                         ["chat"] = AssistantSettings.Chat,
+                        ["transcribe"] = AssistantSettings.Transcribe,
+                        ["transcribeModel"] = AssistantSettings.TranscribeModel,
                         ["keys"] = new JsonArray(Array.ConvertAll(KeyStore.Saved(), x => (JsonNode)x)),
                         ["prefs"] = Config.GetString("assistant_prefs", null),
                         ["dark"] = _dark,
@@ -284,7 +289,7 @@ namespace Nextra.Host
                     }.ToJsonString());
                     break;
                 case "assistantSet":
-                    foreach (var k in new[] { "mode", "decider", "chat", "cli", "cli_model" })
+                    foreach (var k in new[] { "mode", "decider", "chat", "cli", "cli_model", "transcribe", "transcribe_model" })
                         if (m[k] != null) Config.Set("assistant_" + k, (string)m[k]);
                     Config.Set("assistant_enabled", true);
                     Reply(id, "{}");
@@ -512,6 +517,20 @@ namespace Nextra.Host
                             var msg = url != null ? await SkillStore.AddUrl(url).ConfigureAwait(false) : SkillStore.AddFile(name, Convert.FromBase64String(b64 ?? ""), name);
                             r = new JsonObject { ["ok"] = true, ["text"] = msg };
                         }
+                        catch (Exception e) { r = new JsonObject { ["ok"] = false, ["text"] = e.Message }; }
+                        Reply(id, r.ToJsonString());
+                    });
+                    break;
+                }
+                case "transcribe":
+                {
+                    // the microphone's recording (base64) to text, with the provider chosen in the settings
+                    string provider = (string)m["provider"] ?? AssistantSettings.Transcribe, model = (string)m["model"] ?? AssistantSettings.TranscribeModel, mime = (string)m["mime"];
+                    var b64 = (string)m["audio"] ?? "";
+                    Task.Run(async () =>
+                    {
+                        JsonObject r;
+                        try { var text = await AiProxy.Transcribe(provider, model, Convert.FromBase64String(b64), mime).ConfigureAwait(false); r = new JsonObject { ["ok"] = true, ["text"] = text }; }
                         catch (Exception e) { r = new JsonObject { ["ok"] = false, ["text"] = e.Message }; }
                         Reply(id, r.ToJsonString());
                     });
