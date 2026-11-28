@@ -12,8 +12,8 @@ Remove-Item (Join-Path $env:APPDATA "McNeel\Rhinoceros\packages\8.0\Nextra-zero"
 $pkg = Join-Path $pkgRoot $ver
 New-Item -ItemType Directory -Force $pkg | Out-Null
 
-dotnet build "$repo\src\Nextra.Host\Nextra.Host.csproj" -c $cfg -v q -nologo | Out-Null
-dotnet build "$repo\src\Nextra.Engine\Nextra.Engine.csproj" -c $cfg -v q -nologo | Out-Null
+dotnet build "$repo\src\Nextra.Host\Nextra.Host.csproj" -f net8.0-windows -c $cfg -v q -nologo | Out-Null
+dotnet build "$repo\src\Nextra.Engine\Nextra.Engine.csproj" -f net8.0-windows -c $cfg -v q -nologo | Out-Null
 
 Copy-Item "$repo\src\Nextra.Host\bin\$cfg\Nextra.Host.rhp" $pkg -Force
 Copy-Item "$repo\src\Nextra.Engine\bin\$cfg\Nextra.Engine.dll" $pkg -Force

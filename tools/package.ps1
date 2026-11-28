@@ -7,8 +7,8 @@ $stage = Join-Path $dist "yak"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-dotnet build "$repo\src\Nextra.Host\Nextra.Host.csproj" -c Release -v q -nologo | Out-Null
-dotnet build "$repo\src\Nextra.Engine\Nextra.Engine.csproj" -c Release -v q -nologo | Out-Null
+dotnet build "$repo\src\Nextra.Host\Nextra.Host.csproj" -f net8.0-windows -c Release -v q -nologo | Out-Null
+dotnet build "$repo\src\Nextra.Engine\Nextra.Engine.csproj" -f net8.0-windows -c Release -v q -nologo | Out-Null
 Copy-Item "$repo\src\Nextra.Host\bin\Release\Nextra.Host.rhp" $stage
 Copy-Item "$repo\src\Nextra.Engine\bin\Release\Nextra.Engine.dll" $stage
 # skill docs travel with the plug-in so `query {scope:'docs'}` works for any LLM (engine looks in %APPDATA%/NextraRhinoGh/skill or skill_dir)

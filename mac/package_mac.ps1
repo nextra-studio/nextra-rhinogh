@@ -9,8 +9,9 @@ $stage = Join-Path $dist "yak"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-foreach ($p in "Nextra.Host.Mac", "Nextra.Engine.Mac") {
-    dotnet build "$mac\$p\$p.csproj" -c Release -v q -nologo | Out-Null
+# the Mac target of the main projects (src/Directory.Build.props): writes mac/out/Release/
+foreach ($p in "Nextra.Host", "Nextra.Engine") {
+    dotnet build "$repo\src\$p\$p.csproj" -f net7.0 -c Release -v q -nologo | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "$p build failed" }
 }
 Copy-Item "$mac\out\Release\Nextra.Host.rhp" $stage

@@ -54,7 +54,7 @@ Known limits (not plan items; documented in `dev/guide/03_tools.md`):
 Carried over from the archived build checklist and the Nexiy plan of 2026-11-20:
 - [ ] **L6 / M7d** website Mac install tab: `.env.local` is now on this PC, so `scripts/update-rhinogh-mac.mjs` can be run. Not yet confirmed live: check the Install section of nextra.studio/tools/rhino-gh with a Mac user agent.
 - [ ] **L7** first run on a real Mac (smoke test in `mac/README.md`).
-- [ ] **L9** later: Mac dialog detection; one multi-targeted host project.
+- [ ] **L9** later: Mac dialog detection (B6). ~~one multi-targeted host project~~ done (B5, 2026-11-28: `src/` projects build `-f net8.0-windows` and `-f net7.0`; Windows outputs byte-identical).
 - [ ] Nexiy keeps moving while Rhino is busy (draw it off the UI thread; Mac needs a helper process).
 - [x] MCP connectors in API mode: a small stdio MCP client in the plug-in (`McpClients.cs`), one `connector` tool in LLM mode (B4, 2026-11-28; tests 10/10 + 3/3, regression 239/239). Remote URL servers not yet.
 - [x] `ops` through the MCP bridge (7th tool; 2026-11-28, regression 239/239). Ships with the next release.

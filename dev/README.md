@@ -25,7 +25,7 @@ dev/
 | [05_internals.md](guide/05_internals.md) | the subsystems behind the tools: handles, deltas, checkpoints, oriented boxes, vision, layout, component state, scripts, memory, plug-in guides |
 | [06_workflow.md](guide/06_workflow.md) | building, hot reload, testing with `nx.py`, packaging, adding features, debugging, known pitfalls |
 | [07_plugins_and_marketplaces.md](guide/07_plugins_and_marketplaces.md) | Claude and OpenAI folder rules, marketplace discovery, ZIP layout, workspace settings, and implementation audit |
-| [08_mac.md](guide/08_mac.md) | the Mac version (beta): one plug-in with two `.rhp` builds, the `mac` branch overlay, what differs on a Mac, evidence, open risks, and how to release both distributions |
+| [08_mac.md](guide/08_mac.md) | the Mac version (beta): one plug-in with two `.rhp` builds from the same projects (`-f net8.0-windows` / `-f net7.0`), what differs on a Mac, evidence, open risks, and how to release both distributions |
 | [09_nexiy_assistant.md](guide/09_nexiy_assistant.md) | Nexiy and the assistant panel, host side: the window, liveliness and clicks, the page ⇄ host message queue, keys and the AI proxy, CLI mode, skills, snip, the Python time guard, the live tests |
 
 ### plan/, reports/, reference/

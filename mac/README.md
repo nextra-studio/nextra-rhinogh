@@ -1,19 +1,20 @@
 # NextraRhinoGh on Mac
 
-The Mac build is an **overlay**: the folder `mac/` holds its own projects, which compile the shared sources in `src/`.
-The Windows projects, build settings, packaging and version files are untouched.
+The main projects build both systems: `src/Nextra.Host` and `src/Nextra.Engine` target `net8.0-windows` and `net7.0`
+(`src/Directory.Build.props`; since 2026-11-28, before that `mac/` held overlay projects). `mac/` keeps the Mac tests,
+the portability scan, the packaging and the output folder `mac/out/`.
 
 | Part | Windows | Mac |
 |---|---|---|
-| Host `.rhp` | `src/Nextra.Host` (net8.0-windows; UI in Eto) | `mac/Nextra.Host.Mac`: same sources (net7.0, same Eto UI) minus 2 Windows-only files (dialog probe, Eto.Wpf fix) |
-| Engine | `src/Nextra.Engine` | `mac/Nextra.Engine.Mac`: **all** engine sources, unchanged |
+| Host `.rhp` | `src/Nextra.Host` `-f net8.0-windows` (UI in Eto) | `src/Nextra.Host` `-f net7.0`: same sources and Eto UI minus 3 Windows-only files (dialog probe, window details, DPAPI key store); stand-ins in `MacPlatform.cs` |
+| Engine | `src/Nextra.Engine` `-f net8.0-windows` | `src/Nextra.Engine` `-f net7.0`: **all** engine sources, unchanged |
 | Bridge (Node) | `bridge/server/index.js` | same file: looks in `~/Library/Application Support/NextraRhinoGh` on macOS |
 | Yak package | `tools/package.ps1` → `-rh8_0-win.yak` | `mac/package_mac.ps1` → `-rh8_0-mac.yak` |
 
 ## What changed in shared files
 
-- `src/Nextra.Host/Server.cs`, `HostPlugIn.cs`: three `#if NEXTRA_MAC` blocks. The symbol is only defined in
-  `mac/Directory.Build.props`, so the Windows compiler never sees them.
+- `src/Nextra.Host/Server.cs`, `HostPlugIn.cs`: three `#if NEXTRA_MAC` blocks. The symbol is only defined for the
+  `net7.0` target, so the Windows compiler never sees them.
   - The Mac data folder is fixed to `~/Library/Application Support/NextraRhinoGh`. On macOS, .NET 7 maps
     `ApplicationData` to `~/.config` and .NET 8 maps it to `~/Library/Application Support`, so a fixed path stops
     host and bridge from looking in different places.
@@ -21,7 +22,7 @@ The Windows projects, build settings, packaging and version files are untouched.
 - `bridge/server/index.js` (+ the copy in `plugin/`): when `APPDATA` is not set and the platform is macOS, it uses the
   folder above. `APPDATA` is always set on Windows, so the Windows path expression is unchanged.
 
-## Mac stand-ins (`mac/Nextra.Host.Mac/MacPlatform.cs`)
+## Mac stand-ins (`src/Nextra.Host/MacPlatform.cs`)
 
 | Windows feature | Mac behaviour |
 |---|---|
@@ -80,12 +81,12 @@ release asset only gets the fix with the next release that rebuilds it.
 
 ```sh
 # Windows (uses C:\Program Files\Rhino 8\System\Rhino.Runtime.Code.dll for compiling only)
-dotnet build mac/Nextra.Host.Mac/Nextra.Host.Mac.csproj -c Release
-dotnet build mac/Nextra.Engine.Mac/Nextra.Engine.Mac.csproj -c Release      # -> mac/out/Release/
+dotnet build src/Nextra.Host/Nextra.Host.csproj -f net7.0 -c Release
+dotnet build src/Nextra.Engine/Nextra.Engine.csproj -f net7.0 -c Release      # -> mac/out/Release/
 powershell -File mac/package_mac.ps1                                          # -> mac/dist/*.yak
 
 # Mac / Linux: pass a Rhino.Runtime.Code.dll (from a Rhino 8 install), or put one in mac/refs/
-dotnet build mac/Nextra.Engine.Mac/Nextra.Engine.Mac.csproj -c Release -p:RhinoCodeDll=/path/to/Rhino.Runtime.Code.dll
+dotnet build src/Nextra.Engine/Nextra.Engine.csproj -f net7.0 -c Release -p:RhinoCodeDll=/path/to/Rhino.Runtime.Code.dll
 
 # checks
 node mac/tests/bridge_mac.js

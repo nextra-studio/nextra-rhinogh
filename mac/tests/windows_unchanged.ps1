@@ -7,7 +7,7 @@ $changed = git diff --name-only $Base HEAD -- src
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("nx-win-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
 function Build($label) {
     foreach ($p in "Nextra.Host", "Nextra.Engine") {
-        dotnet build "src/$p/$p.csproj" -c Release -nologo -v q --no-incremental -p:DebugType=none -p:Deterministic=true -o "$tmp/$label" | Out-Null
+        dotnet build "src/$p/$p.csproj" -f net8.0-windows -c Release -nologo -v q --no-incremental -p:DebugType=none -p:Deterministic=true -o "$tmp/$label" | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "$p build failed ($label)" }
     }
 }

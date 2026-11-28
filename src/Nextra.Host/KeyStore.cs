@@ -5,7 +5,7 @@ namespace Nextra.Host
 {
     /// The person's own AI keys (bring your own key) for the optional decision-API assistant.
     /// Stored by the operating system's secret store (PlatformSecrets: Windows DPAPI for the current user, WindowsSecrets.cs;
-    /// Mac Keychain, mac/Nextra.Host.Mac/MacPlatform.cs). A key never goes to config.json, the user folder, memory, logs,
+    /// Mac Keychain, src/Nextra.Host/MacPlatform.cs). A key never goes to config.json, the user folder, memory, logs,
     /// the MCP server or the assistant page: only AiProxy reads it, to add it to the one request it forwards.
     static class KeyStore
     {

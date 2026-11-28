@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Nextra.Host
 {
     /// Windows-only workaround for an Eto.Wpf behaviour, called from the shared StatusDot code (Mac: no-op stand-in in
-    /// mac/Nextra.Host.Mac/MacPlatform.cs; this file is not compiled on Mac).
+    /// src/Nextra.Host/MacPlatform.cs; this file is not compiled on Mac).
     /// Eto.Wpf switches on DWM blur-behind once for every window whose background or opacity is below 1
     /// (WpfWindow.SetBlurBehind → GlassHelper.BlurBehindWindow), and offers no setting to prevent it. On the transparent
     /// status dot that blur shows as a grey translucent square around the dot. Switching it off again after the window

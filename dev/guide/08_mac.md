@@ -4,13 +4,16 @@ Status (2026-11-13): **beta, published.** Yak `Nextra-RhinoGh 0.1.9` (Eto status
 Windows ones. It builds and passes the automated checks below, but **nobody has run it on a real Mac yet**. The first
 real-Mac report decides what to fix (see §8).
 
-## 1. One plug-in, two `.rhp` builds
+## 1. One plug-in, two `.rhp` builds, one project each
+
+Since 2026-11-28 (backlog B5) each project builds both: `src/Nextra.Host` and `src/Nextra.Engine` target `net8.0-windows`
+and `net7.0` (`src/Directory.Build.props`). Before that the Mac build was an overlay of its own projects in `mac/`.
 
 ```
-                 same source code (src/)
+        same source code and projects (src/*.csproj)
                 /                       \
-  Windows build (src/*.csproj)       Mac build (mac/*.csproj)
-  net8.0-windows                     net7.0
+  -f net8.0-windows                  -f net7.0  (NEXTRA_MAC)
+  bin/<Config>/                      mac/out/<Config>/
   UI: Eto (+ Windows dialog probe)   UI: Eto (same code)
   Nextra.Host.rhp + Nextra.Engine    Nextra.Host.rhp + Nextra.Engine
   -> Nextra-RhinoGh-<v>-rh8_0-win.yak  -> Nextra-RhinoGh-<v>-rh8_0-mac.yak
@@ -23,8 +26,9 @@ real-Mac report decides what to fix (see §8).
   Mac `.rhp`.
 - There is no translation layer. Rhino for Mac runs .NET, so the same C# is compiled a second time for "any OS".
   - `net7.0`, not `net8.0`: it runs on Rhino Mac with the .NET 7 runtime and with the .NET 8 runtime.
-- Why two builds and not one: two Windows-only parts remain on Windows: reading Rhino's dialogs (`DialogProbe.cs`,
-  UI Automation + user32) and one Eto.Wpf workaround (`WindowsQuirks.cs`, DWM). Everything visible to the user (status
+- Why two builds and not one: a few Windows-only parts remain on Windows: reading Rhino's dialogs (`DialogProbe.cs`,
+  UI Automation + user32), window details (`WindowsQuirks.cs`: DWM, acrylic, the panel's page address and microphone) and
+  the key store (`WindowsSecrets.cs`, DPAPI). Their Mac stand-ins are in `src/Nextra.Host/MacPlatform.cs`. Everything visible to the user (status
   dot, Grasshopper canvas dot, clipboard) is the same Eto code on both systems (since the `eto-ui` change, §10).
 
 ## 2. Where the code lives
@@ -35,12 +39,15 @@ history; do new work on `main`.
 | what | where | notes |
 |---|---|---|
 | plug-in code shared by both | `src/` | 3 `#if NEXTRA_MAC` blocks in `src/Nextra.Host/Server.cs` + `HostPlugIn.cs` |
-| Mac build overlay | `mac/` | projects, Mac stand-ins, tests, packaging, `mac/README.md` |
+| Mac build settings | `src/Directory.Build.props` (the `net7.0` target), `src/*/*.csproj` (conditions on `NextraMac`) | |
+| Mac stand-ins | `src/Nextra.Host/MacPlatform.cs` (compiled only for `net7.0`) | |
+| Mac tests, packaging | `mac/` | tests, PortScan, packaging, `mac/README.md`, output `mac/out/` |
 | bridge Mac path fix | `bridge/server/index.js` + `plugin/nextra-rhinogh/server/index.js` | one file for both systems |
 | Mac Node.js setup | `NextraRhinoGh-Setup.command` | Mac counterpart of `NextraRhinoGh-Setup.bat` |
 | install docs (Windows + Mac) | `README.md` | the "On a Mac (beta)" section |
 
-`NEXTRA_MAC` is defined only in `mac/Directory.Build.props`. The Windows compiler never sees those blocks.
+`NEXTRA_MAC` is defined only for the `net7.0` target (`src/Directory.Build.props`). The Windows compiler never sees
+those blocks.
 `mac/tests/windows_unchanged.ps1 -Base <ref>` proves this: it builds the Windows host and engine from `<ref>` and from
 the current checkout, and the bytes are identical. It was run before and after the merge into `main`.
 
@@ -48,14 +55,14 @@ the current checkout, and the bytes are identical. It was run before and after t
 
 | path | what |
 |---|---|
-| `mac/Directory.Build.props` | net7.0, `NEXTRA_MAC`, output `mac/out/<Config>/`, `RhinoCodeDll` path (Windows default `C:\Program Files\Rhino 8\System\Rhino.Runtime.Code.dll`; Mac/Linux: pass `-p:RhinoCodeDll=…` or put it in `mac/refs/`) |
-| `mac/Nextra.Host.Mac/Nextra.Host.Mac.csproj` | compiles `src/Nextra.Host/*.cs` **except** `DialogProbe.cs` and `WindowsQuirks.cs`; RhinoCommon + Grasshopper NuGet 8.0.23304 (→ Yak tag `rh8_0`; brings Eto 2.7 + Rhino.UI, the same Eto the Windows host compiles against) |
-| `mac/Nextra.Host.Mac/MacPlatform.cs` | the only Mac stand-ins: `DialogProbe` (reports nothing), `PlatformQuirks.AfterShow` (no-op), `MacShell.Reveal` (Finder `open`) |
-| `mac/Nextra.Engine.Mac/Nextra.Engine.Mac.csproj` | compiles **all** `src/Nextra.Engine/**/*.cs` unchanged. RhinoCommon + Grasshopper NuGet 8.36.26296.17001 (keep equal to the Windows engine's Rhino) |
-| `mac/GrasshopperApiRefs.props` | imported by both Mac projects: Grasshopper's API types (WinForms canvas/menus, System.Drawing) from `Microsoft.WindowsDesktop.App.Ref 7.0.20`, **compile-only** |
+| `src/Directory.Build.props` (`net7.0` part) | `NEXTRA_MAC`, output `mac/out/<Config>/`, obj `obj/mac/<Config>/`, `RhinoCodeDll` path (Windows default `C:\Program Files\Rhino 8\System\Rhino.Runtime.Code.dll`; Mac/Linux: pass `-p:RhinoCodeDll=…` or put it in `mac/refs/`) |
+| `src/Nextra.Host/Nextra.Host.csproj` | `net7.0`: leaves out `DialogProbe.cs`, `WindowsQuirks.cs`, `WindowsSecrets.cs`; Windows leaves out `MacPlatform.cs`. RhinoCommon + Grasshopper NuGet 8.0.23304 on both (→ Yak tag `rh8_0`; brings Eto 2.7 + Rhino.UI) |
+| `src/Nextra.Host/MacPlatform.cs` | the Mac stand-ins: `DialogProbe` (reports nothing), `PlatformQuirks` (no-ops, the system's screen capture), `PlatformSecrets` (Keychain), `MacShell.Reveal` (Finder `open`) |
+| `src/Nextra.Engine/Nextra.Engine.csproj` | `net7.0`: **all** engine sources, unchanged; RhinoCommon + Grasshopper NuGet 8.36.26296.17001 (keep equal to the Windows engine's Rhino) instead of the local Rhino install |
+| `mac/GrasshopperApiRefs.props` | imported by both projects for `net7.0`: Grasshopper's API types (WinForms canvas/menus, System.Drawing) from `Microsoft.WindowsDesktop.App.Ref 7.0.20`, **compile-only** |
 | `mac/tools/PortScan/` | metadata checker: `refs` lists assembly refs + P/Invokes, `check` fails on Windows-only ones |
 | `mac/tests/bridge_mac.js` (+ `as_darwin.js`) | runs the real bridge as macOS (fake HOME, fake Rhino host, MCP over stdio). Also checks that the Windows `APPDATA` path still works |
-| `mac/tests/linux_build.sh` | builds the Mac projects in `mcr.microsoft.com/dotnet/sdk:8.0` (Linux, no Windows SDK) + PortScan |
+| `mac/tests/linux_build.sh` | builds both projects `-f net7.0` in `mcr.microsoft.com/dotnet/sdk:8.0` (Linux, no Windows SDK) + PortScan |
 | `mac/tests/windows_unchanged.ps1` | byte-identity of the Windows build vs `main` (`-Base <ref>`) |
 | `mac/package_mac.ps1` | builds, scans, stages (same payload as `tools/package.ps1`) → `yak build --platform mac` → `mac/dist/` |
 | `mac/README.md` | proven vs. unproven, a 10-minute smoke test on a real Mac |
@@ -118,9 +125,8 @@ Each new version needs the Windows and the Mac `.yak`, or Mac users stay on the 
 
 Both are built from `main`:
 
-1. **Version**: bump it everywhere (06_workflow, Packaging) **plus** the 3 Mac spots: `<Version>` in
-   `mac/Nextra.Host.Mac/Nextra.Host.Mac.csproj` and `mac/Nextra.Engine.Mac/Nextra.Engine.Mac.csproj`, and `$ver` in
-   `mac/package_mac.ps1`.
+1. **Version**: bump it everywhere (06_workflow, Packaging) **plus** `$ver` in `mac/package_mac.ps1` (the projects'
+   `<Version>` serves both targets).
 2. **Windows**: `powershell tools/package.ps1` → `yak push dist\nextra-rhinogh-<v>-rh8_0-win.yak` → GitHub release as usual.
 3. **Mac**:
    ```powershell
@@ -128,16 +134,16 @@ Both are built from `main`:
    powershell -File mac/package_mac.ps1                          # runs PortScan, builds mac/dist/*.yak
    & "C:\Program Files\Rhino 8\System\Yak.exe" push mac\dist\nextra-rhinogh-<v>-rh8_0-mac.yak
    ```
-   If you edited `src/Nextra.Host/Server.cs` or `HostPlugIn.cs` near an `#if NEXTRA_MAC` block, also build the Mac
-   projects once to make sure both variants still compile.
+   `python tools/build.py Nextra.Host Nextra.Engine` builds both targets, so a change that breaks the Mac build shows up in
+   the normal build.
 3. Check that both are listed: `curl https://yak.rhino3d.com/versions/Nextra-RhinoGh` → the version has `platform: win` and `platform: mac`.
 
 New engine source files are picked up automatically (wildcard). A **new host file** is also compiled on Mac. Write UI
 with Eto (one code for both systems). Only when no cross-platform API exists: put the Windows part in its own file, add
-it to the `Exclude` list in `Nextra.Host.Mac.csproj` and give it a stand-in in `MacPlatform.cs` (as `DialogProbe.cs`
-and `WindowsQuirks.cs` do).
-If you bump the Windows engine's Rhino, change the RhinoCommon/Grasshopper NuGet version in `Nextra.Engine.Mac.csproj`
-to match.
+it to the `net7.0` `Compile Remove` list in `src/Nextra.Host/Nextra.Host.csproj` and give it a stand-in in
+`MacPlatform.cs` (as `DialogProbe.cs`, `WindowsQuirks.cs` and `WindowsSecrets.cs` do).
+If you bump the Windows engine's Rhino, change the `net7.0` RhinoCommon/Grasshopper NuGet version in
+`src/Nextra.Engine/Nextra.Engine.csproj` to match.
 
 ## 8. Website and docs
 

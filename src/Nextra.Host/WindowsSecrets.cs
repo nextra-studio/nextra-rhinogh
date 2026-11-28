@@ -10,7 +10,7 @@ namespace Nextra.Host
     /// Windows secret store for KeyStore: each value encrypted with DPAPI for the current Windows user (CryptProtectData, the
     /// same protection browsers use for saved passwords), kept in secrets.json in the app folder. Only this Windows account can
     /// decrypt it. P/Invoke instead of the ProtectedData package: no extra DLL to ship.
-    /// Not compiled on Mac (mac/Nextra.Host.Mac/MacPlatform.cs has the Keychain version).
+    /// Not compiled on Mac (src/Nextra.Host/MacPlatform.cs has the Keychain version).
     static class PlatformSecrets
     {
         static string File => Path.Combine(Server.AppDir, "secrets.json");

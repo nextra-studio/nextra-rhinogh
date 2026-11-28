@@ -13,7 +13,7 @@ Paths are relative to the repo root. Line counts are approximate.
 | `dist/` | build output: `.yak` (Rhino) and `.mcpb` (Claude Desktop). Git-ignored |
 | `NextraRhinoGh-Setup.bat` | Windows: installs Node.js LTS (winget or the nodejs.org .msi). Released as a download |
 | `NextraRhinoGh-Setup.command` | Mac: installs Node.js LTS (nodejs.org .pkg). Run via `curl …/main/NextraRhinoGh-Setup.command \| bash`, so keep it on `main` at this path. `.gitattributes` keeps it LF + executable |
-| `mac/` | Mac build overlay: projects, Mac stand-ins, tests, `package_mac.ps1`. Full map in [08_mac.md](08_mac.md) §2 |
+| `mac/` | Mac tests, portability scan, `package_mac.ps1`, output `mac/out/` (the projects in `src/` build the Mac target too). Full map in [08_mac.md](08_mac.md) §2 |
 
 ## dev/ (information only, not part of the skill)
 

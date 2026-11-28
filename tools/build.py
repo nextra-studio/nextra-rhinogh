@@ -1,4 +1,4 @@
-"""Build host + engine; print compact, de-duplicated errors/warnings."""
+"""Build host + engine for Windows and Mac (both targets, src/Directory.Build.props); print compact, de-duplicated errors/warnings."""
 import subprocess, sys, re, os
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 projs = sys.argv[1:] or ["Nextra.Engine"]

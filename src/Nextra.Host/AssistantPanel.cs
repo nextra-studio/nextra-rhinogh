@@ -38,7 +38,7 @@ namespace Nextra.Host
 
         /// open and in sight: visible, not closing, not minimised (an open panel behind another program counts as not shown
         /// by the caller, which knows whether Rhino was in front)
-        public static bool Shown => _instance != null && !_instance._closing && _instance.Visible && _instance.WindowState != WindowState.Minimized;
+        public static new bool Shown => _instance != null && !_instance._closing && _instance.Visible && _instance.WindowState != WindowState.Minimized;
 
         /// bring an open panel to the front (or open it)
         public static void Front()

@@ -9,7 +9,7 @@
 | **Host** | `src/Nextra.Host/` → `Nextra.Host.rhp` | Rhino plug-in, loaded at Rhino start | localhost server, UI-thread dispatcher, timeouts, dialog probe, status dots, engine loader |
 | **Engine** | `src/Nextra.Engine/` → `Nextra.Engine.dll` | loaded by the host, reloaded whenever the dll changes | all Rhino/GH logic: the 6 tools |
 
-Windows and Mac: the same host and engine sources are built twice: the Windows `.rhp` from `src/`, the Mac `.rhp` from the `mac/` overlay. The UI (status dot, GH canvas dot, clipboard) is Eto, the same code on both. Only the dialog probe and one Eto.Wpf workaround are Windows-only; they have Mac stand-ins. See [08_mac.md](08_mac.md).
+Windows and Mac: the same host and engine projects build both: `-f net8.0-windows` gives the Windows `.rhp`, `-f net7.0` the Mac one (into `mac/out/`). The UI (Nexiy, the assistant panel, GH canvas dot, clipboard) is Eto, the same code on both. Only the dialog probe, a few window details and the DPAPI key store are Windows-only; they have Mac stand-ins (`MacPlatform.cs`). See [08_mac.md](08_mac.md).
 
 The split between host and engine is the main architectural choice. A `.rhp` cannot be replaced while Rhino runs, so the host does only what must never change: networking, threading and loading. Everything else is in the engine, which can be rebuilt and picked up on the next call.
 

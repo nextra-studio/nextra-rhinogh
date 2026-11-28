@@ -111,7 +111,7 @@ and `transcribe` message runs on a background task and only its reply is marshal
 
 - **Keys** (bring your own key) are stored by the operating system's secret store: Windows DPAPI for the current user
   (`WindowsSecrets.cs`, `secrets.json` in the app folder, readable only by that Windows account), and the Mac Keychain
-  (`mac/Nextra.Host.Mac/MacPlatform.cs`). A key never goes to config.json, the user folder, memory, logs, the MCP server or the
+  (`src/Nextra.Host/MacPlatform.cs`). A key never goes to config.json, the user folder, memory, logs, the MCP server or the
   page. The page sees only the last 4 characters ("saved: …abcd").
 - **AiProxy** is the page's only way out. Per provider it has a constant upstream base and an exact list of endpoints
   (`openai`: models, responses, chat/completions, decisions; `gemini`: models, chat/completions, decisions; `jev`: systemone;

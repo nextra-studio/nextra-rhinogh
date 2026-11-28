@@ -1,18 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows (net8.0-windows) and Mac (net7.0) from the same sources (src/Directory.Build.props). Same assembly name and
+       plug-in GUID on both, so it is one plug-in to Rhino and Yak. The Mac target leaves out the three Windows-only files
+       (DialogProbe: other windows through UI Automation; WindowsQuirks: window details; WindowsSecrets: DPAPI) and
+       compiles MacPlatform.cs, their Mac stand-ins; Windows leaves out MacPlatform.cs. -->
   <PropertyGroup>
     <AssemblyName>Nextra.Host</AssemblyName>
     <RootNamespace>Nextra.Host</RootNamespace>
     <TargetExt>.rhp</TargetExt>
     <Version>0.2.3</Version>
-    <!-- WPF only for DialogProbe.cs (Windows UI Automation). The dots and the clipboard are Eto, shared with Mac. -->
+  </PropertyGroup>
+  <!-- Windows: WPF only for DialogProbe.cs (Windows UI Automation). The dots and the clipboard are Eto, shared with Mac.
+       Eto comes from the RhinoCommon 8.0 package below (the Eto Rhino 8.0 shipped), the same as the Mac target: drop the
+       newer Eto.dll of the local Rhino install that src/Directory.Build.props adds for the engine. -->
+  <PropertyGroup Condition="'$(NextraMac)' != 'true'">
     <UseWPF>true</UseWPF>
   </PropertyGroup>
-  <!-- Eto comes from the RhinoCommon 8.0 package below (the Eto Rhino 8.0 shipped), the same as the Mac host;
-       drop the newer Eto.dll of the local Rhino install that src/Directory.Build.props adds for the engine -->
-  <ItemGroup>
+  <ItemGroup Condition="'$(NextraMac)' != 'true'">
     <Reference Remove="Eto" />
+    <Compile Remove="MacPlatform.cs" />
   </ItemGroup>
-  <!-- Yak tags the package from the RhinoCommon the .rhp is built against: pin the first Rhino 8 release so any 8.x can install it -->
+  <ItemGroup Condition="'$(NextraMac)' == 'true'">
+    <Compile Remove="DialogProbe.cs;WindowsQuirks.cs;WindowsSecrets.cs" />
+  </ItemGroup>
+  <!-- Mac: compile-only WinForms / System.Drawing references for Grasshopper's API (Rhino for Mac supplies them at run time) -->
+  <Import Project="..\..\mac\GrasshopperApiRefs.props" Condition="'$(NextraMac)' == 'true'" />
+  <!-- Yak tags the package from the RhinoCommon the .rhp is built against: pin the first Rhino 8 release so any 8.x can install
+       it (both targets; the package also brings the Eto 2.7 and Rhino.UI that Rhino 8.0 shipped) -->
   <ItemGroup>
     <PackageReference Include="RhinoCommon" Version="8.0.23304.9001" ExcludeAssets="runtime" />
     <PackageReference Include="Grasshopper" Version="8.0.23304.9001" ExcludeAssets="runtime" />
