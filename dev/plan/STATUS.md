@@ -118,4 +118,125 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
 - [x] (U8, done: one small chip per provider with its jobs, the mode's job highlighted, models on hover) now top right showing gpt or used model right, can you change better way still want to show which is used for what well, can you better small is fine tho.
 - [x] (U9, done: send at once on/off, pause 0.6-2.5 s, sensitivity, noise suppression / echo cancellation / automatic volume) detail setting of voice also add plz in setting like auto sending stuff how long pose and so on. and if use noise isolation or these things.
 - [x] (U10, done: gpt-transcribe and gemini-3.5-transcribe, the providers' own speech-to-text models, checked on their docs and with the keys; ~1-2 s) model is worng transcribe model should be right? not flash model or so right.![alt text](image-1.png). check website in detail which and string of model names gemini and open ai both.
-- [x] (U11, done: docs/assistant-how-it-works.md; on the website after your OK) made whole assistant decision api style doc? all framework in detail plz. including the setting of cli api and also voice one.
+- [x] (U11, done: docs/assistant-how-it-works.md, live on nextra.studio/tools/rhino-gh/docs/assistant-how-it-works) made whole assistant decision api style doc? all framework in detail plz. including the setting of cli api and also voice one.
+
+- [ ] still decision api not perfect? Hi! Tell me what to change in Rhino or Grasshopper.
+
+How many objects are there?
+Delete the empty layers
+Move the selected 1 m up
+Add a Divide Curve in Grasshopper
+assign maerirl to all layers
+
+Which material should I assign to all layers?
+
+How it was decided · 17.15 s · decision + chat model
+decided
+function unsure: layer_material / ask_model / set_material
+route · p 0.55 · gpt-6-luna · 1297 ms
+small model
+function = layer_material
+route · gpt-6.1-terra · 2218 ms · the decision model was unsure (layer_material 0.55, under 0.6)
+decided
+layer not said · material not said
+slots · p 0.64 · gpt-6-luna · 1372 ms
+decided
+layer = not said
+slots · p 0.63 · gpt-6-luna · 266 ms
+small model
+layer = all layers · material = concrete
+slots · gpt-6.1-terra · 3699 ms · not in the request: layer, material
+large model
+layer = All layers · material = concrete
+slots · gpt-6-luna · 6502 ms · the small model was unsure
+you
+asks: Which material should I assign to all layers?
+slots · gpt-6.1-terra · 1675 ms · the chat models were unsure of layer, material
+you decide
+
+Which layer should receive the material: Default, Columns, Beams, or Slabs?
+
+How it was decided · 5.54 s · decision + chat model
+decided
+function unsure: layer_material / ask_model / set_material
+route · p 0.55 · gpt-6-luna · 1297 ms
+small model
+function = layer_material
+route · gpt-6.1-terra · 2218 ms · the decision model was unsure (layer_material 0.55, under 0.6)
+decided
+layer not said · material not said
+slots · p 0.64 · gpt-6-luna · 1372 ms
+decided
+layer = not said
+slots · p 0.63 · gpt-6-luna · 266 ms
+small model
+layer = all layers · material = concrete
+slots · gpt-6.1-terra · 3699 ms · not in the request: layer, material
+large model
+layer = All layers · material = concrete
+slots · gpt-6-luna · 6502 ms · the small model was unsure
+you
+asks: Which material should I assign to all layers?
+slots · gpt-6.1-terra · 1675 ms · the chat models were unsure of layer, material
+decided
+layer not said · material open
+slots · p 0.42 · gpt-6-luna · 188 ms
+decided
+layer = not said
+slots · p 0.60 · gpt-6-luna · 202 ms
+small model
+material = concrete · layer = all layers
+slots · gpt-6.1-terra · 3127 ms · not in the request: layer; the decision could not choose: material
+you
+asks: Which layer should receive the material: Default, Columns, Beams, or Slabs?
+build · gpt-6.1-terra · 1883 ms · Which the layer? (Default, Columns, Beams, Slabs)
+all
+
+Could you tell me Which the layer? (Default, Columns, Beams, Slabs)?
+
+How it was decided · 7.91 s · decision + chat model
+decided
+function unsure: layer_material / ask_model / set_material
+route · p 0.55 · gpt-6-luna · 1297 ms
+small model
+function = layer_material
+route · gpt-6.1-terra · 2218 ms · the decision model was unsure (layer_material 0.55, under 0.6)
+decided
+layer not said · material not said
+slots · p 0.64 · gpt-6-luna · 1372 ms
+decided
+layer = not said
+slots · p 0.63 · gpt-6-luna · 266 ms
+small model
+layer = all layers · material = concrete
+slots · gpt-6.1-terra · 3699 ms · not in the request: layer, material
+large model
+layer = All layers · material = concrete
+slots · gpt-6-luna · 6502 ms · the small model was unsure
+you
+asks: Which material should I assign to all layers?
+slots · gpt-6.1-terra · 1675 ms · the chat models were unsure of layer, material
+decided
+layer not said · material open
+slots · p 0.42 · gpt-6-luna · 188 ms
+decided
+layer = not said
+slots · p 0.60 · gpt-6-luna · 202 ms
+small model
+material = concrete · layer = all layers
+slots · gpt-6.1-terra · 3127 ms · not in the request: layer; the decision could not choose: material
+you
+asks: Which layer should receive the material: Default, Columns, Beams, or Slabs?
+build · gpt-6.1-terra · 1883 ms · Which the layer? (Default, Columns, Beams, Slabs)
+decided
+layer open · material open
+slots · p 0.53 · gpt-6-luna · 519 ms
+decided
+layer = Default
+slots · p 0.52 · gpt-6-luna · 273 ms
+small model
+layer = all · material = concrete
+slots · gpt-6.1-terra · 4095 ms · the decision could not choose: layer, material
+you
+asks:
+build · gpt-6.1-terra · 2922 ms · Which the layer? (Default, Columns, Beams, Slabs)
