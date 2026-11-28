@@ -16,6 +16,7 @@ The same guide, with more pictures, is on the website:
 - [Use the assistant](#use-the-assistant)
 - [Speech and who does what](#speech-and-who-does-what)
 - [Pictures](#pictures)
+- How it works inside (the decision chain, memory, LLM / CLI / desktop, voice, measured results): [How the assistant works](assistant-how-it-works.md)
 - [Settings](#settings)
 - [Skills, connectors and Nextra Design](#skills-connectors-and-nextra-design)
 - [Keys and privacy](#keys-and-privacy)
