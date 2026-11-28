@@ -69,7 +69,7 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
 - [x] (U1, done) when close the chatpanel then conv is gone, but keep it and once user + then all finish and reset plz. → closing hides the panel now; the chat and memory stay; + resets (test 5/5).
 - model name input part user can select defalt but its always changing so usre can also put string from the website or whatever and it should work well as well. the model name strings. and current model picking is notreally clear, fix that. if user put something whihc is not correct string or cli then the model is not there then retur nthat error in a clear way and say to user what to check what to do well.
 - desiion api, can consider parallel exexution or decision to speedup?
-- check decision api with these examples as well:
+- [x] (U2, done: 12/12 on OpenAI, U12 fixed for Jev / Gemini with the new `level_to`; materials, "every layer a different colour / material", polyline into lines) check decision api with these examples as well:
     - delete all layers except for one
     - create a layer
     - put material to the layer

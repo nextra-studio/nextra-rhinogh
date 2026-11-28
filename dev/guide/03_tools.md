@@ -174,7 +174,7 @@ a description, what it acts on (`target`: objects, GH sliders / toggles / panels
 | `run` `{fn, args, targets}` | one call, checked, one checkpoint and one Rhino undo step; `targets` = handles, `[]` = the selection |
 | `run` `{calls:[{fn, args, targets}, …]}` | several calls as ONE checkpoint and undo step; a target `"$2"` means the objects call 2 made; a failing call is reported and the others kept (`made 3 of 4`) |
 
-Examples: `copy_next_to {side:'up', count:2}` (the distance is the objects' own size), `array_linear {count:9, step:[0,0,600],
+Examples: `level_to {z:0, side:'bottom'}` (each object its own shift: "walls and columns end at z = 0"), `layer_material {layer:'Columns', material:'timber'}` and `set_material {material:'glass'}` (basic render materials, made once, undoable), `copy_next_to {side:'up', count:2}` (the distance is the objects' own size), `array_linear {count:9, step:[0,0,600],
 turn:5}` (a twisted stack), `delete_layer {layer:'Old'}`, `add_layer {name:'A::B'}` (makes the parent). Code:
 `src/Nextra.Engine/Core/OpsTool.cs`. Not in Ask mode (it changes the model).
 

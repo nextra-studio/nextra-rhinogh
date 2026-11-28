@@ -120,7 +120,11 @@ namespace Nextra.Engine
             new Op { Name = "delete", Group = "edit", Target = "objects", Description = "delete objects", Slots = () => Slots(),
                 Run = c => { c.Need(); int n = c.Objs.Count(o => c.Doc.Objects.Delete(o, true)); c.R.Line($"deleted {n}"); } },
             new Op { Name = "join", Group = "edit", Target = "objects", Description = "join curves (end to end) or surfaces into one", Slots = () => Slots(), Run = Join },
-            new Op { Name = "explode", Group = "edit", Target = "objects", Description = "explode polycurves into segments and polysurfaces into faces", Slots = () => Slots(), Run = Explode },
+            new Op { Name = "explode", Group = "edit", Target = "objects", Description = "explode: turn a polyline or polycurve into separate lines / segments (\"polyline into lines\", \"split into lines\"), a polysurface into faces. Not for drawing a new line (add_line)", Slots = () => Slots(), Run = Explode },
+            new Op { Name = "layer_material", Group = "tidy", Description = "give a layer a render material (timber, concrete, steel, glass ...): made once, reused by name. Not the layer's display colour (layer_colour)",
+                Slots = () => Slots(S("catalogue", "layer", "the layer", values: _layers), S("choice", "material", "the material", values: Materials.Keys.ToArray())), Run = LayerMaterial },
+            new Op { Name = "set_material", Group = "edit", Target = "objects", Description = "give objects a render material (timber, concrete, steel, glass ...), on the objects themselves. Not a whole layer (layer_material)",
+                Slots = () => Slots(S("choice", "material", "the material", values: Materials.Keys.ToArray())), Run = SetMaterial },
             new Op { Name = "offset_curve", Group = "edit", Target = "objects", Description = "offset planar curves by a distance, outwards or inwards (in their plane)",
                 Slots = () => Slots(S("number", "distance", "the offset distance", unit: _unit), S("choice", "side", "outwards or inwards (default outwards)", true, values: new[] { "out", "in" })), Run = Offset },
             new Op { Name = "extrude", Group = "edit", Target = "objects", Description = "extrude curves straight up (z) by a height into surfaces; closed planar curves become capped solids",
@@ -166,6 +170,8 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("number", "size", "the size below which an object is deleted", unit: _unit)), Run = DeleteSmall },
             new Op { Name = "align", Group = "transform", Target = "objects", Description = "align objects to each other along one side (left = smallest x, front = smallest y, bottom = smallest z) or their centres",
                 Slots = () => Slots(S("choice", "to", "the side or centre they line up on", values: new[] { "left", "right", "centre_x", "front", "back", "centre_y", "bottom", "top", "centre_z" })), Run = Align },
+            new Op { Name = "level_to", Group = "transform", Target = "objects", Description = "move EACH object up or down by its own amount so its bottom (or top, or centre) sits at one height: \"all walls and columns end at z = 0\", \"drop everything to the ground\", \"align the tops at 3 m\"",
+                Slots = () => Slots(S("number", "z", "the height (default 0)", true, unit: _unit), S("choice", "side", "which part sits at that height (default bottom)", true, values: new[] { "bottom", "top", "centre" })), Run = LevelTo },
             new Op { Name = "move_to_origin", Group = "transform", Target = "objects", Description = "move objects together so their lower corner (or their centre) sits at the origin",
                 Slots = () => Slots(S("choice", "by", "which point goes to the origin (default: the lower corner)", true, values: new[] { "corner", "centre" })), Run = MoveToOrigin },
             // ---- create ------------------------------------------------------------------------------------------------------------------
@@ -908,6 +914,44 @@ namespace Nextra.Engine
             c.R.Line($"layer {l.FullPath} {c.Str("colour")}");
         }
 
+        /// the materials layer_material / set_material offer: a name and its diffuse colour (a basic render material, made once)
+        static readonly Dictionary<string, Color> Materials = new Dictionary<string, Color>
+        {
+            ["timber"] = Color.FromArgb(176, 128, 82), ["concrete"] = Color.FromArgb(170, 170, 165), ["steel"] = Color.FromArgb(120, 128, 138),
+            ["glass"] = Color.FromArgb(170, 210, 230), ["brick"] = Color.FromArgb(165, 75, 55), ["white plaster"] = Color.FromArgb(240, 238, 232),
+            ["stone"] = Color.FromArgb(150, 140, 125), ["aluminium"] = Color.FromArgb(200, 205, 210), ["copper"] = Color.FromArgb(184, 115, 51),
+            ["black paint"] = Color.FromArgb(30, 30, 30), ["green roof"] = Color.FromArgb(90, 140, 60), ["red paint"] = Color.FromArgb(190, 40, 40),
+        };
+
+        static Rhino.Render.RenderMaterial MaterialNamed(RhinoDoc doc, string name)
+        {
+            var key = (name ?? "").Trim().ToLowerInvariant();
+            if (!Materials.TryGetValue(key, out var col)) throw new NxError($"unknown material '{name}'", "one of: " + string.Join(", ", Materials.Keys));
+            foreach (var rm in doc.RenderMaterials) if (string.Equals(rm.Name, key, StringComparison.OrdinalIgnoreCase)) return rm;
+            var m = new Material { Name = key, DiffuseColor = col };
+            if (key == "glass") m.Transparency = 0.6;
+            var made = Rhino.Render.RenderMaterial.CreateBasicMaterial(m, doc);
+            made.Name = key;
+            doc.RenderMaterials.Add(made);
+            return made;
+        }
+
+        static void LayerMaterial(Ctx c)
+        {
+            var l = NeedLayer(c);
+            var rm = MaterialNamed(c.Doc, c.Str("material"));
+            l.RenderMaterial = rm; l.CommitChanges();
+            c.R.Line($"layer {l.FullPath}: material {rm.Name}");
+        }
+
+        static void SetMaterial(Ctx c)
+        {
+            c.Need();
+            var rm = MaterialNamed(c.Doc, c.Str("material"));
+            foreach (var o in c.Objs) { o.RenderMaterial = rm; o.Attributes.MaterialSource = ObjectMaterialSource.MaterialFromObject; o.CommitChanges(); }
+            c.R.Line($"{c.Objs.Count} object{(c.Objs.Count == 1 ? "" : "s")}: material {rm.Name}");
+        }
+
         static void LockLayer(Ctx c)
         {
             var l = NeedLayer(c);
@@ -977,6 +1021,24 @@ namespace Nextra.Engine
                 if (v.Length > 1e-12) c.Doc.Objects.Transform(c.Objs[i], Transform.Translation(v), true);
             }
             c.R.Line($"aligned {c.Objs.Count} to {to}");
+        }
+
+        static void LevelTo(Ctx c)
+        {
+            c.Need();
+            double z = c.Num("z", 0) * c.Scale; if (double.IsNaN(z)) z = 0;
+            var side = c.Str("side", "bottom");
+            int moved = 0;
+            foreach (var o in c.Objs)
+            {
+                var bb = o.Geometry.GetBoundingBox(true);
+                if (!bb.IsValid) continue;
+                double at = side == "top" ? bb.Max.Z : side == "centre" ? bb.Center.Z : bb.Min.Z;
+                double dz = z - at;
+                if (Math.Abs(dz) < 1e-9) continue;
+                if (c.Doc.Objects.Transform(o, Transform.Translation(0, 0, dz), true) != Guid.Empty) moved++;
+            }
+            c.R.Line($"{moved} of {c.Objs.Count} moved: {side} at z {Fmt.N(z)}");
         }
 
         static void MoveToOrigin(Ctx c)

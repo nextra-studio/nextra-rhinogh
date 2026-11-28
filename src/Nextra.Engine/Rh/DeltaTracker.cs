@@ -27,7 +27,7 @@ namespace Nextra.Engine.Rh
             _doc = doc;
             CurrentLayerBefore = doc.Layers.CurrentLayerIndex;
             LayersBefore = doc.Layers.Where(l => !l.IsDeleted).ToDictionary(l => l.Id,
-                l => new object[] { l.ToJSON(new Rhino.FileIO.SerializationOptions()), l.Index, l.DataCRC(0) });
+                l => new object[] { l.ToJSON(new Rhino.FileIO.SerializationOptions()), l.Index, l.DataCRC(0), MaterialOf(l) });
             RhinoDoc.AddRhinoObject += OnAdd;
             RhinoDoc.UndeleteRhinoObject += OnAdd;
             RhinoDoc.DeleteRhinoObject += OnDelete;
@@ -103,7 +103,10 @@ namespace Nextra.Engine.Rh
 
         public bool LayersChanged => _doc.Layers.CurrentLayerIndex != CurrentLayerBefore ||
             _doc.Layers.Count(l => !l.IsDeleted) != LayersBefore.Count ||
-            _doc.Layers.Where(l => !l.IsDeleted).Any(l => !LayersBefore.TryGetValue(l.Id, out var old) || (uint)old[2] != l.DataCRC(0));
+            _doc.Layers.Where(l => !l.IsDeleted).Any(l => !LayersBefore.TryGetValue(l.Id, out var old) || (uint)old[2] != l.DataCRC(0) || (old.Length > 3 && (Guid)old[3] != MaterialOf(l)));
+
+        /// a layer's render material (not part of its data CRC: layer_material would otherwise leave no checkpoint)
+        public static Guid MaterialOf(Layer l) { try { return l.RenderMaterial?.Id ?? Guid.Empty; } catch { return Guid.Empty; } }
 
         public bool Empty => Added.Count == 0 && Modified.Count == 0 && Deleted.Count == 0 && !LayersChanged;
 
@@ -197,6 +200,13 @@ namespace Nextra.Engine.Rh
                     throw new NxError("cannot undelete layer " + saved.Name);
                 if (doc.Layers[index].DataCRC(0) != (uint)kv.Value[2] && !doc.Layers.Modify(saved, index, true))
                     throw new NxError("cannot restore layer " + saved.Name);
+                if (kv.Value.Length > 3 && MaterialOf(doc.Layers[index]) != (Guid)kv.Value[3])
+                {
+                    var id = (Guid)kv.Value[3];
+                    Rhino.Render.RenderMaterial rm = null;
+                    if (id != Guid.Empty) foreach (var m in doc.RenderMaterials) if (m.Id == id) { rm = m; break; }
+                    var l = doc.Layers[index]; l.RenderMaterial = rm; l.CommitChanges();
+                }
             }
             if (doc.Layers.CurrentLayerIndex != current && !doc.Layers.SetCurrentLayerIndex(current, true))
                 throw new NxError("cannot restore the current layer");
