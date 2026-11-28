@@ -4,10 +4,10 @@ This audit follows the live findings from 2026-10-12 and the request to recheck 
 
 ## Design and reference material reviewed
 
-- [Original plan](../Nextra.zero_RhinoGh_Plan.md): six tools, short handles, automatic checkpoints, region focus, capture restoration, loaded-component lookup, and recoverable errors.
-- [Build checklist](../BUILD_PLAN.md), [tool contract](../03_tools.md), [internals](../05_internals.md), and [development workflow](../06_workflow.md): implementation responsibilities and live verification gates.
+- [Original plan](../plan/archive/Nextra.zero_RhinoGh_Plan.md): six tools, short handles, automatic checkpoints, region focus, capture restoration, loaded-component lookup, and recoverable errors.
+- [Build checklist](../plan/archive/BUILD_PLAN_2026-10-11_to_2026-11-13.md), [tool contract](../guide/03_tools.md), [internals](../guide/05_internals.md), and [development workflow](../guide/06_workflow.md): implementation responsibilities and live verification gates.
 - [Earlier Rhino view code](../reference/rhino_tools/vision_utils/core_view.py) and [capture code](../reference/rhino_tools/vision_utils/vision_capture.py): separate camera/CPlane ownership and use factual text alongside visual evidence. These are reference material; their larger tool surface was not copied into Nextra.
-- [Plugin packaging guide](../07_plugins_and_marketplaces.md): update owning sources, regenerate `plugin/nextra-rhinogh`, and verify packaged startup and source synchronization.
+- [Plugin packaging guide](../guide/07_plugins_and_marketplaces.md): update owning sources, regenerate `plugin/nextra-rhinogh`, and verify packaged startup and source synchronization.
 
 ## Findings and changes
 

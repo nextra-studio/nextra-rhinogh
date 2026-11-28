@@ -78,5 +78,31 @@ call("delete", {}, cols[-1:], expect="deleted 1")
 call("move", {"by": [1, 0, 0]}, ["r999999"], ok=False)              # bad handle -> refused, nothing changed
 call("unselect_all", {}, expect="cleared")
 call("ask_model", {"about": "layers"}, expect="Sorted")
+
+# 2026-11-28: batch (several calls, one undo step, "$k" = what call k made), copy/move next to, delete_layer, nested layers, sizes
+def batch(calls, expect=None, ok=True):
+    res = nxc("ops", {"action": "run", "calls": calls})
+    text = res.get("text", "")
+    good = res.get("ok") == ok and (expect is None or expect in text)
+    print(("PASS " if good else "FAIL ") + "batch: " + text.replace("\n", " | ")[:200])
+    if not good:
+        fails.append("batch " + (expect or ""))
+    return text
+
+batch([{"fn": "add_layer", "args": {"name": n}} for n in ("01", "02", "03", "04")], expect="made all 4 calls")
+batch([{"fn": "add_box", "args": {"width": 100, "depth": 100, "height": 100, "at": [50000, 0, 0]}},
+       {"fn": "copy_next_to", "args": {"side": "up", "count": 2}, "targets": ["$1"]}], expect="made all 2 calls")
+batch([{"fn": "add_layer", "args": {"name": "X1"}}, {"fn": "move", "args": {"by": [1, 0, 0]}, "targets": ["r999999"]}], expect="made 1 of 2 calls")
+t = batch([{"fn": "add_layer", "args": {"name": "Parent::Child"}}], expect="Parent::Child")
+els = json.loads(nxc("ops", {"action": "elements"})["text"])["elements"]
+boxes = [e for e in els if e.get("size") == [100, 100, 100]]
+ok = len(boxes) == 3 and sorted(e["min"][2] for e in boxes) == [0, 100, 200]
+print(("PASS " if ok else "FAIL ") + f"elements give size and min: {[(e['h'], e.get('min')) for e in boxes]}")
+if not ok: fails.append("sizes")
+call("move_next_to", {"side": "+y"}, [boxes[0]["h"]], expect="moved beside")
+call("add_box", {"width": 10, "depth": 10, "height": 10}, expect="box")
+call("delete_layer", {"layer": "02"}, expect="deleted layer 02")
+call("delete_layer", {"layer": "Nope"}, ok=False)
+nxc("undo", {})
 print(f"\n{'ALL PASSED' if not fails else 'FAILED: ' + ', '.join(fails)}")
 sys.exit(1 if fails else 0)

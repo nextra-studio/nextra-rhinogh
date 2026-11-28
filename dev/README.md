@@ -3,20 +3,43 @@
 Read this folder to understand how the system is built and how to change it.
 The user-facing docs are elsewhere: `README.md` covers install and the tool overview, and `skill/nextra/` holds what the LLM reads.
 
+```
+dev/
+├── README.md     this index
+├── guide/        how the system is built and how to change it (read in order)
+├── plan/         where the project stands (STATUS.md), the live plan, archive/ of finished plans
+├── reports/      dated reports with their images and evidence
+└── reference/    earlier code the design learned from
+```
+
+**Start here:** [plan/STATUS.md](plan/STATUS.md) for the current state, then the guide.
+
+### guide/
+
 | file | read it when you want to know… |
 |---|---|
-| [01_architecture.md](01_architecture.md) | how a request travels from the LLM to Rhino and back, the threads, hot reload, instance binding, status dots |
-| [02_file_map.md](02_file_map.md) | what every file and folder in the repo is for, and which file to open for a given change |
-| [03_tools.md](03_tools.md) | the 6 tools: every argument, what each one does inside, real example replies |
-| [04_shorthand.md](04_shorthand.md) | the GH shorthand in depth: grammar, how Parser → Builder → Writer work, worked examples, `.ghs` files |
-| [05_internals.md](05_internals.md) | the subsystems behind the tools: handles, deltas, checkpoints, oriented boxes, vision, layout, component state, scripts, memory, plug-in guides |
-| [06_workflow.md](06_workflow.md) | building, hot reload, testing with `nx.py`, packaging, adding features, debugging, known pitfalls |
-| [07_plugins_and_marketplaces.md](07_plugins_and_marketplaces.md) | Claude and OpenAI folder rules, marketplace discovery, ZIP layout, workspace settings, and implementation audit |
-| [08_mac.md](08_mac.md) | the Mac version (beta): one plug-in with two `.rhp` builds, the `mac` branch overlay, what differs on a Mac, evidence, open risks, and how to release both distributions |
-| [Nextra.zero_RhinoGh_Plan.md](Nextra.zero_RhinoGh_Plan.md) | the original plan the build started from |
-| [BUILD_PLAN.md](BUILD_PLAN.md) | checklist of every requested item and its status |
-| [reference/](reference/) | earlier code the design learned from: old nextra.gh, rhino_tools vision/OBB, Shiba Tidy |
-| [reports/2026-10-13-tool-audit.md](reports/2026-10-13-tool-audit.md) | reproduced tool bugs, repairs, before/after images, verification, and remaining limits |
+| [01_architecture.md](guide/01_architecture.md) | how a request travels from the LLM to Rhino and back, the threads, hot reload, instance binding, status dots |
+| [02_file_map.md](guide/02_file_map.md) | what every file and folder in the repo is for, and which file to open for a given change |
+| [03_tools.md](guide/03_tools.md) | the 6 tools: every argument, what each one does inside, real example replies |
+| [04_shorthand.md](guide/04_shorthand.md) | the GH shorthand in depth: grammar, how Parser → Builder → Writer work, worked examples, `.ghs` files |
+| [05_internals.md](guide/05_internals.md) | the subsystems behind the tools: handles, deltas, checkpoints, oriented boxes, vision, layout, component state, scripts, memory, plug-in guides |
+| [06_workflow.md](guide/06_workflow.md) | building, hot reload, testing with `nx.py`, packaging, adding features, debugging, known pitfalls |
+| [07_plugins_and_marketplaces.md](guide/07_plugins_and_marketplaces.md) | Claude and OpenAI folder rules, marketplace discovery, ZIP layout, workspace settings, and implementation audit |
+| [08_mac.md](guide/08_mac.md) | the Mac version (beta): one plug-in with two `.rhp` builds, the `mac` branch overlay, what differs on a Mac, evidence, open risks, and how to release both distributions |
+
+### plan/, reports/, reference/
+
+| path | what |
+|---|---|
+| [plan/STATUS.md](plan/STATUS.md) | releases, what is done, what is open |
+| [plan/archive/2026-11-28_nexiy-feedback.md](plan/archive/2026-11-28_nexiy-feedback.md) | the last plan (Nexiy feedback round, finished) |
+| [plan/archive/](plan/archive/) | finished plans: the original plan, the build checklist up to 0.1.9 |
+| [reports/2026-10-13-tool-audit.md](reports/2026-10-13-tool-audit.md) | reproduced tool bugs, repairs, before/after images, verification, remaining limits |
+| [reference/](reference/) | old nextra.gh, rhino_tools vision/OBB, Shiba Tidy |
+
+**Where new docs go:** a guide chapter → `guide/NN_topic.md` (and a row above); a plan → `plan/<date>_<topic>.md`, moved to
+`plan/archive/` when finished; a report → `reports/<date>-<topic>.md` with its pictures in `reports/images/<topic>/`. Nothing
+loose in `dev/` except this README.
 
 This folder is information only. It is not part of the skill: the skill is `skill/nextra/`, synced to `.claude/skills/`, and served by `query {scope:'docs'}`. Nothing here is loaded by the LLM or the plug-in.
 

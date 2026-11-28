@@ -12,7 +12,7 @@ Input and output tokens are counted separately, and each result is checked neutr
 | `bench_v3.py` | the harness: one function per case, all three systems, neutral checks |
 | `specs3.py` | neutral Grasshopper specs (tower, fins, Karamba beam, house FE, trees, Karamba shell) and per-system emitters |
 | `pyhelpers.py` | the Python the other systems must send for things they have no native tool for (counted) |
-| `scripts/` | canopy, big model and frame scripts; data-tree, shell and messy-canvas definitions as `.ghs` (shorthand text, see dev/04_shorthand.md §7) |
+| `scripts/` | canopy, big model and frame scripts; data-tree, shell and messy-canvas definitions as `.ghs` (shorthand text, see dev/guide/04_shorthand.md §7) |
 | `dryrun.py`, `probe_internals.py` | setup helpers (not part of the counts) |
 
 To run:

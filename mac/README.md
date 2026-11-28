@@ -40,7 +40,7 @@ the server, token, per-instance `server-<pid>.json`, engine hot reload, and all 
 | WinForms / Drawing the engine needs exist on Mac | engine refs `System.Windows.Forms 7.0.0.0` and `System.Drawing.Common 7.0.0.0`, the exact identities the cross-platform RhinoCommon (net7.0, the same binary Rhino Mac runs) references | match |
 | Bridge finds a Mac Rhino and relays calls | `node mac/tests/bridge_mac.js`: real bridge process, macOS platform, fake home and fake Rhino host, MCP over stdio. Run on Windows Node 24 and Linux Node 20 (Docker) | PASS (also for the `plugin/` copy) |
 | Windows bridge unchanged | same test with `APPDATA` set, plus `node test/regress/bridge_checks.js` | PASS |
-| **Windows plug-in unchanged** | `mac/tests/windows_unchanged.ps1`: builds host + engine from a base commit and from the current checkout, compares bytes (run before and after the merge into `main`) | **byte-identical** up to the Eto UI change (negative control: run against `-Base 116db1b`, it correctly reports the host as DIFFERENT). The Eto change alters the Windows host on purpose and was verified live in Rhino instead (`dev/08_mac.md` §10) |
+| **Windows plug-in unchanged** | `mac/tests/windows_unchanged.ps1`: builds host + engine from a base commit and from the current checkout, compares bytes (run before and after the merge into `main`) | **byte-identical** up to the Eto UI change (negative control: run against `-Base 116db1b`, it correctly reports the host as DIFFERENT). The Eto change alters the Windows host on purpose and was verified live in Rhino instead (`dev/guide/08_mac.md` §10) |
 | Mac Yak package | `mac/package_mac.ps1` | `nextra-rhinogh-0.1.9-rh8_0-mac.yak` |
 
 ## Bridge

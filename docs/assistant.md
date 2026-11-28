@@ -30,8 +30,9 @@ The same guide, with more pictures, is on the website:
 | amber | ready, no AI app connected yet |
 | red, worried | the connection is down. Click Nexiy, then **Restart server** |
 
-Nexiy blinks, falls asleep after a quiet while, and acts a little while the AI works: it types on a laptop, reads, drinks a
-coffee, dances. It celebrates when a job is done and cries for a moment when a job fails.
+Nexiy blinks, falls asleep after a quiet while, and acts a little while the AI works: it types (hands on the keyboard, code
+appearing on a small screen), reads, drinks a coffee, dances. Between jobs it takes a snack break: a piece of sushi, or an
+onigiri it shapes with both hands and then eats. It celebrates when a job is done and cries for a moment when a job fails.
 
 ![Some of Nexiy's acts](img/assistant/nexiy-acts.gif)
 
@@ -57,6 +58,7 @@ coffee, dances. It celebrates when a job is done and cries for a moment when a j
 |---|---|
 | **left click**, assistant not set up yet (or Desktop app mode) | opens the panel with the settings only: the connection and Nexiy's liveliness and speed, no chat |
 | **left click**, assistant set up | opens the assistant panel straight away. Click again to close it |
+| **left click** while the panel is open but out of sight (Rhino was behind another program) | brings the panel to the front; it does not close it |
 | **right click** | always shows the menu |
 | click while the connection is down | shows the menu with **Restart server** |
 
@@ -64,6 +66,9 @@ coffee, dances. It celebrates when a job is done and cries for a moment when a j
 ChatGPT, so the panel shows only the settings.
 
 The panel grows out of Nexiy and shrinks back into it when you close it (the **×**, Esc, or a click on Nexiy).
+
+One click is always enough, also after Nexiy has fallen asleep. At the **Playful** and **Chaos** levels Nexiy walks around while
+an AI works, and clicks pass through it while it moves; click it once it is back in its corner.
 
 *Version 0.2.0 shows the menu on every click; choose **Open assistant** there. In 0.2.1, a click before setup shows the menu.*
 
@@ -134,7 +139,14 @@ Type a request and press **Enter** (Shift+Enter for a new line). **Esc** stops a
 **Quick or LLM**
 
 - **Quick:** a decision model picks one function from over 60 typed Rhino and Grasshopper functions, then fills in the values
-  from what you wrote. Fast (often under a second) and cheap. If a request is really several jobs, Quick hands it to LLM mode.
+  from what you wrote. Fast (often under a second) and cheap.
+  - **Lists:** *create layers 01 to 04*, *add layers A, B and C*, *circles of radius 250 at 0,0,0 and at 1000,0,0*: one call
+    per item, one undo step.
+  - **Follow-ups:** Quick remembers the last requests. *make a 100 x 100 x 100 box*, then *make another same size box next to
+    it*, *move it up 500*, *put it on layer Boxes*. "It" means what the last request made (unless you say *selected*). What it
+    assumed is written under the answer.
+  - **Several changes in one sentence:** *make a box, copy it 2 m up and put both on a new layer Stack* is planned as fast
+    steps, one undo step. Open work (*a freeform mesh*) goes to the chat model.
 - **LLM** (default): a chat model works with all of NextraRhinoGh's tools, for open or multi-step work.
 
 **Manual or Auto**

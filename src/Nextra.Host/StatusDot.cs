@@ -28,7 +28,7 @@ namespace Nextra.Host
         const int DefaultSize = 24, DefaultLevel = 1;   // Lively by default: little acts in place, never roams or grows
 
         enum Link { Down, Ready, Connected }
-        enum Act { None, Blink, Hop, Shake, Look, Stretch, Eat, Drink, Jump, Flip, Wave, Party, Cry, Moves }
+        enum Act { None, Blink, Hop, Shake, Look, Stretch, Eat, Drink, Jump, Flip, Wave, Party, Cry, Moves, Onigiri }
 
         static StatusDot _instance;
         readonly UITimer _timer = new UITimer { Interval = 0.3 };
@@ -43,6 +43,7 @@ namespace Nextra.Host
         int _tick;
         PointF _down;
         bool _pressed, _dragged;
+        bool _frontBefore;      // Rhino was the app in front at the last tick before the press (the click itself may activate it)
 
         // state
         Link _link = Link.Ready;
@@ -203,6 +204,7 @@ namespace Nextra.Host
             if (!Visible) Visible = true;
             KeepSize();
             bool active = PlatformQuirks.AppInFront();     // Rhino (or its GH editor) is the window in front, not another program
+            _frontBefore = active;
             if (Topmost != active) Topmost = active;
             if (_roaming || _blend > 0) return;
             var p = Home();
@@ -316,14 +318,19 @@ namespace Nextra.Host
                 {
                     double gap = _level == 1 ? 18 + _rnd.NextDouble() * 18 : _level == 2 ? 10 + _rnd.NextDouble() * 10 : 5 + _rnd.NextDouble() * 6;
                     _nextIdle = now.AddSeconds(gap);
-                    _moves = NewMoves(_level, false);
-                    Play(Act.Moves);
+                    // now and then a snack break: making and eating an onigiri, or a piece of sushi; else a random routine
+                    double pick = _rnd.NextDouble();
+                    if (pick < 0.15) Play(Act.Onigiri);
+                    else if (pick < 0.27) Play(Act.Eat);
+                    else { _moves = NewMoves(_level, false); Play(Act.Moves); }
                 }
             }
             // acting out the running tool in place (Lively), or while roaming (Playful / Chaos): keep the frames coming
             if ((_busy || Thinking) && _level >= 1) StartAnim();
             if (repaint) _canvas.Invalidate();
         }
+
+        static bool Debug => Config.GetBool("nexiy_debug", false);
 
         bool Asleep => _link == Link.Ready && !_busy && !Thinking && (DateTime.Now - _lastActivity).TotalSeconds > 120;
 
@@ -341,7 +348,7 @@ namespace Nextra.Host
         double ActLength => _act switch
         {
             Act.Blink => 0.14, Act.Hop => 0.5, Act.Shake => 0.6, Act.Look => 2.4, Act.Stretch => 1.8, Act.Eat => 2.6, Act.Drink => 2.8,
-            Act.Jump => 0.9, Act.Flip => 0.8, Act.Wave => 1.6, Act.Party => 2.0, Act.Cry => 2.4, Act.Moves => _moves?.Len ?? 2, _ => 0,
+            Act.Jump => 0.9, Act.Flip => 0.8, Act.Wave => 1.6, Act.Party => 2.0, Act.Cry => 2.4, Act.Moves => _moves?.Len ?? 2, Act.Onigiri => 4.2, _ => 0,
         };
 
         void AnimFrame()
@@ -561,7 +568,7 @@ namespace Nextra.Host
                 if (Thinking && !_busy) k.Prop = NexiyProp.Cup;
                 else if (_tool == "query" || _tool == "view" || _tool == "memory") k.Prop = NexiyProp.Glasses;
                 else if (!_roaming || _level == 2) k.Prop = NexiyProp.Laptop;
-                if (k.Prop == NexiyProp.Laptop) { k.ArmL = (float)(Math.Max(0, Math.Sin(w * 18)) * 3); k.ArmR = (float)(Math.Max(0, -Math.Sin(w * 18)) * 3); }
+                // typing: the hands tap on the keyboard (NexiyArt, from Phase); the arms stay down
                 if ((_roaming || _blend > 0) && _dance != null)
                 {
                     // dancing while it goes: this path's random routine, facing the way it moves, a spin now and then
@@ -582,7 +589,8 @@ namespace Nextra.Host
                 case Act.Shake: k.Dx = (float)(3 * Math.Sin(t * Math.PI * 6)); break;
                 case Act.Look: k.EyesDx = sec % 1.6 < 0.8 ? 3 : -3; k.Flip = sec % 1.6 >= 0.8; break;
                 case Act.Stretch: k.ArmL = k.ArmR = (float)(Math.Sin(Math.PI * t) * 14); k.Dy = -(float)(Math.Sin(Math.PI * t) * 2); break;
-                case Act.Eat: k.Prop = NexiyProp.Snack; k.Face = NexiyFace.Eat; k.Dy = -(float)Math.Abs(Math.Sin(sec * 9)) * 1.5f; break;
+                case Act.Eat: k.Prop = NexiyProp.Snack; k.Face = NexiyFace.Eat; k.Phase = sec / 1.3; k.Dy = -(float)Math.Abs(Math.Sin(sec * 9)) * 1.5f; break;
+                case Act.Onigiri: k.Prop = NexiyProp.Onigiri; k.Phase = t; if (t >= .55) k.Face = NexiyFace.Eat; else k.Dy = (float)(Math.Abs(Math.Sin(t / .55 * Math.PI * 3)) * 1.2); break;
                 case Act.Drink: k.Prop = NexiyProp.Cup; k.Phase = sec / 1.4; break;
                 case Act.Jump: k.Dy = (float)(-14 * Math.Abs(Math.Sin(Math.PI * t * 2))); k.ArmL = k.ArmR = 8; break;
                 case Act.Flip: k.Dy = (float)(-14 * Math.Sin(Math.PI * t)); k.Spin = (float)(360 * t); break;
@@ -602,6 +610,7 @@ namespace Nextra.Host
             if (e.Buttons == MouseButtons.Alternate) { e.Handled = true; ShowMenu(); return; }
             if (e.Buttons != MouseButtons.Primary) return;
             _down = e.Location; _pressed = true; _dragged = false;
+            if (Debug) RhinoApp.WriteLine($"Nexiy: down (Rhino in front before: {_frontBefore}, panel open: {AssistantPanel.IsOpen}, shown: {AssistantPanel.Shown})");
             e.Handled = true;
         }
 
@@ -609,7 +618,8 @@ namespace Nextra.Host
         {
             if (!_pressed) return;
             var d = e.Location - _down;
-            if (Math.Abs(d.X) + Math.Abs(d.Y) > 2) { _dragged = true; Location = new Point(Location.X + (int)d.X, Location.Y + (int)d.Y); }
+            // a drag only past the system's drag size (4 px each way): a hurried click that wobbles is still a click
+            if (_dragged || Math.Abs(d.X) > 4 || Math.Abs(d.Y) > 4) { _dragged = true; Location = new Point(Location.X + (int)d.X, Location.Y + (int)d.Y); }
             e.Handled = true;
         }
 
@@ -626,10 +636,14 @@ namespace Nextra.Host
                 return;
             }
             _lastActivity = DateTime.Now;
+            if (Debug) RhinoApp.WriteLine($"Nexiy: up (dragged: {_dragged}, Rhino in front before: {_frontBefore}, panel open: {AssistantPanel.IsOpen}, shown: {AssistantPanel.Shown})");
             // one click opens / closes the panel: the chat once the assistant is set up, before that (and in desktop-app mode)
             // the panel shows only the settings (Nexiy's liveliness and speed, the connection). Server down: the menu.
-            if (CurrentLink() != Link.Down) AssistantPanel.Toggle();
-            else ShowMenu();
+            // A panel that is open but out of sight (Rhino was behind another program, or the panel is hidden) comes to the
+            // front instead of closing: one click always shows it.
+            if (CurrentLink() == Link.Down) ShowMenu();
+            else if (AssistantPanel.IsOpen && (!_frontBefore || !AssistantPanel.Shown)) AssistantPanel.Front();
+            else AssistantPanel.Toggle();
         }
 
         /// Right click (or a left click before the assistant is set up): the assistant, connection status, size,

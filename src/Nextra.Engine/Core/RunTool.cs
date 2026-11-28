@@ -29,7 +29,14 @@ namespace Nextra.Engine
 "def ghdoc(): return _nx.GetData('nextra.ghdoc').Invoke()\n" +
 "def q(f): return list(_nx.GetData('nextra.select').Invoke(str(f)))\n" +
 "def obb(o):\n    d = _nx.GetData('nextra.obb').Invoke(o)\n    return None if d is None else {k: d[k] for k in d.Keys}\n" +
-"import json as _json; args = _json.loads(str(_nx.GetData('nextra.args') or '{}'))\n";
+"import json as _json; args = _json.loads(str(_nx.GetData('nextra.args') or '{}'))\n" +
+// time guard (2026-11-28: a chat model's script that never ended froze Rhino; Python runs on the UI thread, and the call timeout
+// stops only the waiting): a trace function stops the script after `run_guard_s` seconds (config; 0 = off). Cleared after every run.
+"import sys as _nx_s, time as _nx_tm\n" +
+"_nx_t0 = _nx_tm.time(); _nx_lim = float(str(_nx.GetData('nextra.timeguard') or '0'))\n" +
+"def _nx_guard(f, e, a):\n    if _nx_tm.time() - _nx_t0 > _nx_lim: raise TimeoutError('stopped by the time guard after %d s (config run_guard_s): do less per run' % _nx_lim)\n    return _nx_guard\n" +
+// settrace covers the frames called from here on; the script's own top-level frame needs f_trace set as well
+"if _nx_lim > 0: _nx_s.settrace(_nx_guard); _nx_s._getframe().f_trace = _nx_guard\n";
 
         const string CsPrelude =
 "using System; using System.Linq; using System.Collections.Generic; using Rhino; using Rhino.Geometry; using Rhino.DocObjects;\n" +
@@ -131,6 +138,7 @@ namespace Nextra.Engine
             catch (Exception e) { failure = e; }
             finally
             {
+                if (lang == "py") ClearGuard();
                 delta.Dispose();
                 doc.EndUndoRecord(undoSn);
                 doc.Views.Redraw();
@@ -180,10 +188,29 @@ namespace Nextra.Engine
             throw new NxError($"RhinoCode language {spec} not available (plug-ins: {known})", "run the ScriptEditor command once so Rhino initialises Python 3 / C#, then retry");
         }
 
+        /// the time guard's trace function must not outlive the run (Grasshopper's Python components share the interpreter)
+        static void ClearGuard()
+        {
+            try
+            {
+                var c = Language(LanguageSpec.Python3).CreateCode("import sys\nsys.settrace(None)\n");
+                c.Run(new RunContext("nextra-guard", false, false) { OutputStream = new MemoryStream(), ErrorStream = new MemoryStream() });
+            }
+            catch { }
+        }
+
+        /// seconds a Python run may take before the time guard stops it (config run_guard_s; 0 = off; default 120)
+        static double GuardSeconds()
+        {
+            try { var v = EngineConfig.Load()["run_guard_s"]; if (v != null && double.TryParse(v.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)) return Math.Max(0, s); } catch { }
+            return 120;
+        }
+
         static void SetHelpers(string argsJson)
         {
             var dom = AppDomain.CurrentDomain;
             dom.SetData("nextra.args", argsJson);
+            dom.SetData("nextra.timeguard", GuardSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
             dom.SetData("nextra.resolve", new Func<string, object>(Resolve));
             dom.SetData("nextra.handle", new Func<object, string>(HandleOf));
             dom.SetData("nextra.ghdoc", new Func<object>(() => GhCore.Doc(true)));

@@ -19,9 +19,12 @@ Paths are relative to the repo root. Line counts are approximate.
 
 | path | what |
 |---|---|
-| `dev/README.md` + `01…06_*.md` | this guide |
-| `dev/Nextra.zero_RhinoGh_Plan.md` | the original plan the build started from |
-| `dev/BUILD_PLAN.md` | checklist of every requested item and its status |
+| `dev/README.md` | index of the developer docs |
+| `dev/guide/01…08_*.md` | this guide |
+| `dev/plan/STATUS.md` | where the project stands now: releases, what is done, what is open |
+| `dev/plan/<date>_<topic>.md` | the live plan(s) |
+| `dev/plan/archive/` | finished plans: the original plan (`Nextra.zero_RhinoGh_Plan.md`) and the build checklist up to 0.1.9 (`BUILD_PLAN_2026-10-11_to_2026-11-13.md`) |
+| `dev/reports/` | dated reports with their images and evidence (tool audit 2026-10-13) |
 | `dev/reference/nextra.gh/` | the old Nextra GH plug-in: architecture notes, its errors and solutions, hang/timeout logic, token optimisation notes, `mcp_server.py` |
 | `dev/reference/rhino_tools/` | older Rhino tools: vision (grid, labels), oriented-bbox / structural utilities, with a write-up |
 | `dev/reference/shiba_tidy/` | Shiba Tidy C# script, the idea behind the `relays` option |
@@ -56,7 +59,16 @@ These files are also served to any non-Claude LLM through `query {scope:'docs'}`
 | `Dispatcher.cs` | 205 | UI-thread execution, queue, timeouts, late results, status/dismiss |
 | `DialogProbe.cs` | 190 | finds, reads (Win32 + UI Automation for WPF/Eto) and closes blocking dialogs, never touching the UI thread |
 | `EngineLoader.cs` | 115 | loads `Nextra.Engine.dll` from bytes into a collectible load context, owns the `State` bag |
-| `StatusDot.cs` | 150 | the Rhino status light form |
+| `StatusDot.cs` | 720 | Nexiy: the floating figure over Rhino (state, sleep, acts, roaming, drag, click → panel, right-click menu); keeps the old `StatusDot` entry points |
+| `NexiyArt.cs` | 260 | draws Nexiy (faces, arms, sizes) with Eto graphics |
+| `AssistantPanel.cs` | 530 | the assistant panel: borderless Eto WebView with the (closed-source) page `assistant/assistant.html`, page ↔ host message queue, open/close animation out of Nexiy |
+| `AiProxy.cs` | 110 | calls OpenAI / Gemini / Jev / Anthropic for the panel with the stored key, on a background thread |
+| `KeyStore.cs` + `WindowsSecrets.cs` | 140 | API keys: Windows DPAPI (current user); Mac Keychain stand-in |
+| `DecisionApiDialog.cs` | 170 | `NextraDecisionApi` command: key dialog, check keys |
+| `CliRunner.cs` | 380 | CLI mode: runs the person's own AI command-line tool and streams its steps to the panel |
+| `SkillStore.cs` | 280 | skills and connectors the panel can use |
+| `Snip.cs` | 160 | screen snip for pictures in the chat |
+| `WindowsQuirks.cs` | 310 | Windows-only window details (no DWM blur, acrylic backdrop, click-through, app-in-front); Mac stand-ins in `mac/` |
 | `GhDot.cs` | 105 | the GH canvas status light |
 
 ## src/Nextra.Engine/ — the logic (hot-reloaded)
@@ -72,6 +84,7 @@ These files are also served to any non-Claude LLM through `query {scope:'docs'}`
 | `QueryTool.cs` | 95 | the `query` tool: routes to Rhino / GH / components / docs / library / status |
 | `RunTool.cs` | 370 | the `run` tool: RhinoCode execution, helpers, patches, error context |
 | `Checkpoints.cs` | 115 | checkpoint list + the `undo` tool |
+| `OpsTool.cs` | — | the `ops` tool: the typed function menu the assistant decides from (`list`, `elements`, `run` = one function, one checkpoint) |
 | `Memory.cs` | 350 | `Memory` (prefs/rules/mistakes), `MemoryTool`, `Library`, `DocsStore` |
 | `ApiDocs.cs` | 560 | API reference: builds a cleaned index of RhinoCommon + Grasshopper SDK (reflection + shipped XML docs) + rhinoscriptsyntax (Python sources), cached per Rhino version; ranked search for `query {scope:'api'}` |
 | `UserDocs.cs` | 230 | the user's folder (`%APPDATA%/NextraRhinoGh/user`): preferences, workflows, plug-in guides, scripts; seeded with README + templates |

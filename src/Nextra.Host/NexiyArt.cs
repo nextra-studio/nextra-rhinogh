@@ -22,7 +22,7 @@ namespace Nextra.Host
     }
 
     enum NexiyFace { Normal, Blink, Worried, Asleep, Cry, Eat }
-    enum NexiyProp { None, Laptop, Cup, Snack, Confetti, Glasses, Sunglasses }
+    enum NexiyProp { None, Laptop, Cup, Snack, Confetti, Glasses, Sunglasses, Onigiri }
 
     /// Nexiy, the Nextra engineer mascot, drawn with Eto shapes from the same geometry as the SVG in
     /// nextra.workspace/src/mascot.tsx (its art units: the figure spans about x 0..72, y 1..74), with the same acts:
@@ -71,9 +71,12 @@ namespace Nextra.Host
             g.FillRectangle(White, 19.2f, 7, 6.4f, 13); g.FillRectangle(White, 15.6f, 10, 3.6f, 10); g.FillRectangle(White, 12.6f, 13, 3, 7);
             g.FillRectangle(White, 46.4f, 7, 6.4f, 13); g.FillRectangle(White, 52.8f, 10, 3.6f, 10); g.FillRectangle(White, 56.4f, 13, 3, 7);
 
-            // body: arms, legs, torso
-            Box(g, k.Body, 1.2f, 0.4f, 41 - k.ArmL, 9.6f, 9.6f);
-            Box(g, k.Body, 1.2f, 62, 41 - k.ArmR, 9.6f, 9.6f);
+            // body: arms, legs, torso (typing: the hands are on the keyboard instead, drawn with the laptop)
+            bool typing = k.Prop == NexiyProp.Laptop;
+            // onigiri: both hands shape the rice (Phase < .55), then the right hand holds it up to eat
+            bool shaping = k.Prop == NexiyProp.Onigiri && k.Phase < .55, eating = k.Prop == NexiyProp.Onigiri && !shaping;
+            if (!typing && !shaping) Box(g, k.Body, 1.2f, 0.4f, 41 - k.ArmL, 9.6f, 9.6f);
+            if (!typing && !shaping && !eating) Box(g, k.Body, 1.2f, 62, 41 - k.ArmR, 9.6f, 9.6f);
             Box(g, k.Body, 1.2f, 18, 64 - k.LegL, 9.2f, 10);
             Box(g, k.Body, 1.2f, 45, 64 - k.LegR, 9.2f, 10);
             Box(g, k.Body, 1.2f, 9.6f, 29.5f, 53, 35.4f);
@@ -117,6 +120,13 @@ namespace Nextra.Host
                     using (var p = RoundPen(White, 2.4f)) g.DrawPath(p, (k.Phase * 6 % 1) < .5 ? Curve(28, 52, 33, 56, 39, 56, 44, 52) : Curve(29, 53, 33, 54, 39, 54, 43, 53));
                     break;
                 default:
+                    if (typing)
+                    {
+                        // looking down at the keys, concentrating: eyes lower and shorter, a small closed smile
+                        g.FillRectangle(Ink, 21, 40, 4.6f, 6); g.FillRectangle(Ink, 46.4f, 40, 4.6f, 6);
+                        using (var p = RoundPen(White, 2.4f)) g.DrawPath(p, Curve(27, 52.5f, 32, 55, 40, 55, 45, 52.5f));
+                        break;
+                    }
                     g.FillRectangle(Ink, 21 + k.EyesDx, 36, 4.6f, 9.4f); g.FillRectangle(Ink, 46.4f + k.EyesDx, 36, 4.6f, 9.4f);
                     Smile(g, detail);
                     break;
@@ -126,11 +136,35 @@ namespace Nextra.Host
             switch (k.Prop)
             {
                 case NexiyProp.Laptop:
-                    // on the lap, below the mouth, so the face stays readable at small sizes
-                    using (var path = Poly(19, 70, 23, 58, 49, 58, 53, 70)) g.FillPath(Color.FromArgb(0x3b, 0x4f, 0x43), path);
-                    if ((k.Phase * 8 % 1) < .6) g.FillRectangle(Lime, 26, 61, 20, 6);
-                    g.FillRectangle(Color.FromArgb(0x2c, 0x3e, 0x33), 8, 70, 56, 4);
+                {
+                    // typing: a keyboard in front, both hands on it tapping in turn (the key under the pressing hand lights up),
+                    // and a small screen top right where a line of code is being written, with a blinking cursor
+                    var kbd = Color.FromArgb(0x2c, 0x3e, 0x33);
+                    var key = Color.FromArgb(0x5d, 0x73, 0x66);
+                    Box(g, kbd, 1.2f, 6, 64, 60, 9);                                           // keyboard slab
+                    if (detail)
+                        for (int row = 0; row < 2; row++)
+                            for (int col = 0; col < 9; col++)
+                                g.FillRectangle(key, 9 + col * 6.2f + row * 2.4f, 65.6f + row * 3.6f, 4.4f, 2.2f);
+                    double beat = k.Phase * 7;                                                   // taps per second
+                    float tapL = (float)Math.Max(0, Math.Sin(beat * Math.PI * 2)), tapR = (float)Math.Max(0, -Math.Sin(beat * Math.PI * 2));
+                    int colL = (int)(beat * 3.1) % 3, colR = 3 + (int)(beat * 2.3) % 3;         // which key each hand presses
+                    if (tapL > .5) g.FillRectangle(Lime, 11 + colL * 6.2f, 65.4f, 5, 2.6f);
+                    if (tapR > .5) g.FillRectangle(Lime, 23 + colR * 6.2f, 65.4f, 5, 2.6f);
+                    // hands: on the dark keyboard (so they stand out), lifted 4 units between taps, down on the keys at the tap
+                    Box(g, k.Body, 1.2f, 12 + colL * 2, 59 + tapL * 4 - 2, 10, 7);
+                    Box(g, k.Body, 1.2f, 50 - (5 - colR) * 2, 59 + tapR * 4 - 2, 10, 7);
+                    // the screen: three lines of code, the last one growing, a cursor that blinks
+                    var scr = Color.FromArgb(0x1d, 0x2a, 0x23);
+                    Box(g, scr, 1.2f, 60, -16, 24, 18);
+                    double line = k.Phase * 1.2 % 1;                                             // the line being typed
+                    g.FillRectangle(Lime, 63, -13, 14, 2.2f);
+                    g.FillRectangle(Color.FromArgb(0xd8, 0xe8, 0xdc), 63, -9, 9, 2.2f);
+                    float typed = (float)(line * 16);
+                    g.FillRectangle(Lime, 63, -5, typed, 2.2f);
+                    if ((k.Phase * 2.5 % 1) < .55) g.FillRectangle(White, 63 + typed + .8f, -5.6f, 1.6f, 3.4f);
                     break;
+                }
                 case NexiyProp.Cup:
                 {
                     float lift = (float)Math.Max(0, Math.Sin(k.Phase * Math.PI * 2)) * 8;
@@ -150,6 +184,51 @@ namespace Nextra.Host
                     using (var p = new Pen(Ink, 1.2f)) g.DrawRectangle(p, 24, y0, 24, 5);
                     if (detail) using (var p = new Pen(Color.FromArgb(0xff, 0xd8, 0xc4), 1.1f)) { g.DrawLine(p, 29, y0 + 1, 31, y0 + 4); g.DrawLine(p, 36, y0 + 1, 38, y0 + 4); g.DrawLine(p, 43, y0 + 1, 45, y0 + 4); }
                     g.FillRectangle(Color.FromArgb(0x1f, 0x33, 0x27), 34, y0, 4, 10);            // nori
+                    break;
+                }
+                case NexiyProp.Onigiri:
+                {
+                    var nori = Color.FromArgb(0x1f, 0x33, 0x27);
+                    if (shaping)
+                    {
+                        // three presses: the hands squeeze the rice from both sides; a round blob becomes a triangle, then the
+                        // nori band slides on
+                        double u = k.Phase / .55;
+                        float press = (float)Math.Abs(Math.Sin(u * Math.PI * 3));
+                        float tri = (float)Math.Min(1, u / .6);                                  // 0 blob .. 1 triangle
+                        float cx = 36, by = 72, half = 13 - press * 2, h = 17 + tri * 3;
+                        using (var path = Poly(cx - half, by, cx - half * (1 - tri) * .9f, by - h * (.55f + .45f * tri), cx, by - h, cx + half * (1 - tri) * .9f, by - h * (.55f + .45f * tri), cx + half, by))
+                        {
+                            g.FillPath(White, path);
+                            using (var p = new Pen(Ink, 1.2f) { LineJoin = PenLineJoin.Round }) g.DrawPath(p, path);
+                        }
+                        if (u > .7) { float slide = (float)Math.Min(1, (u - .7) / .25); g.FillRectangle(nori, cx - 6, by - 9 * slide, 12, 9 * slide); }
+                        if (detail && press > .8) { g.FillRectangle(White, cx - half - 6, by - 15, 2, 2); g.FillRectangle(White, cx + half + 4, by - 11, 2, 2); }  // a grain flies
+                        Box(g, k.Body, 1.2f, cx - half - 10 + press * 4, by - 14, 10, 10);       // the hands, squeezing
+                        Box(g, k.Body, 1.2f, cx + half - press * 4, by - 14, 10, 10);
+                    }
+                    else
+                    {
+                        // three bites: lifted to the mouth for each, a bite (in the body's colour) out of the top each time
+                        double v = (k.Phase - .55) / .45;
+                        int bites = Math.Min(3, (int)(v * 3.3));
+                        // held upright beside the mouth, wholly in front of the body; it moves in to the mouth for each bite
+                        float inward = (float)Math.Max(0, Math.Sin(v * Math.PI * 6)) * 3;
+                        float cx = 48 - inward, by = 64, half = 9.5f, h = 16;          // its top stays below the eye
+                        using (var path = Poly(cx - half, by, cx, by - h, cx + half, by))
+                        {
+                            g.FillPath(White, path);
+                            using (var p = new Pen(Ink, 1.2f) { LineJoin = PenLineJoin.Round }) g.DrawPath(p, path);
+                        }
+                        g.FillRectangle(nori, cx - 5, by - 7, 10, 7);
+                        // the bites come out of the edge facing the mouth, one more each time (in the body's colour: the body is behind)
+                        for (int b = 0; b < bites; b++)
+                        {
+                            float bx = cx - half * (0.62f - b * 0.08f), byy = by - h * (0.56f + b * 0.16f);
+                            g.FillEllipse(k.Body, bx - 3.2f, byy - 3.2f, 6.4f, 6.4f);
+                        }
+                        Box(g, k.Body, 1.2f, cx - 1, by - 2, 9.6f, 8);                            // the hand holding it
+                    }
                     break;
                 }
                 case NexiyProp.Glasses:

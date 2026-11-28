@@ -35,8 +35,28 @@ namespace Nextra.Host
 
         public static bool IsOpen => _instance != null;
 
+        /// open and in sight: visible, not closing, not minimised (an open panel behind another program counts as not shown
+        /// by the caller, which knows whether Rhino was in front)
+        public static bool Shown => _instance != null && !_instance._closing && _instance.Visible && _instance.WindowState != WindowState.Minimized;
+
+        /// bring an open panel to the front (or open it)
+        public static void Front()
+        {
+            var p = _instance;
+            if (p == null || p._closing) { if (p == null) Toggle(); return; }
+            try
+            {
+                if (p.WindowState == WindowState.Minimized) p.WindowState = WindowState.Normal;
+                if (!p.Visible) p.Visible = true;
+                p.BringToFront(); p.Focus(); p._web.Focus();
+            }
+            catch { }
+        }
+
         public static void Toggle()
         {
+            // a close that never finished (its animation or Close failed) must not swallow every later click
+            if (_instance != null && _instance._closing && (DateTime.Now - _instance._closeStart).TotalSeconds > 1) { try { _instance.Close(); } catch { } _instance = null; }
             if (_instance != null) { _instance.AnimatedClose(); return; }
             var html = FindPage();
             if (html == null)
@@ -111,6 +131,7 @@ namespace Nextra.Host
         // ---- open out of Nexiy, close back into it ------------------------------------------------------------------------
         UITimer _anim;
         bool _closing;
+        DateTime _closeStart;
 
         /// where the panel opens: above Nexiy's corner of the Rhino window
         Rectangle Target()
@@ -147,6 +168,7 @@ namespace Nextra.Host
         {
             if (_closing) return;
             _closing = true;
+            _closeStart = DateTime.Now;
             if (StatusDot.ScreenBounds is Rectangle nx)
             {
                 MinimumSize = new Size(1, 1);

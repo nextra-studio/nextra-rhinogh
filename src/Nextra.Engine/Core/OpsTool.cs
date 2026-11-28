@@ -98,6 +98,10 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("vector", "by", "the move: a distance along a direction", unit: _unit)), Run = c => Xform(c, Transform.Translation(c.Vec("by") * c.Scale), false, "moved") },
             new Op { Name = "copy", Group = "transform", Target = "objects", Description = "copy objects, the copy moved by a distance along a direction (the originals stay)",
                 Slots = () => Slots(S("vector", "by", "where the copy goes: a distance along a direction", unit: _unit)), Run = c => Xform(c, Transform.Translation(c.Vec("by") * c.Scale), true, "copied") },
+            new Op { Name = "copy_next_to", Group = "transform", Target = "objects", Description = "copy objects so the copy sits right next to them (touching, or with a gap) on one side; the distance is their own size, so no number is needed. \"another one next to it\", \"the same beside it\", \"3 more in a row\"",
+                Slots = () => Slots(S("choice", "side", "which side (default +x, to the right)", true, values: Sides), S("number", "gap", "space between them (default 0, touching)", true, unit: _unit), S("number", "count", "how many copies in a row (default 1)", true, integer: true)), Run = c => NextTo(c, true) },
+            new Op { Name = "move_next_to", Group = "transform", Target = "objects", Description = "move objects by their own size to one side (as if stepping them over by one); not a copy",
+                Slots = () => Slots(S("choice", "side", "which side (default +x, to the right)", true, values: Sides), S("number", "gap", "extra space (default 0)", true, unit: _unit)), Run = c => NextTo(c, false) },
             new Op { Name = "rotate", Group = "transform", Target = "objects", Description = "rotate objects by an angle about a vertical (or x / y) axis through their centre or the origin",
                 Slots = () => Slots(S("number", "angle", "the angle, counter-clockwise positive", unit: "deg"), S("choice", "axis", "the rotation axis (default z, vertical)", true, values: new[] { "z", "x", "y" }), S("choice", "about", "the point it turns about (default: their centre)", true, values: new[] { "centre", "origin" })),
                 Run = c => { var ax = c.Str("axis", "z"); var v = ax == "x" ? Vector3d.XAxis : ax == "y" ? Vector3d.YAxis : Vector3d.ZAxis; Xform(c, Transform.Rotation(RhinoMath.ToRadians(c.Num("angle")), v, c.Str("about", "centre") == "origin" ? Point3d.Origin : c.Center()), false, "rotated"); } },
@@ -107,8 +111,9 @@ namespace Nextra.Engine
             new Op { Name = "mirror", Group = "transform", Target = "objects", Description = "mirror objects across a plane through their centre (x = flip left-right); keeps the originals unless replace is true",
                 Slots = () => Slots(S("choice", "across", "flip along this axis", values: new[] { "x", "y", "z" }), S("boolean", "replace", "remove the originals (default: keep them)", true)),
                 Run = c => { var a = c.Str("across", "x"); var n = a == "y" ? Vector3d.YAxis : a == "z" ? Vector3d.ZAxis : Vector3d.XAxis; Xform(c, Transform.Mirror(new Plane(c.Center(), n)), !c.Bool("replace"), "mirrored"); } },
-            new Op { Name = "array_linear", Group = "transform", Target = "objects", Description = "make copies in a row, each one step further than the one before",
-                Slots = () => Slots(S("number", "count", "how many copies (the original not counted)", integer: true), S("vector", "step", "the distance between neighbours along a direction", unit: _unit)), Run = ArrayLinear },
+            new Op { Name = "array_linear", Group = "transform", Target = "objects", Description = "make copies in a row, each one step further than the one before; optionally each copy turned a further angle about its own vertical axis (a twisted stack: \"each turned 5 degrees more than the one below\")",
+                Slots = () => Slots(S("number", "count", "how many copies (the original not counted)", integer: true), S("vector", "step", "the distance between neighbours along a direction", unit: _unit),
+                    S("number", "turn", "the extra angle each next copy is turned by, about its own centre (default 0)", true, unit: "deg")), Run = ArrayLinear },
             new Op { Name = "array_polar", Group = "transform", Target = "objects", Description = "make copies around a vertical axis (a polar array) through the origin or the objects' centre",
                 Slots = () => Slots(S("number", "count", "how many copies (the original not counted)", integer: true), S("number", "angle", "the total angle they fill (default 360)", true, unit: "deg"), S("choice", "about", "the axis position (default: the origin)", true, values: new[] { "origin", "centre" })), Run = ArrayPolar },
             // ---- edit ----------------------------------------------------------------------------------------------------------------
@@ -172,6 +177,8 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("points", "points", "the points in order")), Run = AddLine },
             new Op { Name = "add_rectangle", Group = "create", Description = "make a flat rectangle of a width (x) and depth (y) with its lower-left corner at a point",
                 Slots = () => Slots(S("number", "width", "size in x", unit: _unit), S("number", "depth", "size in y", unit: _unit), S("point", "at", "the lower-left corner (default: the origin)", true)), Run = AddRect },
+            new Op { Name = "delete_layer", Group = "layers", Description = "delete one layer by name, with the objects on it (and its sub-layers); not the current layer",
+                Slots = () => Slots(S("catalogue", "layer", "the layer to delete", values: _layers)), Run = DeleteLayer },
             new Op { Name = "add_layer", Group = "create", Description = "make a new layer (and make it current)",
                 Slots = () => Slots(new JsonObject { ["kind"] = "free", ["name"] = "name", ["description"] = "the layer name", ["schema"] = new JsonObject { ["type"] = "string" } }, S("choice", "colour", "its colour (default black)", true, values: Colours)), Run = AddLayer },
             // ---- Grasshopper inputs ---------------------------------------------------------------------------------------------------
@@ -223,6 +230,7 @@ namespace Nextra.Engine
             if (action == "list") { r.Line(ListJson(doc).ToJsonString()); return; }
             if (action == "elements") { r.Line(Elements(doc, a.Int("limit", 3000)).ToJsonString()); return; }
             if (action != "run") throw new NxError($"unknown action '{action}'", "action: list | elements | run");
+            if (a.Raw("calls") is JsonArray calls) { RunBatch(doc, calls, r); return; }
             var fn = a.Str("fn") ?? throw new NxError("fn missing", "ops {action:'list'} shows the functions");
             var op = Menu.FirstOrDefault(o => o.Name == fn) ?? throw new NxError($"unknown function '{fn}'", "ops {action:'list'}");
             var args = a.Raw("args") as JsonObject ?? new JsonObject();
@@ -248,6 +256,74 @@ namespace Nextra.Engine
                 throw fail is NxError ? fail : new NxError($"{fn} failed: {fail.Message}");
             }
             if (changed) r.Line($"checkpoint {ck["id"]} (one undo step)");
+            delta.Report(r);
+        }
+
+        /// Several calls as ONE checkpoint and one Rhino undo step ({action:'run', calls:[{fn, args, targets}, ...]}): the same
+        /// function N times with different values (4 layers 01..04), or different functions in order. A target "$2" means the
+        /// objects call 2 made (a box, then copy it). A failing call is reported and the others are kept ("made 3 of 4").
+        static void RunBatch(RhinoDoc doc, JsonArray calls, Reply r)
+        {
+            if (calls.Count == 0) throw new NxError("calls is empty", "calls: [{fn, args, targets}, ...]");
+            if (calls.Count > 200) throw new NxError("at most 200 calls in one batch");
+            var plan = new List<(Op op, JsonObject args, List<string> targets)>();
+            foreach (var n in calls)
+            {
+                var o = n as JsonObject ?? throw new NxError("each call is {fn, args, targets}");
+                var fn = o["fn"] is JsonValue fv && fv.TryGetValue<string>(out var f) ? f : throw new NxError("a call has no fn");
+                var op = Menu.FirstOrDefault(x => x.Name == fn) ?? throw new NxError($"unknown function '{fn}'", "ops {action:'list'}");
+                if (op.Answer || op.SelfManaged) throw new NxError($"{fn} cannot run in a batch", "run it on its own");
+                var tg = (o["targets"] as JsonArray)?.Select(x => (string)x).ToList() ?? new List<string>();
+                // a copy of the values (the Mac build is .NET 7: no DeepClone)
+                var args = o["args"] is JsonObject ao ? JsonNode.Parse(ao.ToJsonString()) as JsonObject : null;
+                plan.Add((op, args ?? new JsonObject(), tg));
+            }
+            bool gh = plan.Any(p => p.op.Gh);
+            var ghBefore = gh ? GhCore.Snapshot() : null;
+            var ck = Checkpoints.Begin($"ops: {plan.Count} calls ({string.Join(", ", plan.Select(p => p.op.Name).Distinct())})", gh);
+            uint sn = doc.BeginUndoRecord("Nextra " + plan.Count + " calls");
+            var delta = new DeltaTracker(doc);
+            var made = new List<List<string>>();
+            var lines = new List<string>();
+            int ok = 0;
+            try
+            {
+                for (int i = 0; i < plan.Count; i++)
+                {
+                    var (op, args, tg) = plan[i];
+                    var before = new HashSet<Guid>(delta.Added);
+                    var sub = new Reply();
+                    try
+                    {
+                        var targets = new List<string>();
+                        foreach (var t in tg)
+                        {
+                            if (t.StartsWith("$") && int.TryParse(t.Substring(1), out var k))
+                            {
+                                if (k < 1 || k > made.Count) throw new NxError($"target {t}: there is no earlier call {k}");
+                                targets.AddRange(made[k - 1]);
+                            }
+                            else targets.Add(t);
+                        }
+                        if (tg.Count > 0 && targets.Count == 0) throw new NxError("the earlier call it acts on made nothing");
+                        var c = new Ctx { Doc = doc, Args = args, R = sub };
+                        ResolveTargets(c, op, targets);
+                        op.Run(c);
+                        ok++;
+                        lines.Add($"{i + 1}. {op.Name}: {sub.ToText()}");
+                    }
+                    catch (Exception e) { lines.Add($"{i + 1}. {op.Name} FAILED: {(e is NxError ne ? ne.Message : e.Message)}"); }
+                    made.Add(delta.Added.Except(before).Select(Handles.Rh).ToList());
+                }
+            }
+            finally { delta.Dispose(); doc.EndUndoRecord(sn); doc.Views.Redraw(); }
+            Checkpoints.Complete(ck, delta);
+            bool changed = !delta.Empty || (ghBefore != null && GhCore.Changed(ghBefore));
+            if (!changed) Checkpoints.Discard(ck);
+            if (ok == 0) { r.Fail($"none of the {plan.Count} calls worked:\n" + string.Join("\n", lines)); return; }
+            if (changed) r.Line($"checkpoint {ck["id"]} (one undo step)");
+            r.Line(ok == plan.Count ? (ok == 1 ? "made the call" : $"made all {ok} calls") : $"made {ok} of {plan.Count} calls");
+            foreach (var l in lines) r.Line(l);
             delta.Report(r);
         }
 
@@ -296,6 +372,12 @@ namespace Nextra.Engine
                 var e = new JsonObject { ["h"] = Handles.Rh(o.Id), ["type"] = ShapeWord(o.Geometry), ["layer"] = doc.Layers[o.Attributes.LayerIndex].FullPath };
                 if (!string.IsNullOrEmpty(o.Attributes.Name)) e["name"] = o.Attributes.Name;
                 if (o.IsSelected(false) > 0) e["sel"] = true;
+                var bb = o.Geometry.GetBoundingBox(true);     // size and lower corner: "same size", "next to it", "on top of"
+                if (bb.IsValid)
+                {
+                    e["size"] = new JsonArray(Rd(bb.Max.X - bb.Min.X), Rd(bb.Max.Y - bb.Min.Y), Rd(bb.Max.Z - bb.Min.Z));
+                    e["min"] = new JsonArray(Rd(bb.Min.X), Rd(bb.Min.Y), Rd(bb.Min.Z));
+                }
                 arr.Add(e);
             }
             var ghArr = new JsonArray();
@@ -310,6 +392,30 @@ namespace Nextra.Engine
                     ghArr.Add(e);
                 }
             return new JsonObject { ["total"] = total, ["elements"] = arr, ["gh"] = ghArr };
+        }
+
+        /// a length rounded for the element list (4 significant digits; 0 stays 0)
+        static double Rd(double v) { if (Math.Abs(v) < 1e-9) return 0; double m = Math.Pow(10, Math.Floor(Math.Log10(Math.Abs(v))) - 3); return Math.Round(Math.Round(v / m) * m, 6); }
+
+        /// copy_next_to / move_next_to: the offset is the objects' own size along the direction plus the gap, so "another one next
+        /// to it" needs no number
+        static readonly string[] Sides = { "+x", "-x", "+y", "-y", "up", "down" };
+        static void NextTo(Ctx c, bool copy)
+        {
+            c.Need();
+            var bb = BoundingBox.Empty;
+            foreach (var o in c.Objs) bb.Union(o.Geometry.GetBoundingBox(true));
+            var side = c.Str("side", "+x");
+            double gap = c.Num("gap", 0) * c.Scale;
+            if (double.IsNaN(gap)) gap = 0;
+            var d = bb.Max - bb.Min;
+            var v = side == "-x" ? new Vector3d(-(d.X + gap), 0, 0) : side == "+y" ? new Vector3d(0, d.Y + gap, 0) : side == "-y" ? new Vector3d(0, -(d.Y + gap), 0)
+                : side == "up" ? new Vector3d(0, 0, d.Z + gap) : side == "down" ? new Vector3d(0, 0, -(d.Z + gap)) : new Vector3d(d.X + gap, 0, 0);
+            int count = Math.Max(1, (int)c.Num("count", 1));
+            if (!copy) count = 1;
+            if (count > 1000) throw new NxError("at most 1000 copies");
+            for (int i = 1; i <= count; i++) Xform(c, Transform.Translation(v * i), copy, copy ? "copied" : "moved");
+            c.R.Line($"{(copy ? $"{count} cop{(count == 1 ? "y" : "ies")}" : "moved")} beside, {side}{(gap != 0 ? $" with a gap of {Fmt.N(gap)}" : "")}: {Fmt.N(v.Length)} {_unit} per step");
         }
 
         /// the type as a person says it: rectangle, closed polyline, solid box ... (Geo.TypeWord with the shape where it is clear)
@@ -546,9 +652,18 @@ namespace Nextra.Engine
             int copies = (int)c.Num("count");
             if (copies < 1 || copies > 1000) throw new NxError("count (copies) must be 1..1000");
             var step = c.Vec("step") * c.Scale;
+            double turn = c.Num("turn", 0); if (double.IsNaN(turn)) turn = 0;
             int count = copies + 1;
-            for (int i = 1; i < count; i++) foreach (var o in c.Objs) { var d = o.Geometry.Duplicate(); d.Transform(Transform.Translation(step * i)); c.Doc.Objects.Add(d, o.Attributes.Duplicate()); }
-            c.R.Line($"{count - 1} copies of {c.Objs.Count}");
+            for (int i = 1; i < count; i++)
+                foreach (var o in c.Objs)
+                {
+                    var d = o.Geometry.Duplicate();
+                    // a twist: copy i turns i times the angle about the vertical axis through its own centre
+                    if (turn != 0) d.Transform(Transform.Rotation(RhinoMath.ToRadians(turn * i), Vector3d.ZAxis, d.GetBoundingBox(true).Center));
+                    d.Transform(Transform.Translation(step * i));
+                    c.Doc.Objects.Add(d, o.Attributes.Duplicate());
+                }
+            c.R.Line($"{count - 1} copies of {c.Objs.Count}{(turn != 0 ? $", each turned {Fmt.N(turn)}° more" : "")}");
         }
 
         static void ArrayPolar(Ctx c)
@@ -659,7 +774,24 @@ namespace Nextra.Engine
             int i = doc.Layers.FindByFullPath(path, -1);
             if (i < 0) { var l = doc.Layers.FirstOrDefault(x => !x.IsDeleted && string.Equals(x.Name, path, StringComparison.OrdinalIgnoreCase)); if (l != null) i = l.Index; }
             if (i >= 0 || !create) return i;
-            return doc.Layers.Add(new Layer { Name = path, Color = colour ?? Color.Black });
+            // Parent::Child: make the missing parents first
+            var parts = path.Split(new[] { "::" }, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+            if (parts.Length == 0) throw new NxError("no layer given");
+            Guid parent = Guid.Empty; int idx = -1;
+            for (int k = 0; k < parts.Length; k++)
+            {
+                var full = string.Join("::", parts.Take(k + 1));
+                idx = doc.Layers.FindByFullPath(full, -1);
+                if (idx < 0)
+                {
+                    var l = new Layer { Name = parts[k], Color = k == parts.Length - 1 ? (colour ?? Color.Black) : Color.Black };
+                    if (parent != Guid.Empty) l.ParentLayerId = parent;
+                    idx = doc.Layers.Add(l);
+                    if (idx < 0) throw new NxError($"could not make layer '{full}'", "a layer name cannot contain [ ] or ( )");
+                }
+                parent = doc.Layers[idx].Id;
+            }
+            return idx;
         }
 
         static void SetLayer(Ctx c)
@@ -890,6 +1022,28 @@ namespace Nextra.Engine
             var p = c.Pt("at", Point3d.Origin);
             c.Doc.Objects.AddRectangle(new Rectangle3d(new Plane(p, Vector3d.ZAxis), w, d));
             c.R.Line($"rectangle {Fmt.N(w)}x{Fmt.N(d)} at {Fmt.P(p)}");
+        }
+
+        static void DeleteLayer(Ctx c)
+        {
+            int li = LayerIndex(c.Doc, c.Str("layer"), false);
+            if (li < 0) throw new NxError($"no layer '{c.Str("layer")}'");
+            var layer = c.Doc.Layers[li];
+            if (li == c.Doc.Layers.CurrentLayerIndex)
+            {
+                int other = c.Doc.Layers.FirstOrDefault(l => !l.IsDeleted && l.Index != li && !l.IsChildOf(layer))?.Index ?? -1;
+                if (other < 0) throw new NxError("it is the only layer");
+                c.Doc.Layers.SetCurrentLayerIndex(other, true);
+            }
+            var path = layer.FullPath;
+            int n = 0;
+            foreach (var o in c.Doc.Objects.GetObjectList(new ObjectEnumeratorSettings { NormalObjects = true, LockedObjects = true, HiddenObjects = true }).ToList())
+            {
+                var ol = c.Doc.Layers[o.Attributes.LayerIndex];
+                if (ol.Index == li || ol.IsChildOf(layer)) { if (c.Doc.Objects.Delete(o, true)) n++; }
+            }
+            if (!c.Doc.Layers.Purge(li, true)) throw new NxError($"could not delete layer {path}");
+            c.R.Line($"deleted layer {path}{(n > 0 ? $" and {n} objects on it" : "")}");
         }
 
         static void AddLayer(Ctx c)

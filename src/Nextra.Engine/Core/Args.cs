@@ -135,6 +135,9 @@ namespace Nextra.Engine
 
         public int Length => _sb.Length;
 
+        /// the text so far on one line (lines joined with " · "), for a reply inside another reply
+        public string ToText() => string.Join(" · ", _sb.ToString().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+
         public string ToJson()
         {
             var text = _sb.ToString().TrimEnd();

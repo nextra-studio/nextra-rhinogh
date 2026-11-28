@@ -122,6 +122,6 @@ Bump the version in `deploy_dev.ps1`, `package.ps1`, `bridge/server/index.js` (`
 - **Screenshots for checking:** the display is 2560×1600 physical vs 2048×1280 logical, so use DPI-aware capture.
 
 ## Repo and history
-- `dev/BUILD_PLAN.md` is the checklist of everything requested and its status. Update it when you add or finish an item.
-- `dev/Nextra.zero_RhinoGh_Plan.md` is the original plan.
+- `dev/plan/STATUS.md` says where the project stands; the live plan sits next to it (`dev/plan/<date>_<topic>.md`). Tick items as they are done; when a plan is finished, move it to `dev/plan/archive/` and update STATUS.
+- `dev/plan/archive/` keeps the original plan and the build checklist up to 0.1.9.
 - `test/README.md` is the results table for the cases. Add a row and a folder with evidence for each new case.

@@ -313,6 +313,7 @@ The AI can save a lasting preference or a verified reusable workflow in this fol
 | `memory_dir` | location of the AI's memory |
 | `auto_dismiss` | dialog titles to close automatically |
 | `capture_copy_dir` | extra copy location for captured images |
+| `run_guard_s` | seconds a Python `run` may take before it is stopped (default 120; `0` = no limit) |
 
 ## Repository
 

@@ -48,6 +48,7 @@ On partial: fix **only** the failed lines, using the new handles. `undo {checkpo
 
 ## When things go wrong
 - `timeout`/`busy`/`dialog` replies: read the dialog text, `query {scope:'status'}`; cancel with `dismiss_dialog:true` only if it is safe (tell the user what it said).
+- A Python `run` is stopped after 120 s (`TimeoutError ... time guard`): do less per run (fewer objects per call, no unbounded loops), not the same script again.
 - Same error twice → change approach (different component, or `run` fallback). Do not loop.
 - Shorthand cannot express it → `run` with `ghdoc()` / `h('g5')` (see `api/gh-python.md`), then report what you did.
 - After an error you solved, `memory {action:'log_mistake', text, fix}`; when the tool says "recurring mistake", do it. `memory compact` → show proposed rules to the user → `set_rules` only after approval.
