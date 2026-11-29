@@ -85,3 +85,11 @@ items move to "Done" above)
   PDF plans): these belong to nextra.design, not RhinoGh; kept here so they are not lost.
 - [ ] **U15** (user, after U13) decision api style, speed also matters so do not or get that and paralle l somehow if can make use of it the nto make it accurate and fast thats great.
 - [ ] **U16** (user) microphone problem settled down well? last time did not work cuz of issue saying microphone soulnd is not or so on even though setting is not wrong. and try to seutp based on what it error says but not possible.
+- [ ] **U18** (user, 2026-11-29) make use of decision api a lot: "all" decided by the decision API, many objects grouped and
+  chosen group first then deeper, no keywords; framework refactor with a performance review every time to decide if it is
+  really better. (Plan: [2026-11-28_backlog.md](2026-11-28_backlog.md) U18.)
+- [ ] **Decision framework v2** (user, 2026-11-29: "make a better framework of the decision api with U14, U15, U18 considered
+  together"): U14 + U15 + U18 as one plan (item 15 in the backlog): shape by decisions instead of word rules, group first then
+  deeper for every long choice, a narrower decision before a chat model, speed, then U14's new functions on it; every step
+  measured and kept only if better.
+
