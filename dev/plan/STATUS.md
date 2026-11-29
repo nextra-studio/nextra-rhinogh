@@ -119,7 +119,7 @@ items move to "Done" above)
 
 
 - [x] (done 2026-11-29, backlog item 18: Voice tab "Stop after silence" (default 2 min) and "wake on Nexiy" (off by default;
-  asleep, only the first 2 s of a phrase are sent, to hear the name); tested with a fake microphone in Rhino) one more refactor, microphone keep on right, so add cutoff time if silent for few times and cutoff and is it possible to add if user say nexiy and wakeup and it will start microphone. when auto microphone is on then. apply or cancel undo also allow text or voice base as well. 
+  asleep, only the first 2 s of a phrase are sent, to hear the name); tested with a fake microphone in Rhino) one more refactor, microphone keep on right, so add cutoff time if silent for few times and cutoff and is it possible to add if user say nexiy and wakeup and it will start microphone. when auto microphone is on then. apply or cancel undo also allow text or voice base as well. (done 2026-11-29, backlog item 21: say or type apply / cancel / undo; decided by the decision API, 36/36 on three deciders; tested in Rhino) 
 
 - [x] (fixed 2026-11-29, backlog item 19: the plug-in started Nextra Design's server in a way its current version cannot run, so
   the connector was always "unavailable"; it now starts by its own entry point, and an LLM request used its tools) nextra.desing skill not working at all. The current model contains 93 structural member lines and 16 grid lines, spanning about 6.66 × 2.53 × 2.09 m. It’s isolated to the Structure layers; I can’t verify member strength or deflection because the Nextra Design connector is unavailable.

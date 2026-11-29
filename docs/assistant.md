@@ -222,6 +222,10 @@ Each job can come from a different provider; the **In use now** card shows the m
     2 seconds of each phrase are sent to speech-to-text, to hear the name; the rest of a phrase is sent only when it starts
     with the name.
   - Numbers you say become digits ("one hundred by two hundred" → "100 by 200"), so Quick can read them.
+  - **Answer by voice or text:** while a proposal waits, say or type *apply* / *yes, do it*, or *no* / *cancel*; *undo* takes
+    back the last change. The decision model reads what you meant (no fixed words). Anything else is a new request.
+  - **Stop:** while Nexiy works, the send button is a **Stop** button (or press Esc). What was already changed stays;
+    Undo takes it back.
 - **Voice details** (Voice tab): **Send what you said at once** (hands-free; off: the words wait in the box), the **pause that
   ends a request** (0.6–2.5 s, default 1 s), the detector's **sensitivity** (low ignores more background, high hears quiet
   speech), and the microphone's **noise suppression**, **echo cancellation** and **automatic volume** (each on by default).
