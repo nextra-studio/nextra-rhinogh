@@ -178,6 +178,18 @@ Examples: `level_to {z:0, side:'bottom'}` (each object its own shift: "walls and
 turn:5}` (a twisted stack), `delete_layer {layer:'Old'}`, `add_layer {name:'A::B'}` (makes the parent). Code:
 `src/Nextra.Engine/Core/OpsTool.cs`. Not in Ask mode (it changes the model).
 
+Views, cuts and models from imports (added 2026-11-29, code `src/Nextra.Engine/Core/OpsModel.cs`):
+
+| function | what it does |
+|---|---|
+| `view {view, mode, only}` | a standard view (top, front, perspective …), a display mode (shaded, rendered, ghosted …), `only` = this view alone, maximised |
+| `view_normal_to` | the camera square on to the target surface (along its normal), the surface filling the view |
+| `clipping_plane {height, keep}` | a clipping plane in every model view: level at `height`, or on the plane of the target planar surface; `keep` below (default) or above. Rhino keeps the side the plane's normal points to |
+| `surface_from_curves` | closed planar curves → planar surfaces; a closed non-planar four-sided outline, or 2–4 edge curves → an edge surface (facade panels of a slanted building) |
+| `connect_lines {tolerance}` | closes small gaps: ends that nearly meet move to their midpoint, a loose end near another curve snaps onto it. Default tolerance: 1 % of the median curve length, at most 50 mm, at least 10 × the model tolerance |
+| `centre_line` | the centre line of long solids (columns, beams) along their main axis, on layer `Centre lines` |
+| `structural_model {grids}` | from solids (an IFC import): long members → centre lines (`Structure::Members`), slabs and walls → mid-surfaces (`Structure::Plates`), grid lines through the columns (`Structure::Grids`) |
+
 ## undo — revert
 
 `undo {list:true}` · `undo {checkpoint:'c4'}` · `undo {steps:2}`.

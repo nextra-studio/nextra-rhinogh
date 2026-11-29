@@ -82,18 +82,22 @@ Done from the Nexiy plan (2026-11-20): panel grows out of Nexiy and shrinks back
 (the user's notes; each is planned and logged in [2026-11-28_backlog.md](2026-11-28_backlog.md), worked one at a time; done
 items move to "Done" above)
 
-- [ ] **U14** (left over from the user's U2 list; U2 did the first 12 and the rest was never planned) Rhino: boundary surfaces as
+- [x] **U14** (done 2026-11-29 as step F of Decision framework v2: seven new functions, documented in dev/guide/03_tools.md;
+  13 graded requests pass 12–13 / 13 on three deciders; regression checked) (left over from the user's U2 list; U2 did the first 12 and the rest was never planned) Rhino: boundary surfaces as
   facade walls of a slanted building · clipping plane at 4 m / on a slanted plane · camera perpendicular to the selected surface ·
   top view only · render view · connect the building's lines (tolerance gaps) · centreline from a brep · IFC breps into a
   structural model (lines, surfaces, grids). nextra.design list (IP200, end releases, loads, analysis, optimisation, CLT / studs,
   PDF plans): these belong to nextra.design, not RhinoGh; kept here so they are not lost.
 - [x] **U15** (done in framework v2: speed steps, small model gpt-6-luna, narrower decisions; p90 2.3 → 1.7 s) (user, after U13) decision api style, speed also matters so do not or get that and paralle l somehow if can make use of it the nto make it accurate and fast thats great.
-- [ ] **U16** (user) microphone problem settled down well? last time did not work cuz of issue saying microphone soulnd is not or so on even though setting is not wrong. and try to seutp based on what it error says but not possible.
+- [ ] **U16** (started 2026-11-29, reading only: the panel opens the default microphone with no choice and refuses it when its
+  track says muted; plan: a device picker, a live level test, trust the level over the muted flag) (user) microphone problem settled down well? last time did not work cuz of issue saying microphone soulnd is not or so on even though setting is not wrong. and try to seutp based on what it error says but not possible.
 - [x] **U18** (done in framework v2: no word rules left; decisions, group first then deeper; checked on three deciders) (user, 2026-11-29) make use of decision api a lot: "all" decided by the decision API, many objects grouped and
   chosen group first then deeper, no keywords; framework refactor with a performance review every time to decide if it is
   really better. (Plan: [2026-11-28_backlog.md](2026-11-28_backlog.md) U18.)
-- [ ] **Decision framework v2** (user, 2026-11-29: "make a better framework of the decision api with U14, U15, U18 considered
+- [x] **Decision framework v2** (user, 2026-11-29: "make a better framework of the decision api with U14, U15, U18 considered
   together"): U14 + U15 + U18 as one plan (item 15 in the backlog): shape by decisions instead of word rules, group first then
   deeper for every long choice, a narrower decision before a chat model, speed, then U14's new functions on it; every step
-  measured and kept only if better.
+  measured and kept only if better. Done 2026-11-29: A–G all done (F = U14; 66 one-off: 64 / 62 / 62, from
+  63 / 59 / 60 before v2). Details: [2026-11-28_backlog.md](2026-11-28_backlog.md), "Stopped here".
 
+- [ ] did you refer to "C:\Users\tatsu\OneDrive\Digitalization\nextra.zero\rhino_python_util" to make severa new tools? if current tool is better then keep it tell me how its working and if the util pyhon is better restrucure or hybrid approach or so on. noticed currnt exampoe not include surface center surface extraction or soo n on fre form or normal planar srf.i mean no need to prep rigid function one function todo but some fundamental function give them so that can use to do stuff.

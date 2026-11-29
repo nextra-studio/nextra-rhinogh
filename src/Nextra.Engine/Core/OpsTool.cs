@@ -20,7 +20,7 @@ namespace Nextra.Engine
     ///   {action:'elements', limit?}          the objects the assistant may target: handle, type, layer, name, selected
     ///   {action:'run', fn, args, targets[]}  check and run one function (targets = r-handles; [] for none)
     /// Also usable by any MCP client (it is a normal engine tool).
-    public static class OpsTool
+    public static partial class OpsTool
     {
         class Op
         {
@@ -28,6 +28,8 @@ namespace Nextra.Engine
             public bool Workflow, Answer, Gh, SelfManaged;   // SelfManaged: gh_edit makes its own checkpoint
             public string Target;            // null = acts on nothing existing; "objects" | "sliders" | "toggles" | "panels"
             public bool TargetOptional;
+            /// what the targets are, when "the Rhino objects it acts on" would mislead (a clipping plane's surface is not what it cuts)
+            public string TargetWhat;
             public Func<JsonArray> Slots;
             public Action<Ctx> Run;
         }
@@ -218,6 +220,21 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("boolean", "enabled", "enabled (true) or disabled (false)")), Run = c => GhEdit(c, string.Join("\n", c.GhObjs.Select(g => $"{g.Handle} {{{(c.Bool("enabled", true) ? "unlock" : "lock")}}}"))) },
             new Op { Name = "gh_new", Group = "grasshopper", SelfManaged = true, Description = "start a new, empty Grasshopper definition", Slots = () => Slots(),
                 Run = c => GhEdit(c, null, null, true) },
+            // ---- views, clipping, surfaces from curves, gaps, structural models (U14 / framework v2 F; OpsModel.cs) --------------
+            new Op { Name = "view", Group = "view", Description = "change the active view: a standard view (top, front, perspective …), a display mode (shaded, rendered, wireframe, ghosted …), and / or show this view alone (maximised): \"show top view only\", \"render view\"",
+                Slots = () => Slots(S("choice", "view", "the standard view", true, values: Views), S("choice", "mode", "the display mode", true, values: Modes), S("boolean", "only", "show this one view alone, maximised, instead of the four (yes: \"top view only\", \"just the front view\", \"full screen\", \"maximise it\")", true)), Run = SetView },
+            new Op { Name = "view_normal_to", Group = "view", Target = "objects", TargetWhat = "the surface to look straight at", Description = "turn the camera square on to a surface (looking straight at it, along its normal), the surface filling the view",
+                Slots = () => Slots(), Run = ViewNormalTo },
+            new Op { Name = "clipping_plane", Group = "view", Target = "objects", TargetOptional = true, TargetWhat = "the planar surface whose plane the cut follows (not the objects that get cut; none for a level cut at a height)", Description = "cut the view with a clipping plane: level at a height (\"cut the building at 4 m\"), or on the plane of a chosen planar surface (a slanted plane); keeps what is below (or above)",
+                Slots = () => Slots(S("number", "height", "the height of a level cut (not with a surface)", true, unit: _unit), S("choice", "keep", "which side stays visible (default below)", true, values: new[] { "below", "above" })), Run = ClippingPlane },
+            new Op { Name = "surface_from_curves", Group = "create", Target = "objects", TargetWhat = "the curves (outlines, edges) to make surfaces from", Description = "make NEW surfaces from CURVES (not for changing or flattening an existing surface): closed planar curves become planar surfaces (boundary surfaces), a closed four-sided outline or 2-4 edge curves an edge surface (facade panels of a slanted building)",
+                Slots = () => Slots(), Run = SurfaceFromCurves },
+            new Op { Name = "connect_lines", Group = "edit", Target = "objects", TargetWhat = "the lines / curves to connect", Description = "close small gaps between lines / curves (ends that nearly meet, ends that nearly touch another curve) within a tolerance, so members connect",
+                Slots = () => Slots(S("number", "tolerance", "the largest gap to close (default 1 % of a typical curve, at most 50 mm)", true, unit: _unit)), Run = ConnectLines },
+            new Op { Name = "centre_line", Group = "create", Target = "objects", TargetWhat = "the solids (columns, beams) to take centre lines of", Description = "the centre line (axis) of long solids such as columns and beams, on a layer Centre lines",
+                Slots = () => Slots(), Run = CentreLine },
+            new Op { Name = "structural_model", Group = "create", Target = "objects", TargetWhat = "the solids of the model (an IFC import) to turn into a structural model", Description = "a structural model from solids (an IFC import): long members become centre lines, slabs and walls mid-surfaces, plus grid lines through the columns; on layers Structure::*",
+                Slots = () => Slots(S("boolean", "grids", "add grid lines (default yes)", true)), Run = StructuralModel },
             // ---- workflows (several steps, one undo) -----------------------------------------------------------------------------------
             new Op { Name = "column_grid", Group = "workflows", Workflow = true, Description = "a grid of columns (square boxes): columns in x and y, spacing in x and y, height, column size; on layer Columns",
                 Slots = () => Slots(S("number", "nx", "columns in x", integer: true), S("number", "ny", "columns in y", integer: true), S("number", "sx", "spacing in x", unit: _unit), S("number", "sy", "spacing in y", true, unit: _unit),
@@ -346,7 +363,7 @@ namespace Nextra.Engine
             JsonObject Fn(Op o) => new JsonObject
             {
                 ["name"] = o.Name, ["group"] = o.Group, ["description"] = o.Description,
-                ["target"] = o.Target == null ? null : new JsonObject { ["kind"] = o.Target, ["what"] = o.Target == "objects" ? "the Rhino objects it acts on" : "the Grasshopper " + o.Target, ["optional"] = o.TargetOptional },
+                ["target"] = o.Target == null ? null : new JsonObject { ["kind"] = o.Target, ["what"] = o.TargetWhat ?? (o.Target == "objects" ? "the Rhino objects it acts on" : "the Grasshopper " + o.Target), ["optional"] = o.TargetOptional },
                 ["slots"] = o.Slots(), ["answer"] = o.Answer,
             };
             var gh = GhCore.Doc(false);
