@@ -110,3 +110,8 @@ items move to "Done" above)
 - [x] (done 2026-11-29, backlog item 17: Settings > Connection > CLI shows install and sign-in steps with Copy, a Test button,
   and errors read into what to do plus the CLI's own words; the Test found Gemini CLI mode broken by Gemini CLI 0.41, now fixed;
   Codex / Claude Code / Gemini CLI tested OK) cli setup case or these things teaching well to user how to setup and need login as well ther eright? all these stuff? well? and return error dclearly what to do if not ?
+
+
+- [x] (done 2026-11-29: the cause is Windows' mute switch, on at 94 % volume, for the default microphone; hands-free now says so
+  in the chat with an **Unmute it** button (and Settings > Voice > Test has it too); the message no longer points at the volume.
+  Tested with the real microphone) ![alt text](image-2.png) microhpone shit.
