@@ -140,5 +140,8 @@ I checked: the file currently contains only the 109 structural line objects; the
 5 tool calls · 16.4 s · gpt-6-luna
 
 
-- [ ]sleep not really working well?
+- [x] (done 2026-11-29, backlog item 20: a Stop button while working (and Esc anywhere), which now really stops (2.5 s);
+  sleep counts only phrases with words, so background noise no longer keeps it awake) sleep not really working well?
 and no cancel button voice and also normally chat case if user want to cancel stop then?
+
+- [ ] improve the quick mode not ask same question again again to user, it happen before which layer then user said layer which include sturcre in name but then ask back which layer same quetion really annoying and bad.
