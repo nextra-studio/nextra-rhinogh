@@ -33,6 +33,10 @@ Latest release: **0.2.3** (2026-11-28): Yak (Windows + Mac) and GitHub release `
 - **U13** (2026-11-29): "assign material to all layers" works: "all layers" means every layer (one undo step), an answer to a
   question is folded into the request ("concrete", "all"), questions read properly ("Which material? (timber, concrete, …)");
   5/5 new cases, the user's case 2.2 s; regression 46/47 (the miss is older, now part of U15) and 63/66.
+- **Decision framework v2** (2026-11-29, U15 + U18; private repo, paper in its plan/): the word rules are gone; which layers /
+  objects, "each its own value", what a request acts on and new names are chosen by decisions, group first then deeper; a
+  narrower decision before any chat model. Same 62 sequences before → now: OpenAI 58 → 62, Jev 57 → 58, Gemini 57 → 59; 66
+  one-off requests 63 → 63, 59 → 63, 60 → 60; OpenAI p90 2.3 → 1.7 s. Open: F (U14's new functions).
 - **U17** (2026-11-29): every eval run is recorded (accuracy, time, tokens, price per request; prices from the providers'
   pages) and summarised as Quick vs LLM mode on the same 47 sequences, with a plain-results section for a journal post (in the
   private assistant repo, a summary page). First result: Quick 45/47, 2.9 s, $2.28 per 1000; LLM 44/47, 7.7 s, $0.55.
@@ -83,9 +87,9 @@ items move to "Done" above)
   top view only · render view · connect the building's lines (tolerance gaps) · centreline from a brep · IFC breps into a
   structural model (lines, surfaces, grids). nextra.design list (IP200, end releases, loads, analysis, optimisation, CLT / studs,
   PDF plans): these belong to nextra.design, not RhinoGh; kept here so they are not lost.
-- [ ] **U15** (user, after U13) decision api style, speed also matters so do not or get that and paralle l somehow if can make use of it the nto make it accurate and fast thats great.
+- [x] **U15** (done in framework v2: speed steps, small model gpt-6-luna, narrower decisions; p90 2.3 → 1.7 s) (user, after U13) decision api style, speed also matters so do not or get that and paralle l somehow if can make use of it the nto make it accurate and fast thats great.
 - [ ] **U16** (user) microphone problem settled down well? last time did not work cuz of issue saying microphone soulnd is not or so on even though setting is not wrong. and try to seutp based on what it error says but not possible.
-- [ ] **U18** (user, 2026-11-29) make use of decision api a lot: "all" decided by the decision API, many objects grouped and
+- [x] **U18** (done in framework v2: no word rules left; decisions, group first then deeper; checked on three deciders) (user, 2026-11-29) make use of decision api a lot: "all" decided by the decision API, many objects grouped and
   chosen group first then deeper, no keywords; framework refactor with a performance review every time to decide if it is
   really better. (Plan: [2026-11-28_backlog.md](2026-11-28_backlog.md) U18.)
 - [ ] **Decision framework v2** (user, 2026-11-29: "make a better framework of the decision api with U14, U15, U18 considered
