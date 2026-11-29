@@ -215,6 +215,12 @@ Each job can come from a different provider; the **In use now** card shows the m
   - **Hands-free**: click the microphone once and just speak. A speech detector in the panel (Silero VAD, running on your
     computer) hears where each request starts and ends; after about a second of quiet the words are shown as your message
     and sent. Listening pauses while Nexiy works and stops when you click the microphone again or close the panel.
+  - **Silence cut-off:** with nobody speaking for a while (Voice tab, **Stop after silence**: 1, 2, 5 or 10 min, or never;
+    default 2 min), hands-free stops by itself and says so.
+  - **Wake on "Nexiy"** (Voice tab, off by default): instead of stopping, hands-free goes to sleep (the microphone button turns
+    grey). Say *Nexiy* to wake it, or *Nexiy, make a box* to wake it and ask in one go. While it sleeps, only the first
+    2 seconds of each phrase are sent to speech-to-text, to hear the name; the rest of a phrase is sent only when it starts
+    with the name.
   - Numbers you say become digits ("one hundred by two hundred" → "100 by 200"), so Quick can read them.
 - **Voice details** (Voice tab): **Send what you said at once** (hands-free; off: the words wait in the box), the **pause that
   ends a request** (0.6–2.5 s, default 1 s), the detector's **sensitivity** (low ignores more background, high hears quiet

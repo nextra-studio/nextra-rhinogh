@@ -118,4 +118,5 @@ items move to "Done" above)
 
 
 
-- [ ] one more refactor, microphone keep on right, so add cutoff time if silent for few times and cutoff and is it possible to add if user say nexiy and wakeup and it will start microphone.
+- [x] (done 2026-11-29, backlog item 18: Voice tab "Stop after silence" (default 2 min) and "wake on Nexiy" (off by default;
+  asleep, only the first 2 s of a phrase are sent, to hear the name); tested with a fake microphone in Rhino) one more refactor, microphone keep on right, so add cutoff time if silent for few times and cutoff and is it possible to add if user say nexiy and wakeup and it will start microphone. when auto microphone is on then. apply or cancel undo also allow text or voice base as well. 
