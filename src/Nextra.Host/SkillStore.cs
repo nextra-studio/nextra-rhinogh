@@ -107,6 +107,10 @@ namespace Nextra.Host
             catch { return null; }
         }
 
+        /// how Nextra Design's MCP server starts: its declared entry point (console script nxd-mcp = nextra_design.mcp.server:serve);
+        /// `-m nextra_design.mcp` does not work, its __main__ is a compiled module (measured with 0.1.0-beta.40, 2026-11-29)
+        public static readonly string[] NextraDesignArgs = { "-c", "from nextra_design.mcp.server import serve; serve()" };
+
         public static string NextraDesignPython()
         {
             var bases = new[]
@@ -193,7 +197,7 @@ namespace Nextra.Host
             }
             SetEnabled("nextra-design", true);
             var py = NextraDesignPython();
-            if (py != null) Connectors.Add("nextra-design", py, new[] { "-m", "nextra_design.mcp" }, null);
+            if (py != null) Connectors.Add("nextra-design", py, NextraDesignArgs, null);
             return py != null ? "Nextra Design connected: its guides (skill) and its tools (connector)" : "Nextra Design guides connected; its tools need the Nextra Design runtime (open Nextra Design once to install it)";
         }
 

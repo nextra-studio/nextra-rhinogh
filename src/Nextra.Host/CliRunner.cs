@@ -332,6 +332,9 @@ namespace Nextra.Host
                         var it = new Item { Name = (string)n["name"], Command = (string)n["command"], Enabled = (bool?)n["enabled"] ?? true };
                         foreach (var x in n["args"]?.AsArray() ?? new JsonArray()) it.Args.Add((string)x);
                         if (n["env"] is JsonObject e) foreach (var kv in e) it.Env[kv.Key] = (string)kv.Value;
+                        // item 19: Nextra Design's server cannot start as `-m nextra_design.mcp` (its __main__ is compiled:
+                        // "No code object available"); saved connectors of that form are started by its entry point instead
+                        if (it.Name == "nextra-design" && it.Args.SequenceEqual(new[] { "-m", "nextra_design.mcp" })) it.Args = new List<string>(SkillStore.NextraDesignArgs);
                         if (!string.IsNullOrWhiteSpace(it.Name) && !string.IsNullOrWhiteSpace(it.Command)) list.Add(it);
                     }
             }
