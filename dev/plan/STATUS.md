@@ -100,4 +100,6 @@ items move to "Done" above)
   measured and kept only if better. Done 2026-11-29: A–G all done (F = U14; 66 one-off: 64 / 62 / 62, from
   63 / 59 / 60 before v2). Details: [2026-11-28_backlog.md](2026-11-28_backlog.md), "Stopped here".
 
-- [ ] did you refer to "C:\Users\tatsu\OneDrive\Digitalization\nextra.zero\rhino_python_util" to make severa new tools? if current tool is better then keep it tell me how its working and if the util pyhon is better restrucure or hybrid approach or so on. noticed currnt exampoe not include surface center surface extraction or soo n on fre form or normal planar srf.i mean no need to prep rigid function one function todo but some fundamental function give them so that can use to do stuff.
+- [ ] (answered 2026-11-29, measured: no, F was written new. The util is far better for structural models: members split at
+  nodes, true mid-surfaces, levels. But it read sketch objects too. Recommendation: hybrid; waiting on the user: ship the util
+  inside the public plug-in, or keep it separate. See backlog "rhino_python_util against the new functions".) did you refer to "C:\Users\tatsu\OneDrive\Digitalization\nextra.zero\rhino_python_util" to make severa new tools? if current tool is better then keep it tell me how its working and if the util pyhon is better restrucure or hybrid approach or so on. noticed currnt exampoe not include surface center surface extraction or soo n on fre form or normal planar srf.i mean no need to prep rigid function one function todo but some fundamental function give them so that can use to do stuff.
