@@ -216,7 +216,16 @@ namespace Nextra.Engine
             var dom = AppDomain.CurrentDomain;
             dom.SetData("nextra.args", argsJson);
             dom.SetData("nextra.file", _srcFile);
-            dom.SetData("nextra.timeguard", GuardSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
+            // a library function whose header says `cost: heavy` gets a longer guard (config `run_guard_heavy_s`, default 900 s): it
+            // says it takes minutes (a whole-building conversion), and the plain 120 s would stop it half way. 0 = off stays off.
+            var guard = GuardSeconds();
+            if (guard > 0 && _srcFile != null && Library.Header(_srcFile).TryGetValue("cost", out var cost) && cost.TrimStart().StartsWith("heavy", StringComparison.OrdinalIgnoreCase))
+            {
+                double heavy = 900;
+                try { var v = EngineConfig.Load()["run_guard_heavy_s"]; if (v != null && double.TryParse(v.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var hs)) heavy = hs <= 0 ? 0 : hs; } catch { }
+                guard = heavy <= 0 ? 0 : Math.Max(guard, heavy);
+            }
+            dom.SetData("nextra.timeguard", guard.ToString(System.Globalization.CultureInfo.InvariantCulture));
             dom.SetData("nextra.resolve", new Func<string, object>(Resolve));
             dom.SetData("nextra.handle", new Func<object, string>(HandleOf));
             dom.SetData("nextra.ghdoc", new Func<object>(() => GhCore.Doc(true)));

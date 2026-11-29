@@ -303,7 +303,9 @@ when: mid-surfaces for an analysis model; not for surfaces that already exist
   uses `heavy` ones only when a request needs exactly what they do, and says so in its answer. Be honest here.
 - The code gets `args` (a dict), `doc`, `rg` (Rhino.Geometry) and `h("r12")` (an object by its handle). What it prints is
   what the assistant reads back, so print a short result.
-- A file whose name starts with `_` is not listed (the template, helper modules).
+- A file whose name starts with `_` is not listed (the template, helper modules), and cannot be run by name.
+- A run is stopped after 120 s (config `run_guard_s`). A function whose cost is `heavy` gets 900 s (config
+  `run_guard_heavy_s`; 0 = no limit).
 - The same folder works for Claude, Codex and other clients through the bridge. Add it to `library_dirs` in the config, then
   call `run {lib:'name', args:{…}}`.
 

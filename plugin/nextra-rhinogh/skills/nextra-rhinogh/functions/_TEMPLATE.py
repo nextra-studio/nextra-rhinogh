@@ -31,7 +31,8 @@ when: the requests it is for ("centre lines for an analysis model"); and not for
 #   (set for library runs), and drop the old copy before importing, because Rhino keeps imported modules between runs:
 #       import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.modules.pop("_helpers", None)
 # - A long job: say so in `cost` (heavy) and print the time it took; work on the objects you were given, not on everything
-#   visible.
+#   visible. Time limit: a run is stopped after 120 s (config `run_guard_s`); a function whose cost is heavy gets 900 s
+#   (config `run_guard_heavy_s`; 0 = no limit).
 
 import Rhino
 import scriptcontext as sc
