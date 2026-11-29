@@ -124,8 +124,16 @@ the CLI uses your own sign-in and subscription.
 
    Update an older one with the same `npm install -g …` command.
 2. In the panel: **Connection** tab, the **CLI** view, pick the CLI, then **Use CLI**. **Look for CLIs again** if you
-   installed one with Rhino open.
-3. **CLI model** (optional, Models tab): empty uses the CLI's default, for example `claude-sonnet-5-5`, `gpt-6-luna` or
+   installed one with Rhino open. **How to install and sign in** there shows the same commands, each with a Copy button.
+3. **Test** sends the picked CLI a one-word request. It checks that the CLI is installed *and* signed in. It answers "works", or
+   says what to do, followed by the CLI's own words:
+   - not signed in: the sign-in command;
+   - a newer or older version that does not accept the plug-in's call: the update command;
+   - your plan's limit;
+   - Google no longer accepting a Gemini CLI sign-in for your kind of account: save a Gemini key under API keys instead.
+
+   The same messages appear when a request fails in the chat.
+4. **CLI model** (optional, Models tab): empty uses the CLI's default, for example `claude-sonnet-5-5`, `gpt-6-luna` or
    `gemini-3.8-flash`.
 
 Quick mode still needs a decision key (API keys view). Without one, the panel stays in LLM mode.

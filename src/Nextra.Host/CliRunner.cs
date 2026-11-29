@@ -190,9 +190,13 @@ namespace Nextra.Host
                     settings["security"] = new JsonObject { ["auth"] = new JsonObject { ["selectedType"] = "gemini-api-key" } };
                 }
                 File.WriteAllText(Path.Combine(tmp, ".gemini", "settings.json"), settings.ToJsonString());
-                foreach (var a in new[] { "-o", "stream-json", "-m", string.IsNullOrWhiteSpace(model) ? "gemini-3.8-flash" : model, "-p", string.Concat(pics.Select(f => "@" + Path.GetFileName(f) + " ")) + "Do what the message above asks." }) psi.ArgumentList.Add(a);
-                psi.ArgumentList.Add("--allowed-mcp-server-names");
-                foreach (var n in allowed) psi.ArgumentList.Add(n);
+                // the prompt goes in through stdin only: Gemini CLI 0.41 takes piped input as the prompt and refuses -p next to it
+                // ("Cannot use both a positional prompt and the --prompt (-p) flag together", measured 2026-11-29); the pictures are
+                // named with @ at the start of the prompt instead
+                if (pics.Count > 0) prompt = string.Concat(pics.Select(f => "@" + Path.GetFileName(f) + " ")) + "\n" + prompt;
+                foreach (var a in new[] { "-o", "stream-json", "-m", string.IsNullOrWhiteSpace(model) ? "gemini-3.8-flash" : model }) psi.ArgumentList.Add(a);
+                // only with names after it (item 17, measured with Gemini CLI 0.41: the flag alone is refused with its whole help text)
+                if (allowed.Count > 0) { psi.ArgumentList.Add("--allowed-mcp-server-names"); foreach (var n in allowed) psi.ArgumentList.Add(n); }
             }
             else throw new InvalidOperationException("unknown CLI " + cli);
 
@@ -214,7 +218,7 @@ namespace Nextra.Host
                     while ((line = p.StandardOutput.ReadLine()) != null) Parse(cli, line, run);
                     p.WaitForExit();
                     if (p.ExitCode != 0 && string.IsNullOrEmpty(run.Final))
-                        run.Error = Short(Regex.Replace(err.ToString(), @"(sk-|AIza)[\w\-]{6,}", "$1…"), 400) ?? $"{Label(cli)} stopped (exit {p.ExitCode})";
+                        run.Error = KeyLine(Regex.Replace(err.ToString(), @"(sk-|AIza)[\w\-]{6,}", "$1…")) ?? $"{Label(cli)} stopped (exit {p.ExitCode})";
                 }
                 catch (Exception e) { run.Error = e.Message; }
                 finally { run.Done = true; try { Directory.Delete(tmp, true); } catch { } }
@@ -230,6 +234,16 @@ namespace Nextra.Host
         }
 
         static string Toml(string s) => "\"" + (s ?? "").Replace("\\", "/").Replace("\"", "\\\"") + "\"";
+        /// the line of a CLI's error output that says what went wrong (an "Error …" / "Not enough arguments" / "Unknown argument"
+        /// line), not the last 400 characters (item 17: a help text after the error filled them)
+        static string KeyLine(string err)
+        {
+            var key = (err ?? "").Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0 && !l.StartsWith("-") && !l.StartsWith("at ")
+                && Regex.IsMatch(l, @"\b(error|not enough arguments|unknown (arguments?|options?)|invalid|unauthori[sz]ed|not logged|log ?in|sign ?in|no longer supported|quota|rate.?limit)\b", RegexOptions.IgnoreCase));
+            if (key != null) return Short(key, 400);
+            var t = (err ?? "").Trim(); return t.Length == 0 ? null : t.Length > 400 ? t.Substring(0, 400) : t;   // the first lines: a CLI says what is wrong first, its help after
+        }
+
         static string Short(string s, int n) { s = (s ?? "").Trim(); return s.Length == 0 ? null : s.Length > n ? s.Substring(s.Length - n) : s; }
 
         static void Emit(Run r, string kind, string text, string tool = null)

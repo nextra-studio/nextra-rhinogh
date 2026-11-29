@@ -107,4 +107,6 @@ items move to "Done" above)
   nodes, true mid-surfaces, levels. But it read sketch objects too. Recommendation: hybrid; waiting on the user: ship the util
   inside the public plug-in, or keep it separate. See backlog "rhino_python_util against the new functions".) did you refer to "C:\Users\tatsu\OneDrive\Digitalization\nextra.zero\rhino_python_util" to make severa new tools? if current tool is better then keep it tell me how its working and if the util pyhon is better restrucure or hybrid approach or so on. noticed currnt exampoe not include surface center surface extraction or soo n on fre form or normal planar srf.i mean no need to prep rigid function one function todo but some fundamental function give them so that can use to do stuff. elgonomic style of structural engineering software keybouard layered keyboard style and can do any operations from there, which is amazing.
 
-- [ ] cli setup case or these things teaching well to user how to setup and need login as well ther eright? all these stuff? well? and return error dclearly what to do if not ?
+- [x] (done 2026-11-29, backlog item 17: Settings > Connection > CLI shows install and sign-in steps with Copy, a Test button,
+  and errors read into what to do plus the CLI's own words; the Test found Gemini CLI mode broken by Gemini CLI 0.41, now fixed;
+  Codex / Claude Code / Gemini CLI tested OK) cli setup case or these things teaching well to user how to setup and need login as well ther eright? all these stuff? well? and return error dclearly what to do if not ?
