@@ -101,6 +101,10 @@ items move to "Done" above)
   measured and kept only if better. Done 2026-11-29: A–G all done (F = U14; 66 one-off: 64 / 62 / 62, from
   63 / 59 / 60 before v2). Details: [2026-11-28_backlog.md](2026-11-28_backlog.md), "Stopped here".
 
-- [ ] (answered 2026-11-29, measured: no, F was written new. The util is far better for structural models: members split at
+- [x] (done 2026-11-29 as "Your own functions", backlog item 16: a folder of Python functions with a header template, off by
+  default, LLM mode uses them by their cost; rhino_python_util/functions has six wrappers; website page drafted, not published)
+  (answered 2026-11-29, measured: no, F was written new. The util is far better for structural models: members split at
   nodes, true mid-surfaces, levels. But it read sketch objects too. Recommendation: hybrid; waiting on the user: ship the util
   inside the public plug-in, or keep it separate. See backlog "rhino_python_util against the new functions".) did you refer to "C:\Users\tatsu\OneDrive\Digitalization\nextra.zero\rhino_python_util" to make severa new tools? if current tool is better then keep it tell me how its working and if the util pyhon is better restrucure or hybrid approach or so on. noticed currnt exampoe not include surface center surface extraction or soo n on fre form or normal planar srf.i mean no need to prep rigid function one function todo but some fundamental function give them so that can use to do stuff. elgonomic style of structural engineering software keybouard layered keyboard style and can do any operations from there, which is amazing.
+
+- [ ] cli setup case or these things teaching well to user how to setup and need login as well ther eright? all these stuff? well? and return error dclearly what to do if not ?

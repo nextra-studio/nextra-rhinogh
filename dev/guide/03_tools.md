@@ -50,7 +50,7 @@ errors (red): g11
 | `components` | installed GH components with ports (replaces a RAG index) |
 | `api` | cleaned API reference of the installed versions: RhinoCommon, Grasshopper SDK, rhinoscriptsyntax (see 05 §12) |
 | `docs` | the skill documents + the user's workflows / plug-in guides / preferences (marked "yours") |
-| `library` | saved scripts |
+| `library` | saved scripts and your own functions: an index (`name: what [cost]` from a function header, see `skill/nextra/functions/_TEMPLATE.py`); `dir` = only that folder; `name` + `header:true` = the header only; `template:true` + `dir` = copy the template there |
 | `status` | busy / dialog state, works even when Rhino is blocked (`dismiss_dialog:true` cancels the modal) |
 | `instances` | answered by the bridge: open Rhinos and which one this session is bound to |
 
@@ -103,7 +103,7 @@ g11 = Loft (C=g18.G^f)
 | `code` | source |
 | `patch` | `[{find, replace}]` applied to the previous code of this language. Each `find` must match exactly once; failures explain why and suggest the closest text |
 | `file` | run a file |
-| `lib` + `args` | run a library script by name; `args` is a dict available as `args` |
+| `lib` + `args` (+ `dir`) | run a library script by name (from `dir` only, when given); `args` is a dict available as `args`; the script's `__file__` is set |
 | `save_as` | on success, save to the library |
 | `label` | name for the checkpoint |
 

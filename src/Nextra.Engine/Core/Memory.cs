@@ -188,11 +188,45 @@ namespace Nextra.Engine
             return dirs.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        static IEnumerable<string> Files() => Dirs().SelectMany(d =>
-            Directory.EnumerateFiles(d, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".py") || f.EndsWith(".cs")).Take(400));
+        /// the script files; `dir` = only that folder (the assistant's "your own functions" folder); a file whose name starts with
+        /// "_" (a template, a helper module) is not a function and is left out
+        static IEnumerable<string> Files(string dir = null) => (dir != null ? (Directory.Exists(dir) ? new List<string> { dir } : new List<string>()) : Dirs()).SelectMany(d =>
+            Directory.EnumerateFiles(d, "*.*", SearchOption.AllDirectories).Where(f => (f.EndsWith(".py") || f.EndsWith(".cs")) && !Path.GetFileName(f).StartsWith("_") && !f.Contains("__pycache__")).Take(400));
+
+        static readonly string[] HeaderKeys = { "what", "args", "returns", "cost", "pros", "cons", "when" };
+        static readonly Regex HeaderLine = new Regex(@"^(what|args|returns|cost|pros|cons|when)\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+
+        /// the function header of the template (skill/nextra/functions/_TEMPLATE.py): "key: value" lines in the leading docstring
+        /// or comment block; indented lines continue the key above (args). Empty when the file has no such header.
+        public static Dictionary<string, string> Header(string path)
+        {
+            var h = new Dictionary<string, string>();
+            try
+            {
+                string key = null;
+                foreach (var raw in File.ReadLines(path).Take(60))
+                {
+                    var t = raw.Trim().TrimStart('#', '/').Trim();
+                    bool quote = t.StartsWith("\"\"\"") || t.EndsWith("\"\"\"");
+                    t = t.Replace("\"\"\"", "").Trim();
+                    var m = HeaderLine.Match(t);
+                    if (m.Success) { key = m.Groups[1].Value.ToLowerInvariant(); h[key] = m.Groups[2].Value.Trim(); }
+                    else if (key != null && t.Length > 0 && raw.Length - raw.TrimStart(' ', '\t', '#').Length >= 2) h[key] = h[key] + "\n  " + t;
+                    else if (h.Count > 0 && (t.Length > 0 || quote)) break;     // past the header
+                    if (quote && h.Count > 0 && !m.Success) break;
+                }
+            }
+            catch { }
+            return h;
+        }
+
+        /// light / medium / heavy from the header's cost (its first word)
+        static string CostWord(Dictionary<string, string> h) => h.TryGetValue("cost", out var c) ? Regex.Match(c, @"^\w+").Value.ToLowerInvariant() : "";
 
         public static string Summary(string path)
         {
+            var hd = Header(path);
+            if (hd.TryGetValue("what", out var what) && what.Length > 0) { var cw = CostWord(hd); return Fmt.Trunc(what, 110) + (cw.Length > 0 ? $" [{cw}]" : ""); }
             try
             {
                 var lines = File.ReadLines(path).Take(25).ToList();
@@ -207,11 +241,11 @@ namespace Nextra.Engine
             return "";
         }
 
-        public static string Index(string filter, int max)
+        public static string Index(string filter, int max, string dir = null)
         {
             var sb = new StringBuilder();
             int n = 0;
-            foreach (var f in Files())
+            foreach (var f in Files(dir))
             {
                 var name = Path.GetFileNameWithoutExtension(f);
                 var sum = Summary(f);
@@ -219,32 +253,56 @@ namespace Nextra.Engine
                 if (n++ >= max) { sb.AppendLine("…"); break; }
                 sb.AppendLine($"- {name}{Path.GetExtension(f)}: {sum}");
             }
-            if (n == 0) sb.Append(string.IsNullOrEmpty(filter) ? "(empty) dirs: " + string.Join("; ", Dirs()) : $"(no script matches '{filter}')");
+            if (n == 0) sb.Append(string.IsNullOrEmpty(filter) ? "(empty) dirs: " + (dir ?? string.Join("; ", Dirs())) : $"(no script matches '{filter}')");
             return sb.ToString().TrimEnd();
         }
 
         public static void Query(Args a, Reply r)
         {
             var name = a.Str("name", null);
+            var dir = a.Str("dir", null);
+            // template: the function template shipped with the plug-in (skill/nextra/functions/_TEMPLATE.py); with `dir`, a copy is
+            // put there (never over an existing one) so the person starts from it
+            if (a.Bool("template", false))
+            {
+                var sd = DocsStore.Dir();
+                var tpl = sd == null ? null : Directory.EnumerateFiles(sd, "_TEMPLATE.py", SearchOption.AllDirectories).FirstOrDefault();
+                if (tpl == null) throw new NxError("the function template was not found with the plug-in's guides");
+                if (dir == null) { r.Line(tpl); r.Line(File.ReadAllText(tpl)); return; }
+                Directory.CreateDirectory(dir);
+                var to = Path.Combine(dir, "_TEMPLATE.py");
+                if (File.Exists(to)) { r.Line($"the template is already there: {to}"); return; }
+                File.Copy(tpl, to);
+                r.Line($"template copied: {to} (copy it to a new name without the leading _, fill in the header and the code)");
+                return;
+            }
             if (name != null)
             {
-                var p = Find(name, out _);
+                var p = Find(name, out _, dir);
+                // header: only what the function does, its args, cost … (the template's header), not the code
+                var hd = Header(p);
+                if (a.Bool("header", false) && hd.Count > 0)
+                {
+                    r.Line($"{Path.GetFileNameWithoutExtension(p)} ({p})");
+                    foreach (var k in HeaderKeys) if (hd.TryGetValue(k, out var v)) r.Line($"{k}: {v}");
+                    return;
+                }
                 r.Line($"{p}\n" + File.ReadAllText(p));
                 return;
             }
-            r.Line("library dirs: " + string.Join("; ", Dirs()));
-            r.Line(Index(a.Str("filter", null), a.Int("limit", 60)));
-            r.Line("run one: run {lib:'name', args:{…}} · read: query {scope:'library', name}");
+            r.Line("library dirs: " + (dir ?? string.Join("; ", Dirs())));
+            r.Line(Index(a.Str("filter", null), a.Int("limit", 60), dir));
+            r.Line("run one: run {lib:'name', args:{…}} · read: query {scope:'library', name} (header:true = what / args / cost only)");
         }
 
-        public static string Find(string name, out string lang)
+        public static string Find(string name, out string lang, string dir = null)
         {
             if (File.Exists(name)) { lang = name.EndsWith(".cs") ? "cs" : "py"; return name; }
             var n = Path.GetFileNameWithoutExtension(name);
-            var hits = Files().Where(f => Path.GetFileNameWithoutExtension(f).Equals(n, StringComparison.OrdinalIgnoreCase)).ToList();
+            var hits = Files(dir).Where(f => Path.GetFileNameWithoutExtension(f).Equals(n, StringComparison.OrdinalIgnoreCase)).ToList();
             if (hits.Count == 0)
             {
-                var near = Files().Select(Path.GetFileNameWithoutExtension).Where(x => x.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0).Take(5);
+                var near = Files(dir).Select(Path.GetFileNameWithoutExtension).Where(x => x.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0).Take(5);
                 throw new NxError($"library script '{name}' not found", "similar: " + string.Join(", ", near) + " · list: query {scope:'library'}");
             }
             lang = hits[0].EndsWith(".cs") ? "cs" : "py";
@@ -268,7 +326,7 @@ namespace Nextra.Engine
     /// Serves the skill docs (same files as the Claude skill) to any LLM via query scope:'docs'.
     public static class DocsStore
     {
-        static string Dir()
+        internal static string Dir()
         {
             var d = EngineConfig.Str("skill_dir", null);
             if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) return d;

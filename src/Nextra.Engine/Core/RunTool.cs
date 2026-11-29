@@ -30,6 +30,7 @@ namespace Nextra.Engine
 "def q(f): return list(_nx.GetData('nextra.select').Invoke(str(f)))\n" +
 "def obb(o):\n    d = _nx.GetData('nextra.obb').Invoke(o)\n    return None if d is None else {k: d[k] for k in d.Keys}\n" +
 "import json as _json; args = _json.loads(str(_nx.GetData('nextra.args') or '{}'))\n" +
+"_nxf = _nx.GetData('nextra.file')\nif _nxf: __file__ = str(_nxf)\n" +   // a library / file script knows where it lives
 // time guard (2026-11-28: a chat model's script that never ended froze Rhino; Python runs on the UI thread, and the call timeout
 // stops only the waiting): a trace function stops the script after `run_guard_s` seconds (config; 0 = off). Cleared after every run.
 "import sys as _nx_s, time as _nx_tm\n" +
@@ -54,6 +55,7 @@ namespace Nextra.Engine
             if (lang == "c#" || lang == "csharp") lang = "cs";
             if (lang != "py" && lang != "cs") throw new NxError($"lang '{lang}' unsupported", "lang: py | cs");
 
+            _srcFile = null;
             string code = Source(a, lang, out string origin);
             string label = a.Str("label", null) ?? FirstLine(code);
             var argsJson = a.Raw("args")?.ToJsonString() ?? "{}";
@@ -90,13 +92,13 @@ namespace Nextra.Engine
             {
                 var p = a.Str("file");
                 if (!File.Exists(p)) throw new NxError($"file not found: {p}");
-                origin = "file " + p;
+                origin = "file " + p; _srcFile = p;
                 return File.ReadAllText(p).Replace("\r\n", "\n");
             }
             if (a.Has("lib"))
             {
-                var p = Library.Find(a.Str("lib"), out var lang2);
-                origin = "library " + p;
+                var p = Library.Find(a.Str("lib"), out var lang2, a.Str("dir", null));
+                origin = "library " + p; _srcFile = p;
                 return File.ReadAllText(p).Replace("\r\n", "\n");
             }
             throw new NxError("nothing to run", "give one of: code, patch [{find,replace}], file, lib");
@@ -206,10 +208,14 @@ namespace Nextra.Engine
             return 120;
         }
 
+        /// the file a `file` / `lib` run came from (null for code): the script's __file__
+        static string _srcFile;
+
         static void SetHelpers(string argsJson)
         {
             var dom = AppDomain.CurrentDomain;
             dom.SetData("nextra.args", argsJson);
+            dom.SetData("nextra.file", _srcFile);
             dom.SetData("nextra.timeguard", GuardSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture));
             dom.SetData("nextra.resolve", new Func<string, object>(Resolve));
             dom.SetData("nextra.handle", new Func<object, string>(HandleOf));

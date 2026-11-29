@@ -264,6 +264,41 @@ takes you back. On top, **In use now**; below, five tabs (the open one is underl
   skill at [nextra.studio/tools/design/install](https://nextra.studio/tools/design/install). It updates itself.
   **Download the AI skill (ZIP)** gets the same skill for your own AI app; **Install page** opens the install guide.
 
+## Your own functions
+
+Give the assistant Python functions of your own, or ones a colleague wrote. They live in a folder you choose, not in the
+plug-in. **Settings > Skills > Your own functions** (off by default):
+
+1. Type the folder and switch **Use my Python functions** on. The list under it shows each function with how heavy it is.
+2. **Put the template there** copies `_TEMPLATE.py` into the folder. Copy it to a new name (the file name is the function's
+   name), fill in the header, and write the code under it.
+3. Ask in LLM mode: *make the mid-surfaces of the slabs*. The assistant reads only the headers, picks the function that fits,
+   and runs it. What it changed is one undo step.
+
+The header comes first in the file, as `key: value` lines in the docstring:
+
+```python
+"""
+what: The mid-surface of wall and slab solids, openings cut, on '<layer>::base'.
+args:
+  ids: list of handles (r12) or ids; default: the selected objects
+  layer: text, a layer name: its objects (instead of ids)
+returns: one surface per wall / slab; prints how many
+cost: medium (about 0.2 s per flat plate)
+pros: real mid-surfaces for curved plates too, openings kept
+cons: needs closed solids
+when: mid-surfaces for an analysis model; not for surfaces that already exist
+"""
+```
+
+- **cost** decides how freely the assistant uses a function. It uses `light` ones freely and `medium` ones when they fit. It
+  uses `heavy` ones only when a request needs exactly what they do, and says so in its answer. Be honest here.
+- The code gets `args` (a dict), `doc`, `rg` (Rhino.Geometry) and `h("r12")` (an object by its handle). What it prints is
+  what the assistant reads back, so print a short result.
+- A file whose name starts with `_` is not listed (the template, helper modules).
+- The same folder works for Claude, Codex and other clients through the bridge. Add it to `library_dirs` in the config, then
+  call `run {lib:'name', args:{…}}`.
+
 ## Keys and privacy
 
 - Keys are stored by your operating system: Windows encrypts them for your user account, a Mac keeps them in the Keychain.
