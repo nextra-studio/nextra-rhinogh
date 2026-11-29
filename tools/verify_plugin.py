@@ -56,8 +56,9 @@ def check_mcp(root, config):
                if (m := json.loads(line)).get("id") in (1, 2)}
     require("result" in replies.get(1, {}), "MCP initialize failed")
     tools = replies.get(2, {}).get("result", {}).get("tools", [])
-    require({t["name"] for t in tools} == {"view", "query", "run", "gh_edit", "undo", "memory"},
-            "MCP did not expose all six tools")
+    # seven since 2026-11-28 (ops, the typed function menu)
+    require({t["name"] for t in tools} == {"view", "query", "run", "gh_edit", "undo", "memory", "ops"},
+            "MCP did not expose all seven tools")
 
 
 def main():
