@@ -144,4 +144,5 @@ I checked: the file currently contains only the 109 structural line objects; the
   sleep counts only phrases with words, so background noise no longer keeps it awake) sleep not really working well?
 and no cancel button voice and also normally chat case if user want to cancel stop then?
 
-- [ ] improve the quick mode not ask same question again again to user, it happen before which layer then user said layer which include sturcre in name but then ask back which layer same quetion really annoying and bad.
+- [x] (done 2026-11-29, backlog item 22: never the same question twice: an answer it cannot match goes to the chat model, which acts or
+  asks one narrower question quoting the answer; the chat model no longer guesses which layer, it asks) improve the quick mode not ask same question again again to user, it happen before which layer then user said layer which include sturcre in name but then ask back which layer same quetion really annoying and bad.
