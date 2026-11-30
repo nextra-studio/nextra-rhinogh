@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.4** (2026-11-29): Yak (Windows + Mac) and GitHub release `v0.2.4` (Latest); website docs updated.
+Latest release: **0.2.5** (2026-11-30): Yak (Windows + Mac) and GitHub release `v0.2.5` (Latest); website docs not yet updated.
 
 ## Releases
 
@@ -13,6 +13,7 @@ Latest release: **0.2.4** (2026-11-29): Yak (Windows + Mac) and GitHub release `
 | 0.2.0 | 2026-11-20 | **Nexiy** replaces the dot; the optional **assistant** (API key / CLI / desktop app; Quick and LLM modes); skills and connectors; `ops` typed function menu (engine tool) |
 | 0.2.1 | 2026-11-20 | pictures in the chat (snip, draw, paste / attach / drop); one click on Nexiy opens the assistant; Ctrl+C/V in the panel |
 | 0.2.2 | 2026-11-20 | before setup the panel shows the settings only; CLI model dropdown; Claude tool schemas; Nexiy floats only over Rhino |
+| 0.2.5 | 2026-11-30 | Quick mode on the nextra-agent v5 decision framework: one wide decision round, imagined results, act and say what was assumed; requests of several steps as one batch; column grid / floor slabs / frame building with defaults; 100 new requests: 79 right (76 within 4 s) vs 59 (41) for 0.2.4 |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 
