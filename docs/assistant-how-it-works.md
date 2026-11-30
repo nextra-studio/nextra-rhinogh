@@ -33,6 +33,27 @@ now**.
 
 ## Quick mode: a chain of decisions
 
+**Next version: Quick mode reads the whole request at once, imagines, then acts.** Since 30 November 2026 (in the panel
+page, not yet in a release), Quick mode works like this:
+
+1. **Code lists the options from your words and the model:**
+    - the groups you might mean (layers, types, names, the selection, what the last request touched);
+    - the positions within them (westmost, 2nd from the west, top, middle);
+    - the numbers you said, in the model's unit;
+    - sizes, spacings and points of the objects you name.
+2. **One round of decisions picks among them all at once:** the function, the objects, every value, and how many steps.
+   The same decision model reads it a second time with the options in reverse order.
+3. **The best readings are imagined on a copy of the model.** If the two readings agree, it acts. If they differ, the
+   decision model compares what each would do and picks one.
+4. **It applies (Auto) or proposes (Manual) as before.** A change of several steps is one batch and one undo.
+
+It does not ask: what your words leave open is guessed from the model and said back ("assumed: …"). You correct it in your
+next message: "a bit more", "200 instead", "no, the top one", "undo that". Column grids, floor slabs and frame buildings are
+workflows: what you don't say takes a default (3 × 3 bays of 6 m, a 3.5 m storey, 300 columns, 250 slabs).
+
+The chain of decisions below still answers a list of three or more items, your answer to one of its questions, and anything
+the new reading finds no way for. LLM mode, pictures and voice are unchanged.
+
 Quick mode uses a **decision model**: OpenAI's Decisions API (`gpt-6-luna`), Jev (`jev-latest`) or Gemini Decision
 (`gemini-decision-1`). A decision model writes no text. It returns probabilities for fixed choices, in a few tenths of a
 second. Quick turns your request into a change as a short chain of such decisions, over a menu of more than 60 typed Rhino
@@ -181,6 +202,8 @@ Our checks on 28 November 2026, on a test model in a live Rhino:
 | 42 multi-step sessions (lists, follow-ups, plans, handovers), OpenAI | 42 of 42 |
 | the first request after Rhino starts (*make a 100 × 100 × 100 box*) | 0.8 s |
 | speech to text (a spoken request) | OpenAI 0.6–0.9 s, Gemini about 2 s |
+| next version, 100 fresh requests of every kind, Jev deciding (30 November) | 79 right (76 within 4 s), typical 1.8 s; the chain before: 59 (41 within 4 s) |
+| next version, 24 fresh requests of several steps, Jev | 18 right (17 within 4 s), typical 3.0 s; the chain before: 19, all over 5 s |
 
 "Right" means the change in Rhino was the one asked for, or a sensible question when the request left something open.
 
