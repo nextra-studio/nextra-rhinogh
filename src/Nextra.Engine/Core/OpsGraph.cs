@@ -160,8 +160,13 @@ namespace Nextra.Engine
                     }
                     case "planar_surface":
                     {
-                        var cs = In("curves").Select(CurveOf).Where(x => x.IsClosed && x.IsPlanar(tol)).ToList();
+                        var all = In("curves").Select(CurveOf).ToList();
+                        var cs = all.Where(x => x.IsClosed && x.IsPlanar(tol)).ToList();
                         if (cs.Count > 0) { var bs = Brep.CreatePlanarBreps(cs, tol); if (bs != null) outp.AddRange(bs.Select(b => Geo(b))); }
+                        // not planar: 2-4 edge curves make an edge surface; otherwise a patch through them
+                        else if (all.Count >= 2 && all.Count <= 4) { var es = Brep.CreateEdgeSurface(all); if (es != null) outp.Add(Geo(es)); }
+                        else if (all.Count == 1 && all[0].IsClosed) { var segs = all[0].DuplicateSegments(); var es = segs.Length >= 2 && segs.Length <= 4 ? Brep.CreateEdgeSurface(segs) : null; if (es != null) outp.Add(Geo(es)); else { var pt = Brep.CreatePatch(all.Cast<GeometryBase>(), 10, 10, tol); if (pt != null) outp.Add(Geo(pt)); } }
+                        if (outp.Count == 0 && all.Count > 0) { var pt = Brep.CreatePatch(all.Cast<GeometryBase>(), 10, 10, tol); if (pt != null) outp.Add(Geo(pt)); }
                         break;
                     }
                     // ---- decompose --------------------------------------------------------------------------------------------
@@ -362,6 +367,14 @@ namespace Nextra.Engine
                     case "offset":
                         foreach (var x in In("curves"))
                         {
+                            if (!(x.G is Curve))
+                            {
+                                // a surface offset by a distance along its normal (survey: offset_surface)
+                                double ds = Num("distance", double.NaN); if (double.IsNaN(ds)) throw new NxError($"graph: offset {id} needs a distance");
+                                var b0 = BrepOf(x); var ob = Brep.CreateOffsetBrep(b0, ds, false, true, tol, out var _bl, out var _wl);
+                                if (ob != null) outp.AddRange(ob.Select(k => Geo(k)));
+                                continue;
+                            }
                             var cv = CurveOf(x); double d = Num("distance", double.NaN); if (double.IsNaN(d)) throw new NxError($"graph: offset {id} needs a distance");
                             if (!cv.TryGetPlane(out var pl, tol)) pl = Plane.WorldXY;
                             var res = cv.Offset(pl, d, tol, CurveOffsetCornerStyle.Sharp);
@@ -384,10 +397,11 @@ namespace Nextra.Engine
                     case "sweep1":
                     {
                         // profiles swept along one rail (rhinomcp's measured most-used list)
-                        var rail = In("rail").Select(CurveOf).FirstOrDefault() ?? throw new NxError($"graph: sweep1 {id} needs a rail curve");
+                        var rails = In("rail").Select(CurveOf).ToList();
+                        var rail = rails.FirstOrDefault() ?? throw new NxError($"graph: sweep1 {id} needs a rail curve");
                         var profiles = In("profiles").Select(CurveOf).ToList();
                         if (profiles.Count == 0) throw new NxError($"graph: sweep1 {id} needs profile curves");
-                        var bs = Brep.CreateFromSweep(rail, profiles, (bool?)args["closed"] == true, tol);
+                        var bs = rails.Count >= 2 ? Brep.CreateFromSweep(rails[0], rails[1], profiles, (bool?)args["closed"] == true, tol) : Brep.CreateFromSweep(rail, profiles, (bool?)args["closed"] == true, tol);
                         if (bs != null) outp.AddRange(bs.Select(b => Geo(b)));
                         break;
                     }
@@ -433,6 +447,96 @@ namespace Nextra.Engine
                             }
                         break;
                     }
+                    // ---- more from the survey (hov172 / EaseHee / rhinomcp), 2026-12-01 -----------------------------------------
+                    case "cone":
+                    {
+                        double r = Num("radius", double.NaN), h = Num("height", double.NaN);
+                        if (!(r > 0) || !(Math.Abs(h) > tol)) throw new NxError($"graph: cone {id} needs a radius > 0 and a height");
+                        var at = In("base", false); if (at.Count == 0) at.Add(new GItem { P = Point3d.Origin });
+                        foreach (var o in at) { var b = PointOf(o); outp.Add(Geo(new Cone(new Plane(b + new Vector3d(0, 0, h), -Vector3d.ZAxis), h, r).ToBrep(true))); }
+                        break;
+                    }
+                    case "torus":
+                    {
+                        double R = Num("radius", double.NaN), r2 = Num("tube", double.NaN);
+                        if (!(R > 0) || !(r2 > 0) || r2 >= R) throw new NxError($"graph: torus {id} needs radius > tube > 0");
+                        var at = In("centre", false); if (at.Count == 0) at.Add(new GItem { P = Point3d.Origin });
+                        foreach (var o in at) outp.Add(Geo(new Torus(new Plane(PointOf(o), Vector3d.ZAxis), R, r2).ToNurbsSurface().ToBrep()));
+                        break;
+                    }
+                    case "helix":
+                    {
+                        double r = Num("radius", double.NaN), h = Num("height", double.NaN), turns = Num("turns", 3);
+                        if (!(r > 0) || !(Math.Abs(h) > tol) || !(turns > 0)) throw new NxError($"graph: helix {id} needs radius, height and turns");
+                        var at = In("base", false); if (at.Count == 0) at.Add(new GItem { P = Point3d.Origin });
+                        foreach (var o in at) { var b = PointOf(o); var hx = NurbsCurve.CreateSpiral(b, Vector3d.ZAxis, b + new Vector3d(r, 0, 0), h / turns, turns, r, r); if (hx != null) outp.Add(Geo(hx)); }
+                        break;
+                    }
+                    case "fillet":
+                    {
+                        // round the corners of curves (survey: fillet_curves); radius in the model unit
+                        double r = Num("radius", double.NaN); if (!(r > 0)) throw new NxError($"graph: fillet {id} needs a radius > 0");
+                        foreach (var x in In("curves")) { var f = Curve.CreateFilletCornersCurve(CurveOf(x), r, tol, c.Doc.ModelAngleToleranceRadians); if (f != null) outp.Add(Geo(f)); }
+                        break;
+                    }
+                    case "rebuild":
+                    {
+                        int n = (int)Num("points", 10); int deg = (int)Num("degree", 3);
+                        foreach (var x in In("curves")) { var rb = CurveOf(x).Rebuild(Math.Max(deg + 1, n), deg, true); if (rb != null) outp.Add(Geo(rb)); }
+                        break;
+                    }
+                    case "join_surfaces":
+                    {
+                        var js = Brep.JoinBreps(In("geom").Select(BrepOf), tol * 2);
+                        if (js != null) outp.AddRange(js.Select(k => Geo(k)));
+                        break;
+                    }
+                    case "mesh":
+                        foreach (var x in In("geom"))
+                        {
+                            if (x.G is Mesh m0) { outp.Add(Geo(m0.DuplicateMesh())); continue; }
+                            var ms = Mesh.CreateFromBrep(BrepOf(x), MeshingParameters.Default);
+                            if (ms != null && ms.Length > 0) { var m = new Mesh(); foreach (var k in ms) m.Append(k); outp.Add(Geo(m)); }
+                        }
+                        break;
+                    case "rotate":
+                    {
+                        // turned about a vertical axis (or x / y) through a point (default each item's own centre)
+                        double ang = RhinoMath.ToRadians(Num("angle", double.NaN)); if (double.IsNaN(ang)) throw new NxError($"graph: rotate {id} needs an angle");
+                        var ax = (string)args["axis"] ?? "z"; var v = ax == "x" ? Vector3d.XAxis : ax == "y" ? Vector3d.YAxis : Vector3d.ZAxis;
+                        var at = In("about", false);
+                        foreach (var x in In("geom"))
+                        {
+                            var o0 = at.Count > 0 ? PointOf(at[0]) : x.P ?? x.G.GetBoundingBox(true).Center; var xf = Transform.Rotation(ang, v, o0);
+                            if (x.Kind == "point") { var p = PointOf(x); p.Transform(xf); outp.Add(new GItem { P = p }); continue; }
+                            var g = x.G.Duplicate(); g.Transform(xf); outp.Add(Geo(g));
+                        }
+                        break;
+                    }
+                    case "scale":
+                    {
+                        double f = Num("factor", double.NaN); if (!(f > 0)) throw new NxError($"graph: scale {id} needs a factor > 0");
+                        var at = In("about", false);
+                        foreach (var x in In("geom"))
+                        {
+                            var o0 = at.Count > 0 ? PointOf(at[0]) : x.P ?? x.G.GetBoundingBox(true).Center; var xf = Transform.Scale(o0, f);
+                            if (x.Kind == "point") { var p = PointOf(x); p.Transform(xf); outp.Add(new GItem { P = p }); continue; }
+                            var g = x.G.Duplicate(); g.Transform(xf); outp.Add(Geo(g));
+                        }
+                        break;
+                    }
+                    case "mirror":
+                    {
+                        // across a plane through a point (default the origin), normal along x / y / z
+                        var ax = (string)args["across"] ?? "x"; var n = ax == "y" ? Vector3d.YAxis : ax == "z" ? Vector3d.ZAxis : Vector3d.XAxis;
+                        var at = In("at", false); var xf = Transform.Mirror(new Plane(at.Count > 0 ? PointOf(at[0]) : Point3d.Origin, n));
+                        foreach (var x in In("geom"))
+                        {
+                            if (x.Kind == "point") { var p = PointOf(x); p.Transform(xf); outp.Add(new GItem { P = p }); continue; }
+                            var g = x.G.Duplicate(); g.Transform(xf); outp.Add(Geo(g));
+                        }
+                        break;
+                    }
                     case "array_polar":
                     {
                         int n = (int)Num("count", 0); if (n < 1) throw new NxError($"graph: array_polar {id} needs count >= 1 (copies)");
@@ -469,7 +573,7 @@ namespace Nextra.Engine
                         break;
                     }
                     default:
-                        throw new NxError($"graph: unknown op '{op}'", "objects, point, line, polyline, rectangle, circle, box, sphere, cylinder, interp_curve, planar_surface, corners, endpoints, midpoints, centre, edges, segments, faces, border, control_points, divide, divide_length, closest_point, translate, move, connect, pair, sweep, loft, pipe, revolve, section, offset, cap, boolean, join, array, array_polar, grid");
+                        throw new NxError($"graph: unknown op '{op}'", "objects, point, line, polyline, rectangle, circle, box, sphere, cylinder, cone, torus, helix, interp_curve, fillet, rebuild, join_surfaces, mesh, rotate, scale, mirror, planar_surface, corners, endpoints, midpoints, centre, edges, segments, faces, border, control_points, divide, divide_length, closest_point, translate, move, connect, pair, sweep, loft, pipe, revolve, section, offset, cap, boolean, join, array, array_polar, grid");
                 }
 
                 val[id] = outp;

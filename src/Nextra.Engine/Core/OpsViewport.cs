@@ -28,7 +28,84 @@ namespace Nextra.Engine
                     new JsonObject { ["kind"] = "free", ["name"] = "name", ["description"] = "the view's name", ["schema"] = new JsonObject { ["type"] = "string" } }), Run = NamedViewOp },
             new Op { Name = "save_file", Group = "file", Answer = true, Description = "save the model to its file (Ctrl+S); a model never saved needs a path. Not undoable",
                 Slots = () => Slots(new JsonObject { ["kind"] = "free", ["name"] = "path", ["description"] = "a full .3dm path (only for a model never saved, or to save a copy)", ["optional"] = true, ["schema"] = new JsonObject { ["type"] = "string" } }), Run = SaveFile },
+            // ---- annotations, blocks, units, selection (survey: hov172 add_text / add_text_dot / create_block / insert_block /
+            // set_unit_system / invert_selection) ------------------------------------------------------------------------------
+            new Op { Name = "add_text", Group = "annotate", Target = "objects", TargetOptional = true, TargetWhat = "objects to label (each gets the text at its centre; none: one text at the point)",
+                Description = "write a text label in the model (on each target object, or at a point): \"label the columns C1\", \"write Entrance at 0,0\"; dot = a text dot that always faces the screen",
+                Slots = () => Slots(new JsonObject { ["kind"] = "free", ["name"] = "text", ["description"] = "the text", ["schema"] = new JsonObject { ["type"] = "string" } },
+                    S("point", "at", "where (default: each target's centre, else the origin)", true), S("number", "height", "text height (default 1 % of the model size)", true, unit: _unit),
+                    S("boolean", "dot", "a text dot (a label that faces the screen) instead of text", true), S("boolean", "numbered", "number them: the text followed by 1, 2, 3 … per object", true)), Run = AddText },
+            new Op { Name = "make_block", Group = "edit", Target = "objects", TargetWhat = "the objects that become one block",
+                Description = "make the objects one block (a reusable named definition), the objects replaced by one instance of it",
+                Slots = () => Slots(new JsonObject { ["kind"] = "free", ["name"] = "name", ["description"] = "the block's name", ["schema"] = new JsonObject { ["type"] = "string" } }), Run = MakeBlock },
+            new Op { Name = "insert_block", Group = "create", Description = "place an instance of a named block at a point (\"put a Chair block at 2000,500\")",
+                Slots = () => Slots(S("catalogue", "name", "the block", values: Blocks()), S("point", "at", "where (default: the origin)", true), S("number", "angle", "turned by (degrees, default 0)", true, unit: "deg")), Run = InsertBlock },
+            new Op { Name = "set_units", Group = "file", Description = "change the model's unit (sizes are scaled so nothing changes size in the real world)",
+                Slots = () => Slots(S("choice", "unit", "the new unit", values: new[] { "mm", "cm", "m", "in", "ft" })), Run = SetUnits },
+            new Op { Name = "invert_selection", Group = "selection", Description = "select what is not selected, and unselect what is", Slots = () => Slots(), Run = InvertSelection },
         };
+
+        static string[] Blocks() { var d = RhinoDoc.ActiveDoc; return d == null ? new string[0] : d.InstanceDefinitions.Where(x => x != null && !x.IsDeleted && !x.IsReference).Select(x => x.Name).ToArray(); }
+
+        static void AddText(Ctx c)
+        {
+            var text = c.Str("text") ?? throw new NxError("the text is missing");
+            var all = BoxOf(c.Doc.Objects.Where(o => o.Visible));
+            double h = c.Num("height"); if (double.IsNaN(h) || h <= 0) h = Math.Max(all.IsValid ? all.Diagonal.Length * 0.01 : 100, c.Doc.ModelAbsoluteTolerance * 100);
+            bool dot = c.Bool("dot"), numbered = c.Bool("numbered");
+            var spots = c.Objs.Count > 0 ? c.Objs.Select(o => o.Geometry.GetBoundingBox(true).Center).ToList() : new List<Point3d> { c.Pt("at", Point3d.Origin) };
+            int k = 0;
+            foreach (var p in spots)
+            {
+                k++; var t = numbered ? $"{text}{k}" : text;
+                if (dot) c.Doc.Objects.AddTextDot(new TextDot(t, p));
+                else c.Doc.Objects.AddText(t, new Plane(p, Vector3d.ZAxis), h, "Arial", false, false, TextJustification.MiddleCenter);
+            }
+            c.R.Line($"{spots.Count} {(dot ? "dot" : "text")}{(spots.Count == 1 ? "" : "s")}: {(numbered ? $"{text}1 … {text}{spots.Count}" : text)}");
+        }
+
+        static void MakeBlock(Ctx c)
+        {
+            c.Need();
+            var name = c.Str("name") ?? throw new NxError("the block's name is missing");
+            if (c.Doc.InstanceDefinitions.Find(name) != null) throw new NxError($"a block '{name}' exists already", "another name, or insert_block");
+            var bb = BoxOf(c.Objs); var basePt = new Point3d(bb.Center.X, bb.Center.Y, bb.Min.Z);
+            var geo = c.Objs.Select(o => o.Geometry.Duplicate()).ToList(); var attrs = c.Objs.Select(o => o.Attributes.Duplicate()).ToList();
+            var toBase = Transform.Translation(Point3d.Origin - basePt); foreach (var g in geo) g.Transform(toBase);
+            int idx = c.Doc.InstanceDefinitions.Add(name, "", Point3d.Origin, geo, attrs);
+            if (idx < 0) throw new NxError("the block could not be made");
+            foreach (var o in c.Objs) c.Doc.Objects.Delete(o, true);
+            c.Doc.Objects.AddInstanceObject(idx, Transform.Translation(basePt - Point3d.Origin));
+            c.R.Line($"block '{name}' of {geo.Count} object(s), placed where they were");
+        }
+
+        static void InsertBlock(Ctx c)
+        {
+            var name = c.Str("name") ?? throw new NxError("which block?");
+            var def = c.Doc.InstanceDefinitions.Find(name) ?? throw new NxError($"no block '{name}'", "blocks: " + string.Join(", ", Blocks()));
+            var at = c.Pt("at", Point3d.Origin); double ang = c.Num("angle", 0);
+            var xf = Transform.Translation(at - Point3d.Origin) * Transform.Rotation(RhinoMath.ToRadians(ang), Vector3d.ZAxis, Point3d.Origin);
+            c.Doc.Objects.AddInstanceObject(def.Index, xf);
+            c.R.Line($"block '{name}' at {Fmt.P(at)}{(ang != 0 ? $", turned {ang}°" : "")}");
+        }
+
+        static void SetUnits(Ctx c)
+        {
+            var u = c.Str("unit") ?? throw new NxError("which unit?");
+            var us = u == "mm" ? UnitSystem.Millimeters : u == "cm" ? UnitSystem.Centimeters : u == "m" ? UnitSystem.Meters : u == "in" ? UnitSystem.Inches : u == "ft" ? UnitSystem.Feet : throw new NxError($"unknown unit '{u}'");
+            var was = c.Doc.ModelUnitSystem;
+            c.Doc.AdjustModelUnitSystem(us, true);
+            c.R.Line($"units {was} -> {us} (sizes scaled, nothing changed size)");
+        }
+
+        static void InvertSelection(Ctx c)
+        {
+            int on = 0, off = 0;
+            foreach (var o in c.Doc.Objects.GetObjectList(new ObjectEnumeratorSettings { NormalObjects = true, LockedObjects = false, HiddenObjects = false }).ToList())
+            { if (o.IsSelected(false) > 0) { o.Select(false); off++; } else { o.Select(true); on++; } }
+            c.Doc.Views.Redraw();
+            c.R.Line($"selected {on}, unselected {off}");
+        }
 
         static string CameraWords(RhinoViewport vp) =>
             $"camera at {Fmt.P(vp.CameraLocation)} looking at {Fmt.P(vp.CameraTarget)}, {(vp.IsPerspectiveProjection ? $"perspective, lens {Math.Round(vp.Camera35mmLensLength)} mm" : "parallel")}, {vp.DisplayMode.EnglishName}";
