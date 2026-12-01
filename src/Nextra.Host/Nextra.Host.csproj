@@ -7,7 +7,7 @@
     <AssemblyName>Nextra.Host</AssemblyName>
     <RootNamespace>Nextra.Host</RootNamespace>
     <TargetExt>.rhp</TargetExt>
-    <Version>0.2.5</Version>
+    <Version>0.2.6</Version>
   </PropertyGroup>
   <!-- Windows: WPF only for DialogProbe.cs (Windows UI Automation). The dots and the clipboard are Eto, shared with Mac.
        Eto comes from the RhinoCommon 8.0 package below (the Eto Rhino 8.0 shipped), the same as the Mac target: drop the
