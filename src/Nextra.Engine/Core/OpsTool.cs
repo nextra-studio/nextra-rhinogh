@@ -181,6 +181,8 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("number", "width", "size in x", unit: _unit), S("number", "depth", "size in y", unit: _unit), S("number", "height", "size in z", unit: _unit), S("point", "at", "the lower corner (default: the origin)", true)), Run = AddBox },
             new Op { Name = "add_circle", Group = "create", Description = "make a circle of a radius, flat (xy), centred at a point (default the origin)",
                 Slots = () => Slots(S("number", "radius", "the radius", unit: _unit), S("point", "at", "the centre (default: the origin)", true)), Run = AddCircle },
+            new Op { Name = "add_point", Group = "create", Description = "make a point object at a location (default the origin)",
+                Slots = () => Slots(S("point", "at", "where the point goes (default: the origin)", true)), Run = AddPoint },
             new Op { Name = "add_line", Group = "create", Description = "make a line or a polyline through points in order",
                 Slots = () => Slots(S("points", "points", "the points in order")), Run = AddLine },
             new Op { Name = "add_rectangle", Group = "create", Description = "make a flat rectangle of a width (x) and depth (y) with its lower-left corner at a point",
@@ -1086,6 +1088,13 @@ namespace Nextra.Engine
             var p = c.Pt("at", Point3d.Origin);
             c.Doc.Objects.AddCircle(new Circle(new Plane(p, Vector3d.ZAxis), r));
             c.R.Line($"circle r {Fmt.N(r)} at {Fmt.P(p)}");
+        }
+
+        static void AddPoint(Ctx c)
+        {
+            var p = c.Pt("at", Point3d.Origin);
+            c.Doc.Objects.AddPoint(p);
+            c.R.Line($"point at {Fmt.P(p)}");
         }
 
         static void AddLine(Ctx c)
