@@ -26,6 +26,7 @@ namespace Nextra.Engine
         {
             public string Name, Group, Description;
             public bool Workflow, Answer, Gh, SelfManaged;   // SelfManaged: gh_edit makes its own checkpoint
+            public bool Hidden;              // runnable, but not offered in the menu (graph: written by a compiler, not chosen)
             public string Target;            // null = acts on nothing existing; "objects" | "sliders" | "toggles" | "panels"
             public bool TargetOptional;
             /// what the targets are, when "the Rhino objects it acts on" would mislead (a clipping plane's surface is not what it cuts)
@@ -124,12 +125,12 @@ namespace Nextra.Engine
             new Op { Name = "join", Group = "edit", Target = "objects", Description = "join curves (end to end) or surfaces into one", Slots = () => Slots(), Run = Join },
             new Op { Name = "explode", Group = "edit", Target = "objects", Description = "explode: turn a polyline or polycurve into separate lines / segments (\"polyline into lines\", \"split into lines\"), a polysurface into faces. Not for drawing a new line (add_line)", Slots = () => Slots(), Run = Explode },
             new Op { Name = "layer_material", Group = "tidy", Description = "give a layer a render material (timber, concrete, steel, glass ...): made once, reused by name. Not the layer's display colour (layer_colour)",
-                Slots = () => Slots(S("catalogue", "layer", "the layer", values: _layers), S("choice", "material", "the material", values: Materials.Keys.ToArray())), Run = LayerMaterial },
+                Slots = () => Slots(S("catalogue", "layer", "the layer", values: _layers), S("choice", "material", "the material; \"from context\" = each by its layer / name (concrete for a Concrete layer, timber for Timber ...), for \"realistic\" with no material said", values: Materials.Keys.Append(FromContext).ToArray())), Run = LayerMaterial },
             new Op { Name = "set_material", Group = "edit", Target = "objects", Description = "give objects a render material (timber, concrete, steel, glass ...), on the objects themselves. Not a whole layer (layer_material)",
-                Slots = () => Slots(S("choice", "material", "the material", values: Materials.Keys.ToArray())), Run = SetMaterial },
+                Slots = () => Slots(S("choice", "material", "the material; \"from context\" = each by its layer / name (concrete for a Concrete layer, timber for Timber ...), for \"realistic\" with no material said", values: Materials.Keys.Append(FromContext).ToArray())), Run = SetMaterial },
             new Op { Name = "offset_curve", Group = "edit", Target = "objects", Description = "offset planar curves by a distance, outwards or inwards (in their plane)",
                 Slots = () => Slots(S("number", "distance", "the offset distance", unit: _unit), S("choice", "side", "outwards or inwards (default outwards)", true, values: new[] { "out", "in" })), Run = Offset },
-            new Op { Name = "extrude", Group = "edit", Target = "objects", Description = "extrude curves straight up (z) by a height into surfaces; closed planar curves become capped solids",
+            new Op { Name = "extrude", Group = "edit", Target = "objects", Description = "extrude straight up (z, or down with a negative height) by a height: curves into surfaces (closed planar curves into capped solids), a single surface into a solid, points into vertical lines",
                 Slots = () => Slots(S("number", "height", "the extrusion height (negative = down)", unit: _unit)), Run = Extrude },
             new Op { Name = "boolean_union", Group = "edit", Target = "objects", Description = "merge overlapping closed solids into one", Slots = () => Slots(), Run = Union },
             // ---- attributes ------------------------------------------------------------------------------------------------------------
@@ -237,6 +238,9 @@ namespace Nextra.Engine
                 Slots = () => Slots(), Run = CentreLine },
             new Op { Name = "structural_model", Group = "create", Target = "objects", TargetWhat = "the solids of the model (an IFC import) to turn into a structural model", Description = "a structural model from solids (an IFC import): long members become centre lines, slabs and walls mid-surfaces, plus grid lines through the columns; on layers Structure::*",
                 Slots = () => Slots(S("boolean", "grids", "add grid lines (default yes)", true)), Run = StructuralModel },
+            // ---- a typed geometry program (OpsGraph.cs): written by the assistant's compiler, run as one undo step -----------------
+            new Op { Name = "graph", Group = "compose", Hidden = true, Description = "a typed geometry program: nodes of operators over lists (corners, connect, sweep ...), kept outputs added, one undo step",
+                Slots = () => Slots(), Run = Graph },
             // ---- workflows (several steps, one undo) -----------------------------------------------------------------------------------
             new Op { Name = "column_grid", Group = "workflows", Workflow = true, Description = "a grid of columns (square boxes): columns in x and y, spacing in x and y, height, column size; on layer Columns",
                 Slots = () => Slots(S("number", "nx", "columns in x", integer: true), S("number", "ny", "columns in y", integer: true), S("number", "sx", "spacing in x", unit: _unit), S("number", "sy", "spacing in y", true, unit: _unit),
@@ -379,7 +383,7 @@ namespace Nextra.Engine
             {
                 ["units"] = doc.ModelUnitSystem.ToString().ToLowerInvariant(), ["unit"] = _unit,
                 ["layers"] = new JsonArray(_layers.Select(l => (JsonNode)l).ToArray()),
-                ["functions"] = new JsonArray(Menu.Where(o => !o.Workflow).Select(Fn).ToArray()),
+                ["functions"] = new JsonArray(Menu.Where(o => !o.Workflow && !o.Hidden).Select(Fn).ToArray()),
                 ["workflows"] = new JsonArray(Menu.Where(o => o.Workflow).Select(Fn).ToArray()),
                 ["gh_inputs"] = inputs,
             };
@@ -773,6 +777,12 @@ namespace Nextra.Engine
             c.Need();
             double h = c.Num("height") * c.Scale;
             int made = 0;
+            // points swept up (or down) become lines (user 2026-12-01: "extrude the points downwards 1m" made nothing)
+            foreach (var o in c.Objs.Where(o => o.Geometry is Point))
+            {
+                var p = ((Point)o.Geometry).Location;
+                if (Math.Abs(h) > c.Doc.ModelAbsoluteTolerance) { c.Doc.Objects.AddLine(p, p + new Vector3d(0, 0, h), o.Attributes.Duplicate()); made++; }
+            }
             foreach (var o in c.Objs.Where(o => o.Geometry is Curve))
             {
                 var cv = (Curve)o.Geometry;
@@ -781,7 +791,15 @@ namespace Nextra.Engine
                 var s = Surface.CreateExtrusion(cv, new Vector3d(0, 0, h));
                 if (s != null) { c.Doc.Objects.AddSurface(s, o.Attributes.Duplicate()); made++; }
             }
-            if (made == 0) throw new NxError("nothing extruded (curves needed)");
+            // a one-face surface (a slab outline made into a surface) becomes a capped solid ("extrude the surface into a solid")
+            foreach (var o in c.Objs.Where(o => o.Geometry is Brep || (o.Geometry is Extrusion x && !x.IsSolid) || o.Geometry is Surface))
+            {
+                var br = o.Geometry as Brep ?? (o.Geometry as Extrusion)?.ToBrep() ?? (o.Geometry as Surface)?.ToBrep();
+                if (br == null || br.Faces.Count != 1 || br.IsSolid) continue;
+                var solid = br.Faces[0].CreateExtrusion(new LineCurve(Point3d.Origin, new Point3d(0, 0, h)), true);
+                if (solid != null) { c.Doc.Objects.AddBrep(solid, o.Attributes.Duplicate()); made++; }
+            }
+            if (made == 0) throw new NxError("nothing extruded (curves, points or single surfaces needed)");
             c.R.Line($"extruded {made}");
         }
 
@@ -943,7 +961,29 @@ namespace Nextra.Engine
             ["glass"] = Color.FromArgb(170, 210, 230), ["brick"] = Color.FromArgb(165, 75, 55), ["white plaster"] = Color.FromArgb(240, 238, 232),
             ["stone"] = Color.FromArgb(150, 140, 125), ["aluminium"] = Color.FromArgb(200, 205, 210), ["copper"] = Color.FromArgb(184, 115, 51),
             ["black paint"] = Color.FromArgb(30, 30, 30), ["green roof"] = Color.FromArgb(90, 140, 60), ["red paint"] = Color.FromArgb(190, 40, 40),
+            ["neutral"] = Color.FromArgb(205, 205, 200),
         };
+        /// physically based look per material (roughness, metallic): a render looks like the material, not a flat colour
+        static readonly Dictionary<string, (double rough, double metal)> Pbr = new Dictionary<string, (double, double)>
+        {
+            ["timber"] = (0.65, 0), ["concrete"] = (0.9, 0), ["steel"] = (0.35, 1), ["glass"] = (0.05, 0), ["brick"] = (0.85, 0), ["white plaster"] = (0.8, 0),
+            ["stone"] = (0.7, 0), ["aluminium"] = (0.3, 1), ["copper"] = (0.35, 1), ["black paint"] = (0.5, 0), ["green roof"] = (0.95, 0), ["red paint"] = (0.45, 0), ["neutral"] = (0.75, 0),
+        };
+        /// the choice "from context": each object's (or layer's) material read from its layer path and name; neutral when nothing tells
+        const string FromContext = "from context";
+        static readonly (string re, string mat)[] MaterialWords =
+        {
+            (@"timber|wood|clt|glulam|lumber|hout|joist|rafter", "timber"), (@"glass|glazing|window|curtain|glas", "glass"),
+            (@"concrete|beton|slab|footing|foundation|core|plinth", "concrete"), (@"steel|staal|hea|heb|ipe|shs|rhs|chs|metal", "steel"),
+            (@"brick|masonry|baksteen", "brick"), (@"plaster|finish|interior|ceiling", "white plaster"), (@"stone|granite|marble|natuursteen", "stone"),
+            (@"alu", "aluminium"), (@"copper|koper", "copper"), (@"green ?roof|sedum", "green roof"),
+        };
+        static string MaterialOf(string text)
+        {
+            var t = (text ?? "").ToLowerInvariant();
+            foreach (var (re, mat) in MaterialWords) if (System.Text.RegularExpressions.Regex.IsMatch(t, re)) return mat;
+            return "neutral";
+        }
 
         static Rhino.Render.RenderMaterial MaterialNamed(RhinoDoc doc, string name)
         {
@@ -952,6 +992,13 @@ namespace Nextra.Engine
             foreach (var rm in doc.RenderMaterials) if (string.Equals(rm.Name, key, StringComparison.OrdinalIgnoreCase)) return rm;
             var m = new Material { Name = key, DiffuseColor = col };
             if (key == "glass") m.Transparency = 0.6;
+            if (Pbr.TryGetValue(key, out var pb))
+            {
+                m.ToPhysicallyBased();
+                m.PhysicallyBased.BaseColor = new Rhino.Display.Color4f(col);
+                m.PhysicallyBased.Roughness = pb.rough; m.PhysicallyBased.Metallic = pb.metal;
+                if (key == "glass") { m.PhysicallyBased.Opacity = 0.15; m.PhysicallyBased.OpacityIOR = 1.5; }
+            }
             var made = Rhino.Render.RenderMaterial.CreateBasicMaterial(m, doc);
             made.Name = key;
             doc.RenderMaterials.Add(made);
@@ -961,7 +1008,8 @@ namespace Nextra.Engine
         static void LayerMaterial(Ctx c)
         {
             var l = NeedLayer(c);
-            var rm = MaterialNamed(c.Doc, c.Str("material"));
+            var name = c.Str("material");
+            var rm = MaterialNamed(c.Doc, name == FromContext ? MaterialOf(l.FullPath) : name);
             l.RenderMaterial = rm; l.CommitChanges();
             c.R.Line($"layer {l.FullPath}: material {rm.Name}");
         }
@@ -969,9 +1017,17 @@ namespace Nextra.Engine
         static void SetMaterial(Ctx c)
         {
             c.Need();
-            var rm = MaterialNamed(c.Doc, c.Str("material"));
-            foreach (var o in c.Objs) { o.RenderMaterial = rm; o.Attributes.MaterialSource = ObjectMaterialSource.MaterialFromObject; o.CommitChanges(); }
-            c.R.Line($"{c.Objs.Count} object{(c.Objs.Count == 1 ? "" : "s")}: material {rm.Name}");
+            var name = c.Str("material");
+            var used = new Dictionary<string, int>();
+            foreach (var o in c.Objs)
+            {
+                // "from context": each object by its own layer path and name (a Concrete layer, a "Timber beam"), neutral otherwise
+                var key = name == FromContext ? MaterialOf(c.Doc.Layers[o.Attributes.LayerIndex].FullPath + " " + o.Attributes.Name) : name;
+                var rm = MaterialNamed(c.Doc, key);
+                o.RenderMaterial = rm; o.Attributes.MaterialSource = ObjectMaterialSource.MaterialFromObject; o.CommitChanges();
+                used[rm.Name] = used.TryGetValue(rm.Name, out var n) ? n + 1 : 1;
+            }
+            c.R.Line($"{c.Objs.Count} object{(c.Objs.Count == 1 ? "" : "s")}: material {string.Join(", ", used.Select(kv => used.Count > 1 ? $"{kv.Key} ({kv.Value})" : kv.Key))}{(name == FromContext && used.ContainsKey("neutral") ? " (neutral: nothing in the layer or name said the material)" : "")}");
         }
 
         static void LockLayer(Ctx c)

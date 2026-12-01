@@ -4,6 +4,7 @@
 |---|---|
 | [STATUS.md](STATUS.md) | the current state: releases, what is done, what is open. Start here |
 | [2026-11-28_backlog.md](2026-11-28_backlog.md) | **live plan**: the backlog (ops in the bridge, dev docs for Nexiy, Mac tab, MCP connectors in API mode, one host project, Mac dialogs, Nexiy off the UI thread, real Mac run), one item at a time, with a log |
+| [2026-12-01_architecture-restructure.md](2026-12-01_architecture-restructure.md) | **plan for review** (not implemented): the restructure after a survey of RhinoAI and the community Rhino MCP servers: one operator registry, typed geometry programs for Rhino and Grasshopper, phases with gates |
 | [archive/](archive/) | finished plans, kept for history |
 
 Archive:

@@ -149,3 +149,37 @@ and no cancel button voice and also normally chat case if user want to cancel st
 
 - [x] (done 2026-11-29, backlog item 22: never the same question twice: an answer it cannot match goes to the chat model, which acts or
   asks one narrower question quoting the answer; the chat model no longer guesses which layer, it asks) improve the quick mode not ask same question again again to user, it happen before which layer then user said layer which include sturcre in name but then ask back which layer same quetion really annoying and bad.
+
+
+
+## Decision API (the user's notes, 2026-12-01; worked first)
+
+The user's full notes with the reference text are kept in the private assistant repo. Plan: Quick mode is rebuilt as a
+**geometry compiler** (the decision API decides the meaning, the plug-in computes the geometry). Items, from the user's test of 0.2.6:
+
+- [ ] **Material that makes sense**: "add material so the render looks realistic" put white plaster on one object, and a second
+  reading said timber; a weak reading passed. Materials from the object's name / layer / role, a neutral preset with the
+  assumption said when nothing tells.
+- [ ] **A point at once**: "create a point" asked for values; it should just place one (at the construction plane's origin) and say so.
+- [ ] **A sequence on a 2 m × 2 m surface** (each should take about 1 s, no chat model):
+  - "make 2m x 2m surface" made a rectangle curve, not a surface;
+  - "at each corner add points" went to the chat model (24 s);
+  - "extrude the points downwards 1m" said Done, then "nothing extruded (curves needed)": an error must show as failed, and
+    points swept along a vector are lines;
+  - "move these 4 points downwards and create line between" moved them, then made an unrelated line at the origin;
+  - "create vertical lines 4 lines" made one horizontal line;
+  - "create line from selected points to above 1m" needed the chat model (5 tool calls).
+- [ ] **Rhino / Grasshopper / Auto** switch in the panel (default Auto), so a request meant for Rhino does not end up in Grasshopper.
+- [ ] **No step limit** for the chat model ("say go on" after 14 steps, and the token cut-off, removed; Stop still stops).
+- [ ] **Grasshopper: native components first**: when asked to build in Grasshopper, prefer native components over Python / C#
+  script components, and explain a little (said softly, not as a rule).
+- [ ] Rhino now has its own AI: the assistant should not compete with it but use the decision API well (fast, exact, typed operations).
+- [ ] Recreate the framework better: many more useful operations (geometry: construct / decompose / evaluate / transform /
+  combine / collections), each working on one object or many, composable, quick.
+- [ ] do bench mark with the nextra-agent example benchmarking as well.
+- [ ] way more tools from the reference mcp gitrepo or rhinoai repo or so on to make it accurate right?
+## Additional architecture (the user's note, 2026-12-01; plan only, not implemented)
+
+- [ ] Restructure RhinoGh, looking at McNeel's RhinoAI and the community Rhino MCP servers: which tools they have, which are
+  worth taking over (useful ones only: more is not better), and the architecture. Plan first, worked deeply; no code yet.
+  Plan written 2026-12-01 for review: [2026-12-01_architecture-restructure.md](2026-12-01_architecture-restructure.md).

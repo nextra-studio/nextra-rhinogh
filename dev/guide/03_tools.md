@@ -190,6 +190,36 @@ Views, cuts and models from imports (added 2026-11-29, code `src/Nextra.Engine/C
 | `centre_line` | the centre line of long solids (columns, beams) along their main axis, on layer `Centre lines` |
 | `structural_model {grids}` | from solids (an IFC import): long members → centre lines (`Structure::Members`), slabs and walls → mid-surfaces (`Structure::Plates`), grid lines through the columns (`Structure::Grids`) |
 
+Materials (2026-12-01): `set_material` / `layer_material` take `material: "from context"`: each object (or the layer) gets the
+material its layer path and name point to (a `Concrete` or `Slabs` layer → concrete, `Timber` / `CLT` → timber, `Glazing` → glass
+…), and `neutral` when nothing tells; the reply says when neutral was used. The materials are physically based (roughness,
+metallic; glass with opacity and IOR), so a Rendered view looks like the material, not a flat colour. `extrude` on points makes
+vertical lines (a point swept up or down).
+
+### `graph`: a typed geometry program (2026-12-01)
+
+`ops {action:'run', fn:'graph', args:{nodes, expect}}` runs a small program of geometry operators in memory and adds only the
+outputs marked `keep`, as ONE checkpoint and one Rhino undo step. It is not in `list` (it is written by the assistant's compiler,
+not chosen from the menu), but any client may call it.
+
+- A node: `{id, op, in:{input: nodeId}, args:{…}, keep?, layer?}`. Nodes read earlier nodes by id.
+- Every operator works on lists: two list inputs pair item by item, a single item is used for every item of the other
+  (Grasshopper's longest list).
+- `expect: {nodeId: {kind, count | min | max}}` is checked before anything is added. A program that would make the wrong kind or
+  number makes nothing and fails, with each node's result in the hint.
+
+| family | operators |
+|---|---|
+| source | `objects {handles}` or `{from:'selection'}` (model objects; their geometry is copied, `move` moves the objects themselves) |
+| construct | `point {at}` · `line {a, b}` · `polyline {points, closed}` · `rectangle {width, depth, origin}` · `circle {radius, centre}` · `box {width, depth, height, origin}` · `planar_surface {curves}` |
+| decompose | `corners {geom}` (polyline vertices, brep vertices) · `endpoints {curves}` · `midpoints {curves}` · `centre {geom}` (area / volume centroid) · `edges {geom}` · `segments {curves}` · `divide {curves, count}` |
+| transform | `translate {geom, by}` (copies) · `move {geom, by}` (the model objects) |
+| combine | `connect {a, b}` (lines pairwise) · `sweep {geom, by}`: a point becomes a line, a curve a surface (closed planar: capped), a one-face surface a solid · `loft {curves}` · `join {curves}` |
+| collections | `array {geom, by, count}` · `grid {nx, ny, sx, sy, origin}` |
+
+Example ("at each corner of the surface a line 1 m down"): `objects {handles:['r7']}` → `corners` → `sweep {by:[0,0,-1000]}`
+(keep), expect 4 lines. Code: `src/Nextra.Engine/Core/OpsGraph.cs`.
+
 ## undo — revert
 
 `undo {list:true}` · `undo {checkpoint:'c4'}` · `undo {steps:2}`.
