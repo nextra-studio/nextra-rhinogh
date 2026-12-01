@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 $mac = $PSScriptRoot
 $repo = Split-Path -Parent $mac
-$ver = "0.2.6"
+$ver = "0.2.7"
 $dist = Join-Path $mac "dist"
 $stage = Join-Path $dist "yak"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue

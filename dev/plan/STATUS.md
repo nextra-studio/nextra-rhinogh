@@ -157,11 +157,14 @@ and no cancel button voice and also normally chat case if user want to cancel st
 The user's full notes with the reference text are kept in the private assistant repo. Plan: Quick mode is rebuilt as a
 **geometry compiler** (the decision API decides the meaning, the plug-in computes the geometry). Items, from the user's test of 0.2.6:
 
-- [ ] **Material that makes sense**: "add material so the render looks realistic" put white plaster on one object, and a second
+- [x] (2026-12-01: `set_material` / `layer_material` take "from context": each object's material from its layer and name, neutral
+  when nothing tells, said in the reply; physically based materials; a value chosen below 50 % is said as a guess; two readings
+  that differ only in a material are no longer merged; live-checked) **Material that makes sense**: "add material so the render looks realistic" put white plaster on one object, and a second
   reading said timber; a weak reading passed. Materials from the object's name / layer / role, a neutral preset with the
   assumption said when nothing tells.
-- [ ] **A point at once**: "create a point" asked for values; it should just place one (at the construction plane's origin) and say so.
-- [ ] **A sequence on a 2 m × 2 m surface** (each should take about 1 s, no chat model):
+- [x] (G6 dev L3: "create a point" makes one at the origin and says so, 0.5 s) **A point at once**: "create a point" asked for values; it should just place one (at the construction plane's origin) and say so.
+- [x] (2026-12-01, Quick v6 = a geometry compiler: the whole sequence right, each step 0.5-0.8 s, no chat model; failures show
+  "Failed"; measured in G6, see below) **A sequence on a 2 m × 2 m surface** (each should take about 1 s, no chat model):
   - "make 2m x 2m surface" made a rectangle curve, not a surface;
   - "at each corner add points" went to the chat model (24 s);
   - "extrude the points downwards 1m" said Done, then "nothing extruded (curves needed)": an error must show as failed, and
@@ -169,17 +172,31 @@ The user's full notes with the reference text are kept in the private assistant 
   - "move these 4 points downwards and create line between" moved them, then made an unrelated line at the origin;
   - "create vertical lines 4 lines" made one horizontal line;
   - "create line from selected points to above 1m" needed the chat model (5 tool calls).
-- [ ] **Rhino / Grasshopper / Auto** switch in the panel (default Auto), so a request meant for Rhino does not end up in Grasshopper.
-- [ ] **No step limit** for the chat model ("say go on" after 14 steps, and the token cut-off, removed; Stop still stops).
-- [ ] **Grasshopper: native components first**: when asked to build in Grasshopper, prefer native components over Python / C#
+- [x] (2026-12-01, panel switch beside Quick / LLM and Manual / Auto; Quick's menu and the chat model follow it) **Rhino / Grasshopper / Auto** switch in the panel (default Auto), so a request meant for Rhino does not end up in Grasshopper.
+- [x] (2026-12-01) **No step limit** for the chat model ("say go on" after 14 steps, and the token cut-off, removed; Stop still stops).
+- [x] (2026-12-01, one soft paragraph in the chat model's instructions) **Grasshopper: native components first**: when asked to build in Grasshopper, prefer native components over Python / C#
   script components, and explain a little (said softly, not as a rule).
 - [ ] Rhino now has its own AI: the assistant should not compete with it but use the decision API well (fast, exact, typed operations).
 - [ ] Recreate the framework better: many more useful operations (geometry: construct / decompose / evaluate / transform /
   combine / collections), each working on one object or many, composable, quick.
 - [ ] do bench mark with the nextra-agent example benchmarking as well.
 - [ ] way more tools from the reference mcp gitrepo or rhinoai repo or so on to make it accurate right?
+  (2026-12-01, the user: these operations for the decision API only for now; RhinoGh's main tools are thought through together
+  later.) Added for the assistant only: the geometry operators the survey found useful (place at points, pipe, loft, revolve,
+  sweep along a rail, project, split, intersect, section, offset, cap, boolean, polar array, divide by spacing, faces, border,
+  control points, closest point, curve through points) and RhinoAI's viewport functions (zoom, set camera, named views, save).
+  MCP clients do not see them. Measured: see the G6 results below.
 ## Additional architecture (the user's note, 2026-12-01; plan only, not implemented)
 
 - [ ] Restructure RhinoGh, looking at McNeel's RhinoAI and the community Rhino MCP servers: which tools they have, which are
   worth taking over (useful ones only: more is not better), and the architecture. Plan first, worked deeply; no code yet.
   Plan written 2026-12-01 for review: [2026-12-01_architecture-restructure.md](2026-12-01_architecture-restructure.md).
+
+
+# BUg
+- [x] ![alt text](image-3.png), maybe privous push? right side and chat model can not select even cli setup alread y for claude tho.![alt text](image-4.png)
+  - Fixed 2026-12-01 (assistant panel, installed in the 0.2.6 package):
+    - Header: the switch row now wraps, and the decider/chat chips move onto their own line instead of being squeezed at the right edge.
+    - "Chats with" now also lists each installed CLI as "Claude (CLI, no key needed)" and so on. Choosing one switches LLM mode to that CLI; decisions keep using the Jev API key. A note under it says who decides and offers a way back to API chat.
+    - Still to check: close and reopen the panel in Rhino and confirm both. The CLI appears only if Claude Code is on PATH, the same detection the Connection page uses.
+

@@ -124,6 +124,10 @@ output byte for byte.
 
 ## 7. For the user to decide
 
+Decided 2026-12-01 (the user): "these operations for the decision API only for now; the RhinoGh main tools we think together, not
+yet." So the operators of §4 phases A and B, and RhinoAI's viewport functions, are built **for the assistant only** (`graph`, and
+`ops list` with `for:'assistant'`); the MCP tool surface, the skill and phase C wait for that joint design.
+
 - [ ] Agree to the position in §2 (typed operators and decisions, not code generation; coexist with RhinoAI).
 - [ ] Phase order: A (decompose / evaluate) before B (combine / cut)? A unlocks most of the user's composition requests.
 - [ ] Grasshopper target (phase C): native definitions from the same program. Worth it now, or after A and B?
