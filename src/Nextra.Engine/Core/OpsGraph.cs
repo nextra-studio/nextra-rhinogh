@@ -53,7 +53,33 @@ namespace Nextra.Engine
             throw new NxError($"a point is needed here, not a {x.Kind}");
         }
         static Curve CurveOf(GItem x) => x.G as Curve ?? throw new NxError($"a curve is needed here, not a {x.Kind}");
+        /// a straight piece as a line (edges and segments come back as degree-1 NURBS, which read as polylines)
+        static Curve Straight(Curve c) => c != null && !(c is LineCurve) && c.IsLinear() ? new LineCurve(c.PointAtStart, c.PointAtEnd) : c;
         static Brep BrepOf(GItem x) => x.G as Brep ?? (x.G as Extrusion)?.ToBrep() ?? (x.G as Surface)?.ToBrep() ?? throw new NxError($"a surface or solid is needed here, not a {x.Kind}");
+
+        /// the outline of the items seen from the top, at their underside: surfaces / solids / meshes meshed together and their
+        /// shadow's outline taken (Mesh.GetOutlines), curves projected down; collinear vertices merged (a box gives its rectangle)
+        static List<Curve> Silhouettes(List<GItem> xs, double tol)
+        {
+            var res = new List<Curve>();
+            var bb = BoundingBox.Empty;
+            foreach (var x in xs) { if (x.P.HasValue) bb.Union(x.P.Value); else if (x.G != null) bb.Union(x.G.GetBoundingBox(true)); }
+            if (!bb.IsValid) return res;
+            var pl = new Plane(new Point3d(0, 0, bb.Min.Z), Vector3d.ZAxis);
+            var m = new Mesh();
+            foreach (var x in xs)
+            {
+                if (x.G is Mesh mm) m.Append(mm);
+                else if (x.G is Curve cv) { var pc = Curve.ProjectToPlane(cv, pl); if (pc != null) res.Add(pc); }
+                else if (x.G is Brep || x.G is Extrusion || x.G is Surface) { var ms = Mesh.CreateFromBrep(BrepOf(x), MeshingParameters.Default); if (ms != null) foreach (var q in ms) m.Append(q); }
+            }
+            if (m.Vertices.Count > 0)
+            {
+                var ols = m.GetOutlines(pl);
+                if (ols != null) foreach (var p in ols) { if (p == null || p.Count < 3) continue; p.MergeColinearSegments(0.01, true); res.Add(new PolylineCurve(p)); }
+            }
+            return res;
+        }
 
         /// longest list: two lists paired item by item, a single item repeated for the other's items
         static IEnumerable<(T a, U b)> Pair<T, U>(List<T> a, List<U> b)
@@ -200,10 +226,10 @@ namespace Nextra.Engine
                         }
                         break;
                     case "edges":
-                        foreach (var x in In("geom")) { if (x.G is Curve cv) outp.AddRange(cv.DuplicateSegments().Select(s => Geo(s))); else outp.AddRange(BrepOf(x).DuplicateEdgeCurves(true).Select(s => Geo(s))); }
+                        foreach (var x in In("geom")) { if (x.G is Curve cv) outp.AddRange(cv.DuplicateSegments().Select(s => Geo(Straight(s)))); else outp.AddRange(BrepOf(x).DuplicateEdgeCurves(false).Select(s => Geo(Straight(s)))); }  // every edge (true = the naked ones only: a closed box gave none, 2026-12-01)
                         break;
                     case "segments":
-                        foreach (var x in In("curves")) { var segs = CurveOf(x).DuplicateSegments(); outp.AddRange(segs.Length > 0 ? segs.Select(s => Geo(s)) : new[] { Geo(CurveOf(x).DuplicateCurve()) }); }
+                        foreach (var x in In("curves")) { var segs = CurveOf(x).DuplicateSegments(); outp.AddRange(segs.Length > 0 ? segs.Select(s => Geo(Straight(s))) : new[] { Geo(CurveOf(x).DuplicateCurve()) }); }
                         break;
                     case "divide":
                     {
@@ -305,6 +331,10 @@ namespace Nextra.Engine
                         break;
                     case "border":
                         foreach (var x in In("geom")) { var b = BrepOf(x); var nk = b.DuplicateNakedEdgeCurves(true, false); var js = nk == null ? null : Curve.JoinCurves(nk, tol * 2); if (js != null) outp.AddRange(js.Select(c2 => Geo(c2))); }
+                        break;
+                    case "outline":
+                        // the silhouette seen from the top, drawn at the underside of the objects (their shadow's outline; curves projected down)
+                        outp.AddRange(Silhouettes(In("geom"), tol).Select(x => Geo(x)));
                         break;
                     case "control_points":
                         foreach (var x in In("curves")) { var nc = CurveOf(x).ToNurbsCurve(); foreach (var cp in nc.Points) outp.Add(new GItem { P = cp.Location }); }

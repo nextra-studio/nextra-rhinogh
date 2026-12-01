@@ -51,7 +51,171 @@ namespace Nextra.Engine
                 Slots = () => Slots(S("number", "width", "the new size along x (default: keep it)", true, unit: _unit), S("number", "depth", "the new size along y (default: keep it)", true, unit: _unit),
                     S("number", "height", "the new size along z, a thickness (default: keep it)", true, unit: _unit),
                     S("choice", "keep", "the point that stays where it is (default: the lower corner)", true, values: new[] { "corner", "centre", "underside", "top" })), Run = Resize },
+            // parts of objects as new objects (2026-12-01, a capability audit: "duplicate the border of the plate", "the edges of the
+            // box as curves", "divide the circle into 8 points", "the silhouette of the box from the top" had no single function;
+            // the originals stay)
+            new Op { Name = "dup_border", Group = "create", Target = "objects", TargetWhat = "the surfaces, polysurfaces or meshes whose border is copied",
+                Description = "copy the border (outline, boundary) of surfaces as curves, the surfaces stay (DupBorder): \"duplicate the border of the plate\", \"the outline curve of the slab\"",
+                Slots = () => Slots(), Run = DupBorder },
+            new Op { Name = "dup_edge", Group = "create", Target = "objects", TargetWhat = "the surfaces or solids whose edges are copied",
+                Description = "copy every edge of surfaces or solids as a curve, the objects stay (DupEdge): \"the edges of the box as curves\", \"extract the edges\"",
+                Slots = () => Slots(), Run = DupEdge },
+            new Op { Name = "divide_curve", Group = "create", Target = "objects", TargetWhat = "the curves to divide",
+                Description = "points dividing curves into equal parts, or every so far along them; the curves stay (Divide): \"divide the circle into 8 points\", \"a point every 500 mm along the line\"",
+                Slots = () => Slots(S("number", "count", "how many parts (default 4 when no spacing is said)", true, integer: true), S("number", "length", "a spacing along the curve instead of a count", true, unit: _unit)), Run = DivideCurve },
+            new Op { Name = "silhouette", Group = "create", Target = "objects", TargetWhat = "the objects whose outline is drawn",
+                Description = "the outline of objects seen from the top (their silhouette / shadow / footprint outline) as curves at their underside (Silhouette, Make2D from the top): \"the silhouette of the box from above\", \"the footprint outline of the building\"",
+                Slots = () => Slots(), Run = SilhouetteOp },
+            new Op { Name = "extract_faces", Group = "create", Target = "objects", TargetWhat = "the solids or polysurfaces whose faces are copied",
+                Description = "copy faces of solids / polysurfaces as separate surfaces, the solid stays (ExtractSrf with Copy): \"the top face of the box as a surface\", \"extract the side faces\", \"copy the bottom face\"",
+                Slots = () => Slots(S("choice", "which", "which faces (default all)", true, values: new[] { "all", "top", "bottom", "sides", "largest" })), Run = ExtractFaces },
+            new Op { Name = "extract_points", Group = "create", Target = "objects", TargetWhat = "the objects whose points are taken",
+                Description = "point objects at the points of objects, the objects stay (ExtractPt): vertices / corners of polylines, surfaces, solids and meshes, control points of curves and surfaces, the points of a point cloud, or the ends of curves: \"extract the points of the polyline\", \"ExtractPt the mesh\", \"the control points of the curve as points\"",
+                Slots = () => Slots(S("choice", "which", "which points (default vertices: corners, mesh vertices, cloud points)", true, values: new[] { "vertices", "control_points", "ends" })), Run = ExtractPoints },
+            new Op { Name = "set_point", Group = "transform", Target = "objects", TargetWhat = "the objects to set",
+                Description = "set the x, y and / or z of objects to a value (SetPt): curves, meshes, points and surfaces are FLATTENED onto it (every point gets that coordinate: \"flatten the curves to z 0\", \"SetPt the polyline to Z=0\", \"put all the points at y 500\"); solids are moved, each by its own amount, so their lower side (or centre / upper side) is there. A coordinate not given stays",
+                Slots = () => Slots(S("number", "x", "the x to set (default: keep)", true, unit: _unit), S("number", "y", "the y to set (default: keep)", true, unit: _unit), S("number", "z", "the z to set (default: keep)", true, unit: _unit),
+                    S("choice", "mode", "flatten (every point gets the value) or move (each object moved as a whole); default: flatten curves, meshes, points and surfaces, move solids", true, values: new[] { "auto", "flatten", "move" }),
+                    S("choice", "side", "when moved: which side of each object goes to the value (default min: its lower / left / front side)", true, values: new[] { "min", "centre", "max" })), Run = SetPoint },
         };
+
+        static void SetPoint(Ctx c)
+        {
+            c.Need();
+            var v = new[] { c.Num("x"), c.Num("y"), c.Num("z") };
+            if (v.All(double.IsNaN)) throw new NxError("no coordinate given", "say x, y or z and its value");
+            var mode = c.Str("mode", "auto"); var side = c.Str("side", "min"); int flat = 0, moved = 0;
+            foreach (var o in c.Objs)
+            {
+                var g = o.Geometry;
+                bool solid = (g is Extrusion ex && ex.IsSolid) || (g is Brep b && b.IsSolid) || g is InstanceReferenceGeometry;
+                // auto: flatten only when the object keeps its kind (a surface stays two-dimensional, a curve keeps a length);
+                // "y = 0" for a horizontal plate moves it rather than squashing it to a line
+                var bb0 = g.GetBoundingBox(true); double tl = c.Doc.ModelAbsoluteTolerance;
+                int left = Enumerable.Range(0, 3).Count(k => double.IsNaN(v[k]) && bb0.Max[k] - bb0.Min[k] > tl);
+                int need = g is Point || g is PointCloud ? 0 : g is Curve ? 1 : 2;
+                bool doFlat = mode == "flatten" || (mode != "move" && !solid && left >= need);
+                var xf = Transform.Identity;
+                if (doFlat)
+                {
+                    // a projection per axis given: x = v keeps y and z, and so on (Rhino's SetPt on points / control points)
+                    for (int k = 0; k < 3; k++) if (!double.IsNaN(v[k]))
+                    {
+                        var n = k == 0 ? Vector3d.XAxis : k == 1 ? Vector3d.YAxis : Vector3d.ZAxis;
+                        xf = Transform.PlanarProjection(new Plane(new Point3d(k == 0 ? v[0] : 0, k == 1 ? v[1] : 0, k == 2 ? v[2] : 0), n)) * xf;
+                    }
+                    flat++;
+                }
+                else
+                {
+                    var bb = g.GetBoundingBox(true); var d = new double[3];
+                    for (int k = 0; k < 3; k++) if (!double.IsNaN(v[k])) { double at = side == "max" ? bb.Max[k] : side == "centre" ? bb.Center[k] : bb.Min[k]; d[k] = v[k] - at; }
+                    xf = Transform.Translation(d[0], d[1], d[2]); moved++;
+                }
+                if (!c.Doc.Objects.Transform(o, xf, true).Equals(Guid.Empty)) continue;
+                throw new NxError($"{(doFlat ? "flattening" : "moving")} {o.ObjectType} failed", doFlat ? "mode move moves it as a whole" : null);
+            }
+            var said = string.Join(", ", new[] { "x", "y", "z" }.Where((_, k) => !double.IsNaN(v[k])).Select(a => $"{a} = {v["xyz".IndexOf(a)]}"));
+            c.R.Line($"{said}: {(flat > 0 ? $"{flat} flattened" : "")}{(flat > 0 && moved > 0 ? ", " : "")}{(moved > 0 ? $"{moved} moved" : "")}");
+        }
+
+        /// the source's layer, colour and so on for an object made FROM it, but not its name (two objects called "Block" after a DupEdge)
+        static ObjectAttributes Derived(RhinoObject o) { if (o == null) return null; var a = o.Attributes.Duplicate(); a.Name = ""; return a; }
+
+        static void AddCurves(Ctx c, IEnumerable<Curve> cs, RhinoObject from, string what)
+        {
+            int n = 0; foreach (var cv in cs) if (cv != null) { c.Doc.Objects.AddCurve(cv, Derived(from)); n++; }
+            if (n == 0) throw new NxError($"no {what} could be made from these objects");
+            c.R.Line($"{n} {what}{(n == 1 ? "" : "s")}");
+        }
+
+        static Brep BrepOfObj(RhinoObject o) => o.Geometry as Brep ?? (o.Geometry as Extrusion)?.ToBrep() ?? (o.Geometry as Surface)?.ToBrep();
+
+        static void DupBorder(Ctx c)
+        {
+            c.Need(); var tol = c.Doc.ModelAbsoluteTolerance; var all = new List<Curve>();
+            foreach (var o in c.Objs)
+            {
+                if (o.Geometry is Mesh m) { var ps = m.GetNakedEdges(); if (ps != null) all.AddRange(ps.Select(p => (Curve)new PolylineCurve(p))); continue; }
+                var b = BrepOfObj(o); if (b == null) continue;
+                var nk = b.DuplicateNakedEdgeCurves(true, true); var js = nk == null ? null : Curve.JoinCurves(nk, tol * 2); if (js != null) all.AddRange(js);
+            }
+            AddCurves(c, all, c.Objs[0], "border curve");
+        }
+
+        static void DupEdge(Ctx c)
+        {
+            c.Need(); var all = new List<Curve>();
+            foreach (var o in c.Objs) { if (o.Geometry is Curve cv) { all.AddRange(cv.DuplicateSegments().Select(Straight)); continue; } var b = BrepOfObj(o); if (b != null) all.AddRange(b.DuplicateEdgeCurves(false).Select(Straight)); }
+            AddCurves(c, all, c.Objs[0], "edge curve");
+        }
+
+        static void DivideCurve(Ctx c)
+        {
+            c.Need(); double len = c.Num("length"), cn = c.Num("count"); int n = double.IsNaN(cn) ? 0 : (int)Math.Round(cn); if (n < 1 && !(len > 0)) n = 4;
+            int made = 0;
+            foreach (var o in c.Objs)
+            {
+                if (!(o.Geometry is Curve cv)) continue;
+                var ts = n >= 1 ? cv.DivideByCount(n, true) : cv.DivideByLength(len, true);
+                if (ts == null) continue;
+                foreach (var t in ts) { c.Doc.Objects.AddPoint(cv.PointAt(t), Derived(o)); made++; }
+            }
+            if (made == 0) throw new NxError("no points: divide needs curves (a line, circle, polyline …)");
+            c.R.Line($"{made} points ({(n >= 1 ? $"{n} parts" : $"every {len}")})");
+        }
+
+        static void ExtractPoints(Ctx c)
+        {
+            c.Need(); var which = c.Str("which", "vertices"); var tol = c.Doc.ModelAbsoluteTolerance; int made = 0;
+            foreach (var o in c.Objs)
+            {
+                var pts = new List<Point3d>(); var g = o.Geometry;
+                if (g is PointCloud pc) pts.AddRange(pc.GetPoints());
+                else if (g is Mesh m) pts.AddRange(m.Vertices.ToPoint3dArray());
+                else if (g is Curve cv)
+                {
+                    if (which == "ends") { pts.Add(cv.PointAtStart); if (!cv.IsClosed) pts.Add(cv.PointAtEnd); }
+                    else if (which == "control_points" || !cv.TryGetPolyline(out var pl0)) { var nc = cv.ToNurbsCurve(); pts.AddRange(nc.Points.Select(p => p.Location)); }
+                    else pts.AddRange(pl0);
+                }
+                else if (BrepOfObj(o) is Brep b)
+                {
+                    if (which == "control_points") foreach (var f in b.Faces) { var ns = f.ToNurbsSurface(); foreach (var cp in ns.Points) pts.Add(cp.Location); }
+                    else pts.AddRange(b.Vertices.Select(v => v.Location));
+                }
+                // one point per place (a closed curve's seam, faces sharing control points)
+                var keep = new List<Point3d>(); foreach (var p in pts) if (!keep.Any(q => q.DistanceTo(p) <= tol)) keep.Add(p);
+                foreach (var p in keep) { c.Doc.Objects.AddPoint(p, Derived(o)); made++; }
+            }
+            if (made == 0) throw new NxError("no points could be taken from these objects");
+            c.R.Line($"{made} point{(made == 1 ? "" : "s")} ({which})");
+        }
+
+        static void ExtractFaces(Ctx c)
+        {
+            c.Need(); var which = c.Str("which", "all"); int made = 0;
+            foreach (var o in c.Objs)
+            {
+                var b = BrepOfObj(o); if (b == null) continue;
+                var faces = b.Faces.Select(f => (f, n: f.NormalAt(f.Domain(0).Mid, f.Domain(1).Mid) * (f.OrientationIsReversed ? -1 : 1), area: AreaMassProperties.Compute(f.DuplicateFace(false))?.Area ?? 0)).ToList();
+                var pick = which == "top" ? faces.Where(x => x.n.Z > 0.7).ToList() : which == "bottom" ? faces.Where(x => x.n.Z < -0.7).ToList()
+                    : which == "sides" ? faces.Where(x => Math.Abs(x.n.Z) <= 0.7).ToList() : which == "largest" ? faces.OrderByDescending(x => x.area).Take(1).ToList() : faces;
+                // top / bottom: the highest / lowest of the faces that look up / down
+                if (which == "top" && pick.Count > 1) { var z = pick.Max(x => x.f.GetBoundingBox(true).Max.Z); pick = pick.Where(x => x.f.GetBoundingBox(true).Max.Z >= z - c.Doc.ModelAbsoluteTolerance).ToList(); }
+                if (which == "bottom" && pick.Count > 1) { var z = pick.Min(x => x.f.GetBoundingBox(true).Min.Z); pick = pick.Where(x => x.f.GetBoundingBox(true).Min.Z <= z + c.Doc.ModelAbsoluteTolerance).ToList(); }
+                foreach (var x in pick) { c.Doc.Objects.AddBrep(x.f.DuplicateFace(false), Derived(o)); made++; }
+            }
+            if (made == 0) throw new NxError($"no {(which == "all" ? "" : which + " ")}faces found (solids or polysurfaces needed)");
+            c.R.Line($"{made} face{(made == 1 ? "" : "s")} ({which})");
+        }
+
+        static void SilhouetteOp(Ctx c)
+        {
+            c.Need();
+            var items = c.Objs.Select(o => o.Geometry is Point pt ? new GItem { P = pt.Location } : new GItem { G = o.Geometry }).ToList();
+            AddCurves(c, Silhouettes(items, c.Doc.ModelAbsoluteTolerance), c.Objs[0], "outline curve");
+        }
 
         static void Resize(Ctx c)
         {

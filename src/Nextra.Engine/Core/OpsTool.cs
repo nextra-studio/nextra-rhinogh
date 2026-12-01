@@ -46,6 +46,21 @@ namespace Nextra.Engine
             public double Num(string k, double d = double.NaN) => Args[k] is JsonValue v && v.TryGetValue<double>(out var x) ? x : d;
             public string Str(string k, string d = null) => Args[k] is JsonValue v && v.TryGetValue<string>(out var s) ? s : d;
             public bool Bool(string k, bool d = false) => Args[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
+            /// a slot of kind "objects" (2026-12-01): a second set of objects the function uses (what cuts, the curve to follow,
+            /// where properties come from), given as handles; unknown or deleted handles are an error, none = empty
+            public List<RhinoObject> ObjsArg(string k)
+            {
+                var res = new List<RhinoObject>();
+                if (!(Args[k] is JsonArray a)) return res;
+                foreach (var x in a)
+                {
+                    var h = (string)x;
+                    if (h == null || !Handles.TryRh(h, out var g)) throw new NxError($"'{k}': unknown object '{h}'");
+                    var o = Doc.Objects.FindId(g); if (o == null || o.IsDeleted) throw new NxError($"'{k}': object '{h}' is gone");
+                    res.Add(o);
+                }
+                return res;
+            }
             public Vector3d Vec(string k)
             {
                 if (!(Args[k] is JsonArray a) || a.Count != 3) throw new NxError($"'{k}' must be [x, y, z]");
@@ -86,7 +101,7 @@ namespace Nextra.Engine
         static readonly string[] About = { "count", "length", "area", "volume", "size", "layer", "type" };
 
         static List<Op> _menu;
-        static List<Op> Menu => _menu ??= Build().Concat(ViewportOps().Select(o => { o.AssistantOnly = true; return o; })).ToList();
+        static List<Op> Menu => _menu ??= Build().Concat(ViewportOps().Concat(AssistOps()).Select(o => { o.AssistantOnly = true; return o; })).ToList();
 
         static List<Op> Build() => new List<Op>
         {
@@ -114,9 +129,10 @@ namespace Nextra.Engine
             new Op { Name = "scale", Group = "transform", Target = "objects", Description = "scale objects uniformly by a factor (2 = twice as big) about their centre or the origin",
                 Slots = () => Slots(S("number", "factor", "the scale factor"), S("choice", "about", "the point it scales about (default: their centre)", true, values: new[] { "centre", "origin" })),
                 Run = c => Xform(c, Transform.Scale(c.Str("about", "centre") == "origin" ? Point3d.Origin : c.Center(), c.Num("factor")), false, "scaled") },
-            new Op { Name = "mirror", Group = "transform", Target = "objects", Description = "mirror objects across a plane through their centre (x = flip left-right); keeps the originals unless replace is true",
-                Slots = () => Slots(S("choice", "across", "flip along this axis", values: new[] { "x", "y", "z" }), S("boolean", "replace", "remove the originals (default: keep them)", true)),
-                Run = c => { var a = c.Str("across", "x"); var n = a == "y" ? Vector3d.YAxis : a == "z" ? Vector3d.ZAxis : Vector3d.XAxis; Xform(c, Transform.Mirror(new Plane(c.Center(), n)), !c.Bool("replace"), "mirrored"); } },
+            new Op { Name = "mirror", Group = "transform", Target = "objects", Description = "mirror objects across a plane through their centre or through the world origin (x = flip left-right; the world YZ plane = across x about the origin); keeps the originals unless replace is true",
+                Slots = () => Slots(S("choice", "across", "flip along this axis", values: new[] { "x", "y", "z" }), S("boolean", "replace", "remove the originals (default: keep them)", true),
+                    S("choice", "about", "the plane goes through their centre (default) or the world origin (\"the world YZ plane\")", true, values: new[] { "centre", "origin" })),
+                Run = c => { var a = c.Str("across", "x"); var n = a == "y" ? Vector3d.YAxis : a == "z" ? Vector3d.ZAxis : Vector3d.XAxis; var at = c.Str("about", "centre") == "origin" ? Point3d.Origin : c.Center(); Xform(c, Transform.Mirror(new Plane(at, n)), !c.Bool("replace"), "mirrored"); } },
             new Op { Name = "array_linear", Group = "transform", Target = "objects", Description = "make copies in a row, each one step further than the one before; optionally each copy turned a further angle about its own vertical axis (a twisted stack: \"each turned 5 degrees more than the one below\")",
                 Slots = () => Slots(S("number", "count", "how many copies (the original not counted)", integer: true), S("vector", "step", "the distance between neighbours along a direction", unit: _unit),
                     S("number", "turn", "the extra angle each next copy is turned by, about its own centre (default 0)", true, unit: "deg")), Run = ArrayLinear },
@@ -724,7 +740,9 @@ namespace Nextra.Engine
 
         static void Join(Ctx c)
         {
-            c.Need(2);
+            c.Need();
+            // one curve is already one (2026-12-01: "join the plate's border curves into one" after DupBorder gave one closed curve)
+            if (c.Objs.Count == 1) { c.R.Line(c.Objs[0].Geometry is Curve ? "already one curve: nothing to join" : "one object: nothing to join"); return; }
             var tol = c.Doc.ModelAbsoluteTolerance;
             var curves = c.Objs.Where(o => o.Geometry is Curve).ToList();
             var breps = c.Objs.Where(o => o.Geometry is Brep || o.Geometry is Extrusion).ToList();

@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.6** (2026-12-01): Yak (Windows + Mac) and GitHub release `v0.2.6` (Latest); website docs not yet updated.
+Latest release: **0.2.10** (2026-12-02): Yak (Windows + Mac) and GitHub release `v0.2.10` (Latest); website docs not yet updated.
 
 ## Releases
 
@@ -15,6 +15,10 @@ Latest release: **0.2.6** (2026-12-01): Yak (Windows + Mac) and GitHub release `
 | 0.2.2 | 2026-11-20 | before setup the panel shows the settings only; CLI model dropdown; Claude tool schemas; Nexiy floats only over Rhino |
 | 0.2.5 | 2026-11-30 | Quick mode on the nextra-agent v5 decision framework: one wide decision round, imagined results, act and say what was assumed; requests of several steps as one batch; column grid / floor slabs / frame building with defaults; 100 new requests: 79 right (76 within 4 s) vs 59 (41) for 0.2.4 |
 | 0.2.6 | 2026-12-01 | Quick in 0.3-0.8 s (one decision round, the model read once); guesses and says what it assumed instead of asking; requests Quick cannot do go straight to the chat model; new add_point; "again" no longer read as undo |
+| 0.2.7 | 2026-12-01 | geometry compiler (v6) the default; Quick time limit and Ask back settings; two-step requests, sizes and places from the model |
+| 0.2.8 | 2026-12-01 | fix "process is not defined" in Quick; undo / apply / discard only when the words say so |
+| 0.2.9 | 2026-12-01 | second reader (program writer) in Quick; properties of what is made; resize; several layers per request |
+| 0.2.10 | 2026-12-02 | many new assistant operations (DupBorder, DupEdge, Divide, Silhouette, ExtractSrf, ExtractPt, SetPt, boolean difference / intersection, thicken, fillet / chamfer edges, split / trim, ArrayCrv, contour, project, match properties, distribute, cap, ungroup); a second set of objects per operation; the objects fed to each step fixed; gpt-6.1-terra second reader by default |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 
@@ -186,6 +190,22 @@ The user's full notes with the reference text are kept in the private assistant 
   sweep along a rail, project, split, intersect, section, offset, cap, boolean, polar array, divide by spacing, faces, border,
   control points, closest point, curve through points) and RhinoAI's viewport functions (zoom, set camera, named views, save).
   MCP clients do not see them. Measured: see the G6 results below.
+  (2026-12-01, a capability audit: does Quick pick the right operation and feed it the right objects, made FROM existing
+  geometry.) Added for the assistant: `dup_border`, `dup_edge`, `divide_curve` (a count or a spacing), `silhouette` (the
+  outline from the top, at the underside), and the geometry program's `outline` and segment midpoints. Fixed: the program's
+  `edges` gave nothing for a closed solid; "duplicate the border" was copied 1 m up; joining one curve failed. The audit went
+  from 20 to 26 of 26 (explode, DupBorder, DupEdge, corner / end / middle points, intersections, divide, offset, extrude,
+  loft, pipe, planar surfaces, a shape at each corner, silhouette, join, two-step requests). Then an independent set of 30
+  (written by another model, Rhino command names and free wording) went from 12 to 24 of 30, with `extract_faces` (ExtractSrf
+  top / bottom / sides) added and the objects fed to each step fixed: a step after DupBorder / DupEdge / ExtractSrf acts on
+  what was made, a named object is the source ("Plate's corners"), the kind the words name must be among the targets ("the
+  circle"), "keep …" / "no helper dots" are conditions, not steps, straight edges are lines, copies do not take the source's
+  name. A general held-out set of 60 stayed the same (47 → 48). Open: three-step requests that need two linked results
+  (copy, then loft between the original and the copy), "the L" for a polyline.
+  Also added (the user's questions, 2026-12-01): `extract_points` (ExtractPt: vertices, control points, cloud points, curve
+  ends; no doubled points) and `set_point` (SetPt: x / y / z to a value; curves, points, meshes and surfaces are flattened,
+  solids moved, and an object that flattening would collapse is moved instead; only the axes the words name change).
+  Probe: 5 of 5 through Quick.
 ## Additional architecture (the user's note, 2026-12-01; plan only, not implemented)
 
 - [ ] Restructure RhinoGh, looking at McNeel's RhinoAI and the community Rhino MCP servers: which tools they have, which are
@@ -202,5 +222,6 @@ The user's full notes with the reference text are kept in the private assistant 
 - [x] 0.2.7: "mirror the curve copy" → *Something went wrong: process is not defined*. Fixed in 0.2.8 (debug switches now read the environment safely inside the panel).
 - [x] 0.2.7: "mirror" right after a change → *Undone.*; other requests sometimes undid the last change too. Fixed in 0.2.8: undo, apply, discard and "correct the last action" happen only when the words say so (*undo*, *take that back*, *yes / apply*, *no / cancel*, *no, the other one*, *200 instead*, *I meant …*).
 - [x] "create two curves" → one line. Fixed in 0.2.9: a count the words give for new objects is kept (the rest made beside the first, said as an assumption).
+- [x] 0.2.9: "create 4 layers with different colours" did not work well (it recoloured the existing layers). Fixed for the next release: the words create layers, so it makes them; a count of new layers without names makes that many ("Layer 01", "Layer 02" …, never a taken name), and "different colours" gives each its own colour.
 - [x] (fixed in 0.2.9: "another … somewhere else" lands beside the existing objects) "Can you make another line on the different location?" → the line is made at the default place again (from the origin, 1 m along x), on top of the earlier one. "Another … somewhere else / a different location" should not land where earlier objects are.
 
