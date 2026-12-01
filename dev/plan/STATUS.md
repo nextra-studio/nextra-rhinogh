@@ -201,6 +201,6 @@ The user's full notes with the reference text are kept in the private assistant 
     - Still to check: close and reopen the panel in Rhino and confirm both. The CLI appears only if Claude Code is on PATH, the same detection the Connection page uses.
 - [x] 0.2.7: "mirror the curve copy" → *Something went wrong: process is not defined*. Fixed in 0.2.8 (debug switches now read the environment safely inside the panel).
 - [x] 0.2.7: "mirror" right after a change → *Undone.*; other requests sometimes undid the last change too. Fixed in 0.2.8: undo, apply, discard and "correct the last action" happen only when the words say so (*undo*, *take that back*, *yes / apply*, *no / cancel*, *no, the other one*, *200 instead*, *I meant …*).
-- [ ] "create two curves" → one line. A count the words give for new objects was not kept when the chosen reading made a different number.
-- [ ] "Can you make another line on the different location?" → the line is made at the default place again (from the origin, 1 m along x), on top of the earlier one. "Another … somewhere else / a different location" should not land where earlier objects are.
+- [x] "create two curves" → one line. Fixed in 0.2.9: a count the words give for new objects is kept (the rest made beside the first, said as an assumption).
+- [x] (fixed in 0.2.9: "another … somewhere else" lands beside the existing objects) "Can you make another line on the different location?" → the line is made at the default place again (from the origin, 1 m along x), on top of the earlier one. "Another … somewhere else / a different location" should not land where earlier objects are.
 
