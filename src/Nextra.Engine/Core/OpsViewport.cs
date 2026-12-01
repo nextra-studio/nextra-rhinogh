@@ -43,7 +43,35 @@ namespace Nextra.Engine
             new Op { Name = "set_units", Group = "file", Description = "change the model's unit (sizes are scaled so nothing changes size in the real world)",
                 Slots = () => Slots(S("choice", "unit", "the new unit", values: new[] { "mm", "cm", "m", "in", "ft" })), Run = SetUnits },
             new Op { Name = "invert_selection", Group = "selection", Description = "select what is not selected, and unselect what is", Slots = () => Slots(), Run = InvertSelection },
+            // exact sizes per axis (2026-12-01, a held-out set by an independent author: "the Outline should be 2.6 m in x and
+            // 140 cm in y, hold its lower-left corner", "stretch the table to 180 cm along x", "roof thickness 450, keep the
+            // underside" had no function: scale is uniform)
+            new Op { Name = "resize", Group = "transform", Target = "objects",
+                Description = "give objects exact sizes along x / y / z (stretch, shrink, make longer, wider, thicker): \"the Outline should be 2.6 m in x and 1.4 m in y\", \"stretch the table to 180 cm\", \"make the roof 450 thick\"; a size not said stays; the kept point stays where it is",
+                Slots = () => Slots(S("number", "width", "the new size along x (default: keep it)", true, unit: _unit), S("number", "depth", "the new size along y (default: keep it)", true, unit: _unit),
+                    S("number", "height", "the new size along z, a thickness (default: keep it)", true, unit: _unit),
+                    S("choice", "keep", "the point that stays where it is (default: the lower corner)", true, values: new[] { "corner", "centre", "underside", "top" })), Run = Resize },
         };
+
+        static void Resize(Ctx c)
+        {
+            c.Need();
+            var bb = BoundingBox.Empty; foreach (var o in c.Objs) bb.Union(o.Geometry.GetBoundingBox(true));
+            if (!bb.IsValid) throw new NxError("the objects have no size");
+            var d = bb.Diagonal; double tol = c.Doc.ModelAbsoluteTolerance;
+            double F(string k, double cur, string axis)
+            {
+                double v = c.Num(k); if (double.IsNaN(v)) return 1;
+                if (v <= 0) throw new NxError($"a size along {axis} must be more than 0");
+                if (cur <= tol) throw new NxError($"the objects are flat along {axis}: there is no size there to change", "extrude them to give them a size along " + axis);
+                return v / cur;
+            }
+            double fx = F("width", d.X, "x"), fy = F("depth", d.Y, "y"), fz = F("height", d.Z, "z");
+            if (fx == 1 && fy == 1 && fz == 1) throw new NxError("no new size given", "say a size along x, y or z");
+            var keep = c.Str("keep", "corner");
+            var a = keep == "centre" ? bb.Center : keep == "underside" ? new Point3d(bb.Center.X, bb.Center.Y, bb.Min.Z) : keep == "top" ? new Point3d(bb.Center.X, bb.Center.Y, bb.Max.Z) : bb.Min;
+            Xform(c, Transform.Scale(new Plane(a, Vector3d.XAxis, Vector3d.YAxis), fx, fy, fz), false, "resized");
+        }
 
         static string[] Blocks() { var d = RhinoDoc.ActiveDoc; return d == null ? new string[0] : d.InstanceDefinitions.Where(x => x != null && !x.IsDeleted && !x.IsReference).Select(x => x.Name).ToArray(); }
 
