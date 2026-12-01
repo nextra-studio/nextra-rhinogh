@@ -403,6 +403,14 @@ namespace Nextra.Engine
                 if (!string.IsNullOrEmpty(o.Attributes.Name)) e["name"] = o.Attributes.Name;
                 if (o.IsSelected(false) > 0) e["sel"] = true;
                 var bb = o.Geometry.GetBoundingBox(true);     // size and lower corner: "same size", "next to it", "on top of"
+                // Rhino 8 quirk (measured 2026-12-01): a sphere in the document reports an "accurate" box of its profile only
+                // (size [r, 0, 2r]); a box flat where the fast one is not is replaced by the fast one
+                var fast = o.Geometry.GetBoundingBox(false);
+                if (bb.IsValid && fast.IsValid)
+                {
+                    var d = bb.Diagonal; var f = fast.Diagonal; double t = doc.ModelAbsoluteTolerance;
+                    if ((d.X <= t && f.X > 10 * t) || (d.Y <= t && f.Y > 10 * t) || (d.Z <= t && f.Z > 10 * t)) bb = fast;
+                }
                 if (bb.IsValid)
                 {
                     e["size"] = new JsonArray(Rd(bb.Max.X - bb.Min.X), Rd(bb.Max.Y - bb.Min.Y), Rd(bb.Max.Z - bb.Min.Z));
