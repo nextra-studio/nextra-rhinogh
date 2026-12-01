@@ -381,6 +381,58 @@ namespace Nextra.Engine
                         if (res != null) outp.AddRange(res.Select(b => Geo(b)));
                         break;
                     }
+                    case "sweep1":
+                    {
+                        // profiles swept along one rail (rhinomcp's measured most-used list)
+                        var rail = In("rail").Select(CurveOf).FirstOrDefault() ?? throw new NxError($"graph: sweep1 {id} needs a rail curve");
+                        var profiles = In("profiles").Select(CurveOf).ToList();
+                        if (profiles.Count == 0) throw new NxError($"graph: sweep1 {id} needs profile curves");
+                        var bs = Brep.CreateFromSweep(rail, profiles, (bool?)args["closed"] == true, tol);
+                        if (bs != null) outp.AddRange(bs.Select(b => Geo(b)));
+                        break;
+                    }
+                    case "project":
+                    {
+                        // curves (or points) projected onto surfaces / solids along a direction (default straight down)
+                        var onto = In("onto").Select(BrepOf).ToList(); var dirs = args["dir"] != null ? VectorsArg(args["dir"]) : new List<Vector3d>();
+                        var d = dirs.Count > 0 ? dirs[0] : -Vector3d.ZAxis;
+                        foreach (var x in In("geom"))
+                        {
+                            if (x.Kind == "point") { var ps = Rhino.Geometry.Intersect.Intersection.ProjectPointsToBreps(onto, new[] { PointOf(x) }, d, tol); if (ps != null) outp.AddRange(ps.Select(p => new GItem { P = p })); continue; }
+                            var cs = Curve.ProjectToBrep(new[] { CurveOf(x) }, onto, d, tol); if (cs != null) outp.AddRange(cs.Select(k => Geo(k)));
+                        }
+                        break;
+                    }
+                    case "split":
+                    {
+                        // curves split where cutting objects cross them, or at points (the pieces)
+                        var cutters = In("by").ToList();
+                        foreach (var x in In("curves"))
+                        {
+                            var cv = CurveOf(x); var ts = new List<double>();
+                            foreach (var k in cutters)
+                            {
+                                if (k.Kind == "point") { if (cv.ClosestPoint(PointOf(k), out var t) && cv.PointAt(t).DistanceTo(PointOf(k)) < tol * 10) ts.Add(t); continue; }
+                                if (k.G is Curve kc) { var ev = Rhino.Geometry.Intersect.Intersection.CurveCurve(cv, kc, tol, tol); if (ev != null) ts.AddRange(ev.Select(e => e.ParameterA)); }
+                                else if (Rhino.Geometry.Intersect.Intersection.CurveBrep(cv, BrepOf(k), tol, out var _c, out var _pts, out var prms) && prms != null) ts.AddRange(prms);
+                            }
+                            var pieces = ts.Count > 0 ? cv.Split(ts.Distinct().OrderBy(t => t)) : null;
+                            if (pieces != null && pieces.Length > 1) outp.AddRange(pieces.Select(k => Geo(k)));
+                        }
+                        break;
+                    }
+                    case "intersect":
+                    {
+                        // where two sets meet: points for curves, curves for surfaces / solids
+                        foreach (var a in In("a"))
+                            foreach (var b in In("b"))
+                            {
+                                if (a.G is Curve ca && b.G is Curve cb) { var ev = Rhino.Geometry.Intersect.Intersection.CurveCurve(ca, cb, tol, tol); if (ev != null) outp.AddRange(ev.Select(e => new GItem { P = e.PointA })); continue; }
+                                if (a.G is Curve cc || b.G is Curve) { var cv = (a.G as Curve) ?? (Curve)b.G; var br = BrepOf(a.G is Curve ? b : a); if (Rhino.Geometry.Intersect.Intersection.CurveBrep(cv, br, tol, out var ov, out var pts)) { outp.AddRange(pts.Select(p => new GItem { P = p })); outp.AddRange(ov.Select(k => Geo(k))); } continue; }
+                                if (Rhino.Geometry.Intersect.Intersection.BrepBrep(BrepOf(a), BrepOf(b), tol, out var crvs, out var ip) && crvs != null) { var js = Curve.JoinCurves(crvs, tol * 2); outp.AddRange((js ?? crvs).Select(k => Geo(k))); }
+                            }
+                        break;
+                    }
                     case "array_polar":
                     {
                         int n = (int)Num("count", 0); if (n < 1) throw new NxError($"graph: array_polar {id} needs count >= 1 (copies)");

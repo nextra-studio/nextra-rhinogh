@@ -196,11 +196,19 @@ material its layer path and name point to (a `Concrete` or `Slabs` layer → con
 metallic; glass with opacity and IOR), so a Rendered view looks like the material, not a flat colour. `extrude` on points makes
 vertical lines (a point swept up or down).
 
+### Assistant-only functions (2026-12-01)
+
+Listed only for the Nexiy assistant (`ops {action:'list', for:'assistant'}`), not for MCP clients: `zoom {layer}` (fit objects, a
+layer or everything), `set_camera {from, to, lens, projection}`, `named_view {action: save | restore, name}`, `save_file {path}`.
+Every reply says where the camera is now. Taken from RhinoAI's `set_camera` / `zoom_to_*` / `save_doc` and rhinomcp's `zoom_to`.
+
 ### `graph`: a typed geometry program (2026-12-01)
 
 `ops {action:'run', fn:'graph', args:{nodes, expect}}` runs a small program of geometry operators in memory and adds only the
-outputs marked `keep`, as ONE checkpoint and one Rhino undo step. It is not in `list` (it is written by the assistant's compiler,
-not chosen from the menu), but any client may call it.
+outputs marked `keep`, as ONE checkpoint and one Rhino undo step. It is not in `list`: it is written by the assistant's compiler,
+not chosen from the menu. **For the decision-API assistant only for now** (the user, 2026-12-01: the main tools are redesigned
+together later, see the plan [2026-12-01_architecture-restructure.md](../plan/2026-12-01_architecture-restructure.md)); the skill
+and the MCP clients are not told about it.
 
 - A node: `{id, op, in:{input: nodeId}, args:{…}, keep?, layer?}`. Nodes read earlier nodes by id.
 - Every operator works on lists: two list inputs pair item by item, a single item is used for every item of the other
@@ -215,7 +223,8 @@ not chosen from the menu), but any client may call it.
 | decompose | `corners {geom}` (polyline vertices, brep vertices) · `endpoints {curves}` · `midpoints {curves}` · `centre {geom}` (area / volume centroid) · `edges {geom}` · `segments {curves}` · `divide {curves, count}` |
 | transform | `translate {geom, by}` (copies) · `move {geom, by}` (the model objects) |
 | combine | `connect {a, b}` (lines pairwise) · `sweep {geom, by}`: a point becomes a line, a curve a surface (closed planar: capped), a one-face surface a solid · `loft {curves}` · `join {curves}` |
-| collections | `array {geom, by, count}` · `grid {nx, ny, sx, sy, origin}` |
+| collections | `array {geom, by, count}` · `array_polar {geom, count, angle, centre}` · `grid {nx, ny, sx, sy, origin}` · `divide_length {curves, length}` |
+| more (from the survey) | `sphere {radius, centre}` · `cylinder {radius, height, base}` · `interp_curve {points}` · `pair {points, closed}` (consecutive lines) · `faces` · `border` · `control_points` · `closest_point {points, geom}` · `pipe {curves, radius}` · `revolve {curves, angle, axis_at}` · `section {geom, levels}` · `offset {curves, distance}` · `cap` · `boolean {a, b, mode}` · `sweep1 {profiles, rail}` · `project {geom, onto, dir}` · `split {curves, by}` · `intersect {a, b}` |
 
 Example ("at each corner of the surface a line 1 m down"): `objects {handles:['r7']}` → `corners` → `sweep {by:[0,0,-1000]}`
 (keep), expect 4 lines. Code: `src/Nextra.Engine/Core/OpsGraph.cs`.

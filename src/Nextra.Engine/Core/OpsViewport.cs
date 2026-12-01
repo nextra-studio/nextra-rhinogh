@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
+using Rhino;
+using Rhino.Display;
+using Rhino.DocObjects;
+using Rhino.Geometry;
+
+namespace Nextra.Engine
+{
+    /// Viewport and document functions (2026-12-01, after RhinoAI's set_camera / zoom_to_object / zoom_to_layer / save_doc and
+    /// rhinomcp's zoom_to / set_camera): small typed functions a decision can choose. Every reply says where the camera is now,
+    /// so a client knows what the view shows without a picture.
+    public static partial class OpsTool
+    {
+        static List<Op> ViewportOps() => new List<Op>
+        {
+            new Op { Name = "zoom", Group = "view", Target = "objects", TargetOptional = true, TargetWhat = "the objects to fit in the view (none: everything, or the layer said)",
+                Description = "zoom the active view to fit objects, a layer, the selection or everything (\"zoom to the columns\", \"zoom extents\", \"show me the slabs\")",
+                Slots = () => Slots(S("catalogue", "layer", "fit everything on this layer instead (default: the objects, else everything)", true, values: _layers)), Run = Zoom },
+            new Op { Name = "set_camera", Group = "view", Target = "objects", TargetOptional = true, TargetWhat = "objects to frame after placing the camera (optional)",
+                Description = "place the camera: where it stands and what it looks at, the lens, perspective or parallel (\"look from the south-east corner\", \"camera at eye height looking at the building\", \"a 24 mm wide lens\")",
+                Slots = () => Slots(S("point", "from", "where the camera stands", true), S("point", "to", "the point it looks at (default: the centre of the objects or of everything)", true),
+                    S("number", "lens", "35 mm-equivalent lens length (default: keep)", true), S("choice", "projection", "perspective or parallel (default: keep)", true, values: new[] { "perspective", "parallel" })), Run = SetCamera },
+            new Op { Name = "named_view", Group = "view", Description = "save the current view under a name, or bring a saved one back (\"save this view as Entrance\", \"go back to the Entrance view\")",
+                Slots = () => Slots(S("choice", "action", "save the current view or restore a saved one", values: new[] { "save", "restore" }),
+                    new JsonObject { ["kind"] = "free", ["name"] = "name", ["description"] = "the view's name", ["schema"] = new JsonObject { ["type"] = "string" } }), Run = NamedViewOp },
+            new Op { Name = "save_file", Group = "file", Answer = true, Description = "save the model to its file (Ctrl+S); a model never saved needs a path. Not undoable",
+                Slots = () => Slots(new JsonObject { ["kind"] = "free", ["name"] = "path", ["description"] = "a full .3dm path (only for a model never saved, or to save a copy)", ["optional"] = true, ["schema"] = new JsonObject { ["type"] = "string" } }), Run = SaveFile },
+        };
+
+        static string CameraWords(RhinoViewport vp) =>
+            $"camera at {Fmt.P(vp.CameraLocation)} looking at {Fmt.P(vp.CameraTarget)}, {(vp.IsPerspectiveProjection ? $"perspective, lens {Math.Round(vp.Camera35mmLensLength)} mm" : "parallel")}, {vp.DisplayMode.EnglishName}";
+
+        static BoundingBox BoxOf(IEnumerable<RhinoObject> objs)
+        {
+            var bb = BoundingBox.Empty; foreach (var o in objs) bb.Union(o.Geometry.GetBoundingBox(false)); return bb;
+        }
+
+        static void Zoom(Ctx c)
+        {
+            var view = ActiveView(c.Doc); var vp = view.ActiveViewport;
+            var layer = c.Str("layer"); string what;
+            BoundingBox bb;
+            if (!string.IsNullOrEmpty(layer))
+            {
+                int li = LayerIndex(c.Doc, layer, false); if (li < 0) throw new NxError($"no layer '{layer}'");
+                var on = c.Doc.Objects.FindByLayer(c.Doc.Layers[li]) ?? new RhinoObject[0];
+                if (on.Length == 0) throw new NxError($"layer '{layer}' is empty");
+                bb = BoxOf(on); what = $"{on.Length} object(s) on {c.Doc.Layers[li].FullPath}";
+            }
+            else if (c.Objs.Count > 0 && c.Objs.Count < c.Doc.Objects.Count()) { bb = BoxOf(c.Objs); what = $"{c.Objs.Count} object(s)"; }
+            else { vp.ZoomExtents(); view.Redraw(); c.R.Line($"zoomed to everything; {CameraWords(vp)}"); return; }
+            bb.Inflate(Math.Max(bb.Diagonal.Length * 0.05, c.Doc.ModelAbsoluteTolerance));
+            vp.ZoomBoundingBox(bb); view.Redraw();
+            c.R.Line($"zoomed to {what}; {CameraWords(vp)}");
+        }
+
+        static void SetCamera(Ctx c)
+        {
+            var view = ActiveView(c.Doc); var vp = view.ActiveViewport;
+            var proj = c.Str("projection");
+            if (proj == "parallel" && vp.IsPerspectiveProjection) vp.ChangeToParallelProjection(true);
+            if (proj == "perspective" && !vp.IsPerspectiveProjection) vp.ChangeToPerspectiveProjection(true, vp.Camera35mmLensLength > 0 ? vp.Camera35mmLensLength : 50);
+            var frame = c.Objs.Count > 0 ? BoxOf(c.Objs) : BoundingBox.Empty;
+            var target = c.Pt("to", frame.IsValid ? frame.Center : BoxOf(c.Doc.Objects.Where(o => o.Visible)).Center);
+            if (c.Args["from"] is JsonArray)
+            {
+                var from = c.Pt("from", vp.CameraLocation);
+                if (from.DistanceTo(target) < c.Doc.ModelAbsoluteTolerance) throw new NxError("the camera cannot stand on the point it looks at");
+                vp.SetCameraLocations(target, from);
+            }
+            else if (c.Args["to"] is JsonArray) vp.SetCameraTarget(target, true);
+            var lens = c.Num("lens");
+            if (!double.IsNaN(lens)) { if (lens < 1 || lens > 10000) throw new NxError("lens between 1 and 10000 mm"); if (!vp.IsPerspectiveProjection) vp.ChangeToPerspectiveProjection(true, lens); vp.Camera35mmLensLength = lens; }
+            if (frame.IsValid && !(c.Args["from"] is JsonArray)) { frame.Inflate(frame.Diagonal.Length * 0.05); vp.ZoomBoundingBox(frame); }
+            view.Redraw();
+            c.R.Line(CameraWords(vp));
+        }
+
+        static void NamedViewOp(Ctx c)
+        {
+            var name = c.Str("name") ?? throw new NxError("the view's name is missing");
+            var view = ActiveView(c.Doc);
+            if (c.Str("action", "save") == "save")
+            {
+                int i = c.Doc.NamedViews.Add(name, view.ActiveViewportID);
+                if (i < 0) throw new NxError($"could not save the view '{name}'");
+                c.R.Line($"view saved as '{name}'; {CameraWords(view.ActiveViewport)}");
+                return;
+            }
+            int k = c.Doc.NamedViews.FindByName(name);
+            if (k < 0) throw new NxError($"no saved view '{name}'", "saved: " + string.Join(", ", Enumerable.Range(0, c.Doc.NamedViews.Count).Select(j => c.Doc.NamedViews[j].Name)));
+            c.Doc.NamedViews.Restore(k, view.ActiveViewport);
+            view.Redraw();
+            c.R.Line($"view '{name}' restored; {CameraWords(view.ActiveViewport)}");
+        }
+
+        static void SaveFile(Ctx c)
+        {
+            var path = c.Str("path");
+            if (string.IsNullOrEmpty(path))
+            {
+                if (string.IsNullOrEmpty(c.Doc.Path)) throw new NxError("this model was never saved: say where (a full .3dm path)");
+                if (!c.Doc.Write3dmFile(c.Doc.Path, new Rhino.FileIO.FileWriteOptions())) throw new NxError("saving failed");
+                c.Doc.Modified = false;
+                c.R.Line($"saved {c.Doc.Path}");
+                return;
+            }
+            if (!path.EndsWith(".3dm", StringComparison.OrdinalIgnoreCase)) throw new NxError("the path must end with .3dm");
+            if (!c.Doc.Write3dmFile(path, new Rhino.FileIO.FileWriteOptions())) throw new NxError($"could not write {path}");
+            c.R.Line($"saved a copy as {path}");
+        }
+    }
+}

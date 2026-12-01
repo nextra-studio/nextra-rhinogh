@@ -27,6 +27,9 @@ namespace Nextra.Engine
             public string Name, Group, Description;
             public bool Workflow, Answer, Gh, SelfManaged;   // SelfManaged: gh_edit makes its own checkpoint
             public bool Hidden;              // runnable, but not offered in the menu (graph: written by a compiler, not chosen)
+            /// for the decision-API assistant only (user 2026-12-01: "these operations for the decision API only for now; the main
+            /// tools we think together later"): listed only when the assistant asks ({action:'list', for:'assistant'})
+            public bool AssistantOnly;
             public string Target;            // null = acts on nothing existing; "objects" | "sliders" | "toggles" | "panels"
             public bool TargetOptional;
             /// what the targets are, when "the Rhino objects it acts on" would mislead (a clipping plane's surface is not what it cuts)
@@ -83,7 +86,7 @@ namespace Nextra.Engine
         static readonly string[] About = { "count", "length", "area", "volume", "size", "layer", "type" };
 
         static List<Op> _menu;
-        static List<Op> Menu => _menu ??= Build();
+        static List<Op> Menu => _menu ??= Build().Concat(ViewportOps().Select(o => { o.AssistantOnly = true; return o; })).ToList();
 
         static List<Op> Build() => new List<Op>
         {
@@ -257,7 +260,7 @@ namespace Nextra.Engine
             var doc = RhinoDoc.ActiveDoc ?? throw new NxError("no active Rhino document");
             Refresh(doc);
             var action = a.Str("action", "list");
-            if (action == "list") { r.Line(ListJson(doc).ToJsonString()); return; }
+            if (action == "list") { r.Line(ListJson(doc, a.Str("for") == "assistant").ToJsonString()); return; }
             if (action == "elements") { r.Line(Elements(doc, a.Int("limit", 3000)).ToJsonString()); return; }
             if (action != "run") throw new NxError($"unknown action '{action}'", "action: list | elements | run");
             if (a.Raw("calls") is JsonArray calls) { RunBatch(doc, calls, r); return; }
@@ -364,7 +367,7 @@ namespace Nextra.Engine
             RefreshGh();
         }
 
-        static JsonObject ListJson(RhinoDoc doc)
+        static JsonObject ListJson(RhinoDoc doc, bool assistant = false)
         {
             JsonObject Fn(Op o) => new JsonObject
             {
@@ -383,7 +386,7 @@ namespace Nextra.Engine
             {
                 ["units"] = doc.ModelUnitSystem.ToString().ToLowerInvariant(), ["unit"] = _unit,
                 ["layers"] = new JsonArray(_layers.Select(l => (JsonNode)l).ToArray()),
-                ["functions"] = new JsonArray(Menu.Where(o => !o.Workflow && !o.Hidden).Select(Fn).ToArray()),
+                ["functions"] = new JsonArray(Menu.Where(o => !o.Workflow && !o.Hidden && (assistant || !o.AssistantOnly)).Select(Fn).ToArray()),
                 ["workflows"] = new JsonArray(Menu.Where(o => o.Workflow).Select(Fn).ToArray()),
                 ["gh_inputs"] = inputs,
             };
