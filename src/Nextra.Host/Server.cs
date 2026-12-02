@@ -44,7 +44,9 @@ namespace Nextra.Host
         {
             if (_running) return;
             Token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
-            int basePort = Config.GetInt("port", 8765) + _restarts % 3;  // a restart after failure tries other ports too
+            // 47823 (2026-12-02, the user: 8765 is used by other software): rarely used, below the OS's temporary ports (49152+);
+            // "port" in config.json overrides it; clients read the port from server-<pid>.json, never assume it
+            int basePort = Config.GetInt("port", 47823) + _restarts % 3;  // a restart after failure tries other ports too
             _restarts++;
             for (int p = basePort; p < basePort + 20; p++)
             {

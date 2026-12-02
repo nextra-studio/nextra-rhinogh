@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.10** (2026-12-02): Yak (Windows + Mac) and GitHub release `v0.2.10` (Latest); website docs not yet updated.
+Latest release: **0.2.11** (2026-12-02): Yak (Windows + Mac) and GitHub release `v0.2.11` (Latest); website docs not yet updated.
 
 ## Releases
 
@@ -19,6 +19,7 @@ Latest release: **0.2.10** (2026-12-02): Yak (Windows + Mac) and GitHub release 
 | 0.2.8 | 2026-12-01 | fix "process is not defined" in Quick; undo / apply / discard only when the words say so |
 | 0.2.9 | 2026-12-01 | second reader (program writer) in Quick; properties of what is made; resize; several layers per request |
 | 0.2.10 | 2026-12-02 | many new assistant operations (DupBorder, DupEdge, Divide, Silhouette, ExtractSrf, ExtractPt, SetPt, boolean difference / intersection, thicken, fillet / chamfer edges, split / trim, ArrayCrv, contour, project, match properties, distribute, cap, ungroup); a second set of objects per operation; the objects fed to each step fixed; gpt-6.1-terra second reader by default |
+| 0.2.11 | 2026-12-02 | Quick uses the conversation and Rhino's history ("create line between", "the points I made first", objects made by hand); every object of a request remembered (a \r\n parsing bug kept only the last); points at several places; no zero-length lines; a failing second reader skipped; Quick time limit 8 s by default; bridge port 47823 by default |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 
@@ -224,4 +225,17 @@ The user's full notes with the reference text are kept in the private assistant 
 - [x] "create two curves" → one line. Fixed in 0.2.9: a count the words give for new objects is kept (the rest made beside the first, said as an assumption).
 - [x] 0.2.9: "create 4 layers with different colours" did not work well (it recoloured the existing layers). Fixed for the next release: the words create layers, so it makes them; a count of new layers without names makes that many ("Layer 01", "Layer 02" …, never a taken name), and "different colours" gives each its own colour.
 - [x] (fixed in 0.2.9: "another … somewhere else" lands beside the existing objects) "Can you make another line on the different location?" → the line is made at the default place again (from the origin, 1 m along x), on top of the earlier one. "Another … somewhere else / a different location" should not land where earlier objects are.
+- [x] 0.2.10: "create a point 0,0,0", "create point 10,0,0", "create line between" → a line from (10,0,0) to (10,0,0), after
+  6 s. Quick knew only its last action, not the history. Fixed in 0.2.11 (also: the conversation so far, every object of a
+  request remembered, "add points at A and B" makes both):
+  - the model listing now gives the order objects were made in (by any command, also typed in Rhino) and Rhino's recent
+    command history; "between them", "the last two", "those" find the newest objects;
+  - a line from a point to the same point is refused;
+  - "between" means through two or more things;
+  - "the last two points" names existing points, not two new ones;
+  - a second reader that fails for good (no credits, no key) is skipped for 10 minutes instead of waited for.
+  Checked on a test instance: the sequence above, and three points made with Rhino's Point command followed by "connect the
+  last two points with a line" / "draw a line between them".
+- [ ] "a line from the first point to the newest one": first / newest in the order things were made is not understood yet
+  (the reading takes the centre of all the points).
 

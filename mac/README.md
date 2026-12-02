@@ -65,7 +65,7 @@ release asset only gets the fix with the next release that rebuilds it.
    inside the Rhino app bundle (exact steps not verified; e.g. `find "/Applications/Rhino 8.app" -name yak` then
    `<that path> install <file>`), then restart Rhino. If neither works, unzip the `.yak` (it is a zip) and drag
    `Nextra.Host.rhp` onto Rhino. `Nextra.Engine.dll` must sit next to it.
-2. The command line should say `NextraRhinoGh: ready on 127.0.0.1:8765 …`. If it doesn't, run `NextraRhinoGh` and copy
+2. The command line should say `NextraRhinoGh: ready on 127.0.0.1:47823 …`. If it doesn't, run `NextraRhinoGh` and copy
    the message.
 3. `ls ~/Library/Application\ Support/NextraRhinoGh/` should show `server-<pid>.json` and `bridge/index.js`.
 4. Point Claude at the bridge: `NextraRhinoGh > CopyBridgePath` puts the path on the clipboard. MCP server = `node <path>`.

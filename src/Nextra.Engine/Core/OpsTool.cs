@@ -419,6 +419,8 @@ namespace Nextra.Engine
                 if (n >= limit) continue;
                 n++;
                 var e = new JsonObject { ["h"] = Handles.Rh(o.Id), ["type"] = ShapeWord(o.Geometry), ["layer"] = doc.Layers[o.Attributes.LayerIndex].FullPath };
+                // the order objects were made or last changed in (any command, typed or by the assistant): "the last two", "between them"
+                e["seq"] = (long)o.RuntimeSerialNumber;
                 if (!string.IsNullOrEmpty(o.Attributes.Name)) e["name"] = o.Attributes.Name;
                 if (o.IsSelected(false) > 0) e["sel"] = true;
                 var bb = o.Geometry.GetBoundingBox(true);     // size and lower corner: "same size", "next to it", "on top of"
@@ -448,7 +450,23 @@ namespace Nextra.Engine
                     if (o.Attributes.Selected) e["sel"] = true;
                     ghArr.Add(e);
                 }
-            return new JsonObject { ["total"] = total, ["elements"] = arr, ["gh"] = ghArr };
+            return new JsonObject { ["total"] = total, ["elements"] = arr, ["gh"] = ghArr, ["commands"] = RecentCommands(12) };
+        }
+
+        /// the last commands of Rhino's command history (what the person did by hand before asking: "a line between those"),
+        /// newest last; the command lines only, not every prompt
+        static JsonArray RecentCommands(int n)
+        {
+            var res = new JsonArray();
+            try
+            {
+                var text = RhinoApp.CommandHistoryWindowText ?? "";
+                var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("Command:", StringComparison.OrdinalIgnoreCase) && l.Length > 8)
+                    .Select(l => l.Substring(8).Trim()).Where(l => l.Length > 0).ToList();
+                foreach (var l in lines.Skip(Math.Max(0, lines.Count - n))) res.Add(l.Length > 120 ? l.Substring(0, 120) : l);
+            }
+            catch { }
+            return res;
         }
 
         /// a length rounded for the element list (4 significant digits; 0 stays 0)
@@ -1187,6 +1205,9 @@ namespace Nextra.Engine
             if (!(c.Args["points"] is JsonArray a) || a.Count < 2) throw new NxError("two or more points are needed");
             var pts = a.Select(x => x as JsonArray).Where(x => x != null && x.Count == 3).Select(x => new Point3d((double)x[0], (double)x[1], (double)x[2])).ToList();
             if (pts.Count < 2) throw new NxError("points must be [x, y, z]");
+            // a line from a point to the same point is no line (2026-12-02: "create line between" made one at (10,0,0) -> (10,0,0))
+            var tol = c.Doc.ModelAbsoluteTolerance;
+            if (pts.Skip(1).All(p => p.DistanceTo(pts[0]) <= tol)) throw new NxError("all the points are the same place: no line", "two different points are needed");
             if (pts.Count == 2) c.Doc.Objects.AddLine(pts[0], pts[1]); else c.Doc.Objects.AddPolyline(pts);
             c.R.Line(pts.Count == 2 ? "line" : $"polyline through {pts.Count} points");
         }
