@@ -4,7 +4,7 @@
   <PropertyGroup>
     <AssemblyName>Nextra.Engine</AssemblyName>
     <RootNamespace>Nextra.Engine</RootNamespace>
-    <Version>0.2.12</Version>
+    <Version>0.2.13</Version>
     <DebugType>portable</DebugType>
   </PropertyGroup>
   <!-- Windows: the local Rhino 8 install -->
