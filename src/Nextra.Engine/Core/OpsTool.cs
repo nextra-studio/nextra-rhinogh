@@ -469,8 +469,9 @@ namespace Nextra.Engine
             return res;
         }
 
-        /// a length rounded for the element list (4 significant digits; 0 stays 0)
-        static double Rd(double v) { if (Math.Abs(v) < 1e-9) return 0; double m = Math.Pow(10, Math.Floor(Math.Log10(Math.Abs(v))) - 3); return Math.Round(Math.Round(v / m) * m, 6); }
+        /// a length for the element list: to 0.001 of the model unit (was 4 significant digits: at x = 30000 every position was
+        /// off by up to 5 units, so a move of 275 read as 280 and places worked out from positions were off; 2026-12-02)
+        static double Rd(double v) => Math.Abs(v) < 1e-9 ? 0 : Math.Round(v, 3);
 
         /// copy_next_to / move_next_to: the offset is the objects' own size along the direction plus the gap, so "another one next
         /// to it" needs no number

@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.11** (2026-12-02): Yak (Windows + Mac) and GitHub release `v0.2.11` (Latest); website docs not yet updated.
+Latest release: **0.2.12** (2026-12-02): Yak (Windows + Mac) and GitHub release `v0.2.12` (Latest); website docs not yet updated.
 
 ## Releases
 
@@ -20,6 +20,7 @@ Latest release: **0.2.11** (2026-12-02): Yak (Windows + Mac) and GitHub release 
 | 0.2.9 | 2026-12-01 | second reader (program writer) in Quick; properties of what is made; resize; several layers per request |
 | 0.2.10 | 2026-12-02 | many new assistant operations (DupBorder, DupEdge, Divide, Silhouette, ExtractSrf, ExtractPt, SetPt, boolean difference / intersection, thicken, fillet / chamfer edges, split / trim, ArrayCrv, contour, project, match properties, distribute, cap, ungroup); a second set of objects per operation; the objects fed to each step fixed; gpt-6.1-terra second reader by default |
 | 0.2.11 | 2026-12-02 | Quick uses the conversation and Rhino's history ("create line between", "the points I made first", objects made by hand); every object of a request remembered (a \r\n parsing bug kept only the last); points at several places; no zero-length lines; a failing second reader skipped; Quick time limit 8 s by default; bridge port 47823 by default |
+| 0.2.12 | 2026-12-02 | Quick "step by step" for chains and placements (one small decision per part on the real model; ~0.8 s; 90 requests: same accuracy as before, 27 done this way, 23 right); placements against other objects; the second reader without long reasoning (gpt-6-luna, low) and switched by measured time; the words' check and the decision API's yes / no; budgets instead of fixed limits; exact positions (were 4 digits) |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 
