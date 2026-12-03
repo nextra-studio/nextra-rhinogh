@@ -1,7 +1,7 @@
 # Release packaging: Yak package (Rhino) + .mcpb (Claude Desktop). Output in dist/.
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
-$ver = "0.2.16"
+$ver = "0.2.17"
 $dist = Join-Path $repo "dist"
 $stage = Join-Path $dist "yak"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -23,6 +23,9 @@ Copy-Item "$repo\assistant\assistant.html" (Join-Path $stage "assistant\assistan
 # hands-free voice: the speech detector's files next to the page (assistant/vad/: onnxruntime wasm, Silero model, worklet, notices)
 if (-not (Test-Path "$repo\assistant\vad\ort-wasm-simd.wasm")) { throw "assistant/vad/ missing: run 'node build.mjs' in nextra-assistant-rhino first" }
 Copy-Item "$repo\assistant\vad" (Join-Path $stage "assistant\vad") -Recurse
+# attached PDFs in the API-key chat: pdf.js next to the page (assistant/pdf/)
+if (-not (Test-Path "$repo\assistant\pdf\pdf.min.js")) { throw "assistant/pdf/ missing: run 'node build.mjs' in nextra-assistant-rhino first" }
+Copy-Item "$repo\assistant\pdf" (Join-Path $stage "assistant\pdf") -Recurse
 # Package Manager icon (Nextra N; made by tools/make_icon.py)
 Copy-Item "$repo\docs\img\icon.png" (Join-Path $stage "icon.png")
 @"

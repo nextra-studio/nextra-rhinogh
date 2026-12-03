@@ -321,7 +321,10 @@ namespace Nextra.Host
                         // the other files the person attached: { name, data } with a data: URL each
                         var files = (m["files"] as JsonArray)?.OfType<JsonObject>().Select(f => ((string)f["name"] ?? "", (string)f["data"] ?? ""))
                             .Where(f => f.Item2.Length > 0).ToList() ?? new List<(string, string)>();
-                        Reply(id, new JsonObject { ["id"] = CliRunner.Start((string)m["cli"], (string)m["prompt"], (string)m["model"], pics, files) }.ToJsonString());
+                        // pictures and files of earlier turns of this chat (read by the CLI only when the person refers to them)
+                        var earlier = (m["earlier"] as JsonArray)?.OfType<JsonObject>().Select(f => ((string)f["name"] ?? "", (string)f["data"] ?? ""))
+                            .Where(f => f.Item2.Length > 0).ToList() ?? new List<(string, string)>();
+                        Reply(id, new JsonObject { ["id"] = CliRunner.Start((string)m["cli"], (string)m["prompt"], (string)m["model"], pics, files, earlier) }.ToJsonString());
                     }
                     catch (Exception e) { Reply(id, new JsonObject { ["error"] = e.Message }.ToJsonString()); }
                     break;

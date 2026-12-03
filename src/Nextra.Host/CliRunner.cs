@@ -236,7 +236,9 @@ namespace Nextra.Host
 
         /// `images`: data URLs of the pictures the person added (written next to the run as pic1.png …; each CLI is pointed at them)
         /// `files`: the other files the person attached (name, data URL), written into the run folder; the CLI is told their full paths
-        public static string Start(string cli, string prompt, string model, List<string> images = null, List<(string name, string data)> files = null)
+        /// `earlier`: pictures and files of earlier turns of this chat (name, data URL), in earlier/; read only when referred to
+        public static string Start(string cli, string prompt, string model, List<string> images = null, List<(string name, string data)> files = null,
+            List<(string name, string data)> earlier = null)
         {
             var found = Detect();
             if (!found.TryGetValue(cli, out var path)) throw new InvalidOperationException($"{Label(cli)} is not installed (or not on the PATH)");
@@ -247,6 +249,16 @@ namespace Nextra.Host
             Directory.CreateDirectory(tmp);
             var pics = WritePictures(tmp, images);
             var att = WriteFiles(tmp, files);
+            // the chat's earlier pictures and files (user 2026-12-03: "no, I can't see your first image"): kept apart, read on demand
+            var old = new List<string>();
+            if (earlier != null && earlier.Count > 0)
+            {
+                var od = Path.Combine(tmp, "earlier");
+                Directory.CreateDirectory(od);
+                old = WriteFiles(od, earlier.Skip(Math.Max(0, earlier.Count - 6)).ToList());
+            }
+            if (old.Count > 0)
+                prompt = $"Pictures and files the person sent earlier in this chat (named by turn; open one only when the request refers to it):\n{string.Join("\n", old.Select(f => "- " + f))}\n\n" + prompt;
             if (att.Count > 0)
                 prompt = $"The person attached {att.Count} file(s); read them first (full paths):\n{string.Join("\n", att.Select(f => "- " + f))}\n\n" + prompt;
             if (pics.Count > 0 && cli != "codex")
@@ -269,7 +281,7 @@ namespace Nextra.Host
                 foreach (var a in new[] { "-p", "--output-format", "stream-json", "--verbose", "--mcp-config", cfgPath, "--strict-mcp-config" }) psi.ArgumentList.Add(a);
                 psi.ArgumentList.Add("--allowedTools");
                 foreach (var n in allowed) psi.ArgumentList.Add("mcp__" + n);
-                if (pics.Count > 0 || att.Count > 0) psi.ArgumentList.Add("Read");     // to look at the pictures and files (read-only, in the run folder)
+                if (pics.Count > 0 || att.Count > 0 || old.Count > 0) psi.ArgumentList.Add("Read");     // to look at the pictures and files (read-only, in the run folder)
                 if (!string.IsNullOrWhiteSpace(model)) { psi.ArgumentList.Add("--model"); psi.ArgumentList.Add(model); }
             }
             else if (cli == "codex")

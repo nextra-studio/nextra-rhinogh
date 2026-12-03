@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 $mac = $PSScriptRoot
 $repo = Split-Path -Parent $mac
-$ver = "0.2.16"
+$ver = "0.2.17"
 $dist = Join-Path $mac "dist"
 $stage = Join-Path $dist "yak"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -26,6 +26,8 @@ New-Item -ItemType Directory -Force (Join-Path $stage "assistant") | Out-Null
 Copy-Item "$repo\assistant\assistant.html" (Join-Path $stage "assistant\assistant.html")
 # hands-free voice files (on a Mac the microphone is not available in the panel yet; shipped so both packages hold the same page)
 if (Test-Path "$repo\assistant\vad") { Copy-Item "$repo\assistant\vad" (Join-Path $stage "assistant\vad") -Recurse }
+# attached PDFs in the API-key chat: pdf.js next to the page
+if (Test-Path "$repo\assistant\pdf") { Copy-Item "$repo\assistant\pdf" (Join-Path $stage "assistant\pdf") -Recurse }
 # Package Manager icon (Nextra N; made by tools/make_icon.py)
 Copy-Item "$repo\docs\img\icon.png" (Join-Path $stage "icon.png")
 @"

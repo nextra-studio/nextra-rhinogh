@@ -263,6 +263,16 @@ Pictures need a model that sees: in API key mode the chat model (OpenAI, Gemini 
 request with a picture always goes to the chat model, also in Quick mode. On a Mac the camera uses the system's own
 snip (without the object names).
 
+**Documents and the chat's memory.**
+
+- **Documents:** drop or attach a PDF, Word (.docx), Excel (.xlsx) or text file.
+  - In API key mode, Nexiy reads the text (about 100 kB per message) and sends the first pages of a PDF as pictures too, for drawings and scans.
+  - In CLI mode, your CLI reads the file itself.
+- **What the chat remembers:** the last 12 turns word for word, with their pictures and document text, so *what was in the first picture?* or *what span did B7 have in the PDF?* still works later on.
+  - The 4 newest pictures and about 40 kB of document text stay attached; older ones are named in place, and Nexiy says when it needs one again.
+  - Older turns are kept as a short summary.
+  - **New chat** (+) starts empty.
+
 ## Settings
 
 The settings button (sliders icon) opens the settings as a page of its own; **← Chat**, Esc or the settings button again

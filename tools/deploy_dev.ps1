@@ -5,7 +5,7 @@ param([switch]$Release)
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $cfg = if ($Release) { "Release" } else { "Debug" }
-$ver = "0.2.16"
+$ver = "0.2.17"
 $pkgRoot = Join-Path $env:APPDATA "McNeel\Rhinoceros\packages\8.0\Nextra-RhinoGh"
 # the package was called Nextra-zero before; two copies of the same plug-in would clash
 Remove-Item (Join-Path $env:APPDATA "McNeel\Rhinoceros\packages\8.0\Nextra-zero") -Recurse -Force -ErrorAction SilentlyContinue
@@ -22,6 +22,7 @@ if (Test-Path "$repo\assistant\assistant.html") {
     New-Item -ItemType Directory -Force "$pkg\assistant" | Out-Null
     Copy-Item "$repo\assistant\assistant.html" "$pkg\assistant\" -Force
     if (Test-Path "$repo\assistant\vad") { Copy-Item "$repo\assistant\vad" "$pkg\assistant\" -Recurse -Force }
+    if (Test-Path "$repo\assistant\pdf") { Copy-Item "$repo\assistant\pdf" "$pkg\assistant\" -Recurse -Force }
 }
 @"
 ---
