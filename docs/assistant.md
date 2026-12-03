@@ -292,8 +292,8 @@ In **Settings > Skills > Memory and vision** (both on by default):
 The NextraRhinoGh plug-ins for Claude and ChatGPT read and write the same folder, and look and remember on their own.
 
 Measured (December 2026, LLM mode, a fresh model between the two turns): with memory, a preference said once was applied
-4 of 4 times, without it 0 of 4. Looking before and after every placement made exact placements worse (7 of 10 against 17
-of 20 without), so it looks only when appearance or the screen matters (9 of 10).
+100% of the time, without it 0%. Looking before and after every placement doubled the mistakes on exact placements (70%
+right against 85% without, and 41% slower), so it looks only when appearance or the screen matters (90% right).
 
 ## Skills, connectors and Nextra Design
 
