@@ -382,15 +382,19 @@ namespace Nextra.Host
                         try
                         {
                             // tags "on": each object tagged with its handle (Quick's step-by-step loop looks at the view; 2026-12-02)
-                            var tags = (string)m["tags"] == "on" ? "on" : "none";
-                            var args = new JsonObject { ["target"] = target, ["tags"] = tags, ["grid"] = false, ["size"] = tags == "on" ? new JsonArray(1200, 800) : new JsonArray(1600, 1000), ["quiet"] = true };
+                            // look (LLM mode): "auto" tags only an uncrowded picture, with the grid, and the view / zoom / display
+                            // mode the model asks for; its text (handles, per-cell counts) goes back too (2026-12-03)
+                            var tm = (string)m["tags"];
+                            var tags = tm == "on" ? "on" : tm == "auto" ? "auto" : "none";
+                            var args = new JsonObject { ["target"] = target, ["tags"] = tags, ["grid"] = (bool?)m["grid"] ?? false, ["size"] = tags != "none" ? new JsonArray(1200, 800) : new JsonArray(1600, 1000), ["quiet"] = true };
+                            foreach (var k in new[] { "view", "focus", "mode" }) if (!string.IsNullOrEmpty((string)m[k])) args[k] = (string)m[k];
                             var res = JsonNode.Parse(Dispatcher.Call("view", args.ToJsonString(), 60000)) as JsonObject;
                             var path = (res?["images"] as JsonArray)?.FirstOrDefault()?.GetValue<string>();
                             if (path == null || !File.Exists(path)) r = new JsonObject { ["ok"] = false, ["text"] = (string)res?["text"] ?? "no picture" };
                             else
                             {
                                 var mime = path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg" : "image/png";
-                                r = new JsonObject { ["ok"] = true, ["data"] = $"data:{mime};base64," + Convert.ToBase64String(File.ReadAllBytes(path)) };
+                                r = new JsonObject { ["ok"] = true, ["data"] = $"data:{mime};base64," + Convert.ToBase64String(File.ReadAllBytes(path)), ["text"] = (string)res?["text"] ?? "" };
                             }
                         }
                         catch (Exception e) { r = new JsonObject { ["ok"] = false, ["text"] = e.Message }; }

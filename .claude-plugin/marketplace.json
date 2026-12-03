@@ -9,7 +9,7 @@
       "name": "nextra-rhinogh",
       "displayName": "NextraRhinoGh",
       "description": "Seven token-lean tools (view, query, run, gh_edit, ops, undo, memory) for Rhino 8 and Grasshopper.",
-      "version": "0.2.17",
+      "version": "0.2.18",
       "category": "design",
       "source": "./plugin/nextra-rhinogh",
       "homepage": "https://nextra.studio/"

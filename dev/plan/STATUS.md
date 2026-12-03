@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.17** (2026-12-03): Yak (Windows + Mac).
+Latest release: **0.2.18** (2026-12-03): Yak (Windows + Mac).
 
 ## Releases
 
@@ -26,6 +26,7 @@ Latest release: **0.2.17** (2026-12-03): Yak (Windows + Mac).
 | 0.2.15 | 2026-12-03 | Memory and vision in LLM mode: remember (saves "remember / always / from now on" to preferences.md; saved lines repeated next to the request; fresh-conversation test 0/4 -> 4/4) and look (a picture of the view when looks matter; positions from query: looking at every placement 7/10 vs 17/20 never), switches in Settings > Skills; Windows / Mac notifications (done, asks, failed) while another program is in front; Quick answers as Markdown with maths; plug-in instructions: preferences first, save and look on their own |
 | 0.2.16 | 2026-12-03 | Live model lists without a button: API keys (provider list) and the signed-in CLI's own list (Claude Code: stream-json initialize; Codex: app-server model/list; no model called), the CLI's default named, kept 12 h, Refresh; the model that really answered under each answer (provider response / CLI init), also without tool calls; Gemini CLI personal sign-in no longer accepted by Google (key still works) |
 | 0.2.17 | 2026-12-03 | Chat memory: 12 turns word for word, the 4 newest pictures and ~40 kB of document text kept, older turns summarized; PDFs (pdf.js: text + first pages as pictures), Word and Excel in the API-key chat; CLI runs get earlier files in earlier/ (6-turn check: picture, PDF fact and code recalled, API and Claude Code); reply layout (bold line, table, Check) with spacing; Undo button under CLI answers (checkpoints made during the run); resize the panel from any edge or corner |
+| 0.2.18 | 2026-12-03 | Structure check: query scope structure (columns with no column below, loose member ends, beams on a level of their own, duplicates; slabs and X-bracing handled); LLM mode runs it after every change and sends unreported problems back for Check; look with grid, tags only when uncrowded, the view's text, view / zoom / ghosted on request; SKILL.md and MCP instructions; 4 hidden frame faults: 0% -> 100% reported, exact placements unchanged |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 

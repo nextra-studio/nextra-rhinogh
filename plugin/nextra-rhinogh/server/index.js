@@ -14,7 +14,7 @@ const APPDIR = path.join(process.env.APPDATA || (process.platform === "darwin"
   ? path.join(require("os").homedir(), "Library", "Application Support")
   : path.join(require("os").homedir(), ".config")), "NextraRhinoGh");
 const MODE = (process.env.NEXTRA_MODE || "full").toLowerCase();
-const VERSION = "0.2.17";
+const VERSION = "0.2.18";
 
 const TOOLS = [
   {
@@ -32,9 +32,9 @@ const TOOLS = [
   },
   {
     name: "query",
-    description: "Text answers, cheapest first. rhino: level summary→list(one line + oriented box per object)→detail→verts. gh: summary→list(shorthand)→detail(state,code,data)→data. components: search installed GH components with ports. api: search RhinoCommon / GH SDK / rhinoscriptsyntax reference. docs: skill docs + user's workflows. library: saved scripts. status: busy/dialog state (works while Rhino is blocked).",
+    description: "Text answers, cheapest first. rhino: level summary→list(one line + oriented box per object)→detail→verts. gh: summary→list(shorthand)→detail(state,code,data)→data. components: search installed GH components with ports. api: search RhinoCommon / GH SDK / rhinoscriptsyntax reference. docs: skill docs + user's workflows. library: saved scripts. structure: a frame checked from its numbers (columns with no column below, member ends touching nothing, beams on a level of their own, duplicates; filter optional). status: busy/dialog state (works while Rhino is blocked).",
     inputSchema: { type: "object", properties: {
-      scope: { type: "string", enum: ["rhino", "gh", "components", "api", "docs", "library", "status", "instances"] },
+      scope: { type: "string", enum: ["rhino", "gh", "structure", "components", "api", "docs", "library", "status", "instances"] },
       instance: { type: "string", description: "bind this session to the Rhino that has this file open (or pid); also accepted by every tool; sticky" },
       filter: { type: "string", description: "rhino: 'r3 r4' 'layer:X type:curve name:C* sel cells:C3:E5 bbox:x0,y0,z0,x1,y1,z1'; gh: 'g12 group:X type:Loft errors sel near:g12:2 cells:..'; components: 'extrude' '@Karamba3D'; api: 'loft curves' 'Brep.CreateFromLoft' 'rs.AddLoftSrf'; docs: 'shorthand' 'workflows/x'" },
       level: { type: "string", enum: ["summary", "list", "detail", "verts", "data"] },
@@ -200,7 +200,7 @@ rl.on("line", async line => {
         protocolVersion: (params && params.protocolVersion) || "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: "nextra-rhinogh", version: VERSION },
-        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 6 tools. Start with memory {action:'list'}: obey the user's preferences, and save a lasting one (\"remember …\", \"always …\") with save_pref on your own. Then query (exact numbers for positions); use view on your own when the request is about how things look or what is on the screen, and after building a form. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
+        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 6 tools. Start with memory {action:'list'}: obey the user's preferences, and save a lasting one (\"remember …\", \"always …\") with save_pref on your own. Then query (exact numbers for positions); use view on your own when the request is about how things look or what is on the screen, and after building a form. After building or changing a frame / structure: query {scope:'structure'} (missing columns, loose ends, odd levels, duplicates), then view once. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
       } });
     } else if (method === "tools/list") {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });

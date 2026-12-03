@@ -294,10 +294,18 @@ In **Settings > Skills > Memory and vision** (both on by default):
 
 - **Remember my preferences:** LLM mode reads your `preferences.md` before every request and saves a lasting preference on its
   own (*remember: new lines go on Draft*, *from now on boxes start with BX-*). It says when it saved one.
-- **Look at the view on its own:** LLM mode takes a picture of the Rhino view, every object tagged, when a request is about how
-  things look or what is on the screen. Positions and sizes come from the model's exact numbers.
+- **Look at the view on its own:** LLM mode takes a picture of the Rhino view when a request is about how things look or what
+  is on the screen. The picture has a grid; objects are tagged when there are few, so a busy model stays readable. Nexiy can
+  ask for a front, side or top view, zoom into part of the picture, or show members hidden behind others. Positions and
+  sizes come from the model's exact numbers.
 - **Open my folder** (or the command `NextraRhinoGhFolder`): `preferences.md`, `workflows/`, `plugins/` (your plug-in rules)
   and `scripts/` (your script library). Plain text: edit it by hand any time. Plug-in updates never touch it.
+
+**Structures.** After a change to a frame or any structure with many members, Nexiy checks it from its numbers: columns
+with no column below, member ends that touch nothing, beams on a level of their own, and members placed twice. Problems
+appear under **Check** with their handles (*r11: beam is 400 mm above the other members at level 2*). Nexiy fixes what it
+made itself and asks before changing what was there before. In a test with four hidden faults in a two-storey frame, it
+found 100% of them (0.2.17: 0%).
 
 The NextraRhinoGh plug-ins for Claude and ChatGPT read and write the same folder, and look and remember on their own.
 
