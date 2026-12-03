@@ -150,7 +150,7 @@ to connect, and Nexiy shows when they work in Rhino.
 ![The assistant panel](img/assistant/panel-hello.png)
 
 Type a request and press **Enter** (Shift+Enter for a new line). **Esc** stops a running request. Outside the text box, Esc closes the panel.
-**+** starts a new chat. Drag the header to move the panel, the corner to resize it.
+**+** starts a new chat. Drag the header to move the panel; drag any edge to make it wider or taller, or a corner for both.
 
 **Quick or LLM**
 

@@ -489,14 +489,25 @@ namespace Nextra.Host
                 case "resize":
                 {
                     // Windows: the system's own move / size loop (smooth, snaps); elsewhere the page moves the window by deltas
-                    bool native = PlatformQuirks.SystemDrag(this, (string)m["kind"] == "resize");
+                    bool native = PlatformQuirks.SystemDrag(this, (string)m["kind"] == "resize", (string)m["edge"] ?? "br");
                     Reply(id, native ? "{\"native\":true}" : "{\"native\":false}");
                     break;
                 }
                 case "moveBy":
                 {
                     int dx = (int?)m["dx"] ?? 0, dy = (int?)m["dy"] ?? 0;
-                    if ((bool?)m["resize"] == true) Size = new Size(Math.Max(MinimumSize.Width, Width + dx), Math.Max(MinimumSize.Height, Height + dy));
+                    if ((bool?)m["resize"] == true)
+                    {
+                        // one edge or a corner (Mac, where the page drives the size): left / top edges move the window too
+                        var edge = (string)m["edge"] ?? "br";
+                        int w = Width, hgt = Height, x = Location.X, y = Location.Y;
+                        if (edge.Contains('r')) w = Math.Max(MinimumSize.Width, Width + dx);
+                        if (edge.Contains('b')) hgt = Math.Max(MinimumSize.Height, Height + dy);
+                        if (edge.Contains('l')) { w = Math.Max(MinimumSize.Width, Width - dx); x = Location.X + (Width - w); }
+                        if (edge.Contains('t')) { hgt = Math.Max(MinimumSize.Height, Height - dy); y = Location.Y + (Height - hgt); }
+                        Location = new Point(x, y);
+                        Size = new Size(w, hgt);
+                    }
                     else Location = new Point(Location.X + dx, Location.Y + dy);
                     Reply(id, "{}");
                     break;

@@ -72,14 +72,19 @@ namespace Nextra.Host
 
         /// A borderless window moved or resized by the system's own loop, started while the mouse button is held on the page's
         /// header or grip (as if the title bar / frame corner were pressed). Mac: false (the page moves the window by deltas).
-        public static bool SystemDrag(Eto.Forms.Window w, bool resize)
+        /// `edge` for a resize: l, r, t, b or a corner (tl, tr, bl, br; the default); the system's own size loop for that edge
+        public static bool SystemDrag(Eto.Forms.Window w, bool resize, string edge = "br")
         {
             try
             {
                 var h = w.NativeHandle;
                 if (h == IntPtr.Zero) return false;
+                int hit = !resize ? HTCAPTION : edge switch
+                {
+                    "l" => 10, "r" => 11, "t" => 12, "tl" => 13, "tr" => 14, "b" => 15, "bl" => 16, _ => HTBOTTOMRIGHT,
+                };
                 ReleaseCapture();
-                SendMessage(h, WM_NCLBUTTONDOWN, (IntPtr)(resize ? HTBOTTOMRIGHT : HTCAPTION), IntPtr.Zero);
+                SendMessage(h, WM_NCLBUTTONDOWN, (IntPtr)hit, IntPtr.Zero);
                 return true;
             }
             catch { return false; }
