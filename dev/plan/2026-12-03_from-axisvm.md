@@ -29,6 +29,13 @@ The AxisVM panel was rebuilt in RhinoGh's layout, and the user asked for both pa
 - [ ] Nexiy's acts in AxisVM also react to calls shorter than one marker check: a newer marker mtime counts as work.
       Check whether RhinoGh's bridge activity has the same blind spot.
 
+- [ ] Notifications when a run is done or Nexiy asks back, with an on/off switch (user request, 2026-12-03). AxisVM has it on
+      Windows (NotifyIcon balloon, shown only while another window is in front). Rhino needs it on Windows and on Mac
+      (NSUserNotification / UNUserNotificationCenter through Eto or a native call).
+- [ ] LLM mode: the CLI model picked from a list (Codex's models cache, Claude Code's aliases, the provider's models API with a
+      saved key) and the run shown live (thinking, tool calls, tool answers, the reply as it streams), as AxisVM's panel now
+      does (`CliRunner.Models`, the `thinking` / `result` / `delta` events, `.card.live` in panel.html).
+
 ## Kept different on purpose
 
 - RhinoGh's modes are Quick / LLM with Manual / Auto. AxisVM's are Command / Quick / LLM, because AxisVM's shorthand is typed
