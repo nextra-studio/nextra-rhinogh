@@ -458,6 +458,10 @@ namespace Nextra.Host
                     if (m["failed"] != null) StatusDot.Fail();
                     Reply(id, "{}");
                     break;
+                case "notify":
+                    // the request finished or asks something: a system notification, only when another program is in front
+                    Reply(id, new JsonObject { ["shown"] = Notifier.Show((string)m["title"] ?? "Nexiy", (string)m["text"] ?? "") }.ToJsonString());
+                    break;
                 case "activate":
                     // the pointer is on a button of the inactive panel: activate it so the first click reaches the page
                     try { if (!HasFocus) { BringToFront(); Focus(); _web.Focus(); } } catch { }
