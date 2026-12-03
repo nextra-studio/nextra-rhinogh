@@ -154,8 +154,19 @@ Type a request and press **Enter** (Shift+Enter for a new line). **Esc** stops a
 
 **Quick or LLM**
 
-- **Quick:** a decision model picks one function from over 60 typed Rhino and Grasshopper functions, then fills in the values
-  from what you wrote. Fast (often under a second) and cheap.
+- **Quick:** fast (most requests under a second) and cheap. A decision model, which writes no text and only picks among
+  choices, works through your request step by step (0.2.14 and later):
+  1. One quick decision names the kind of every step: create, move or copy, place against another object, set a layer, name
+     or colour, delete, the view, a geometry operation (Offset, PlanarSrf, Loft, booleans, Split, DupBorder …) or a question.
+  2. For each step, the code lists exactly what your words can mean: *the lowest slab*, *the newest three points*, *it* (what
+     the last request made), *its south-west corner*, *2000 west plus 1000 north*. The decision model picks.
+  3. Rhino makes the change and looks again, so the next step can use what this one made.
+
+  For example: *copy the lowest slab 3000 up, then put a circle r425 on its top*; *move Outline so its lower corner sits on
+  the rectangle's lower corner*; *trace Plate's perimeter then inset that trace 300*. Questions are answered from the model
+  and change nothing: *what is the top slab's elevation*, *how far apart are A and B*, *how many chairs*. The whole request
+  is one undo step. A step Quick cannot do this way goes, with the whole request, to the fuller planner, and open work
+  (*a freeform mesh*) to the chat model.
   - **Lists:** *create layers 01 to 04*, *add layers A, B and C*, *circles of radius 250 at 0,0,0 and at 1000,0,0*: one call
     per item, one undo step.
   - **Follow-ups:** Quick remembers the last requests. *make a 100 x 100 x 100 box*, then *make another same size box next to
@@ -259,7 +270,7 @@ takes you back. On top, **In use now**; below, five tabs (the open one is underl
 
 | Tab | What you set there |
 |---|---|
-| **Models** | who decides (Quick) and who chats (LLM), each model's name, **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
+| **Models** | who decides (Quick) and who chats (LLM), each model from a menu (**Load models** asks the provider for its current chat models with your key; each list says where it comes from: your API key, your CLI or the built-in list; **Other…** for any name), **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
 | **Connection** | API keys, CLI or Desktop app (above) |
 | **Voice** | speech to text: provider and model |
 | **Nexiy** | Nexiy's liveliness and speed, as in Nexiy's menu |

@@ -7,7 +7,8 @@ buttons, see [The assistant](assistant.md).
 Contents:
 
 - [Three ways to connect](#three-ways-to-connect)
-- [Quick mode: a chain of decisions](#quick-mode-a-chain-of-decisions)
+- [Quick mode: step by step (0.2.14)](#quick-mode-step-by-step-0214)
+- [Quick mode: the planner and the chain of decisions](#quick-mode-the-planner-and-the-chain-of-decisions)
 - [The shape of a request: one change, a list, or several steps](#the-shape-of-a-request-one-change-a-list-or-several-steps)
 - [Memory: "it", "the same size", "next to it"](#memory-it-the-same-size-next-to-it)
 - [Before it asks you](#before-it-asks-you)
@@ -31,10 +32,41 @@ Each job can come from a different provider: for example Jev decides, Claude cha
 mix at a glance next to Quick / LLM ("Jev decides", "Claude chats", "OpenAI voice"), and in full in Settings under **In use
 now**.
 
-## Quick mode: a chain of decisions
+## Quick mode: step by step (0.2.14)
 
-**Next version: Quick mode reads the whole request at once, imagines, then acts.** Since 30 November 2026 (in the panel
-page, not yet in a release), Quick mode works like this:
+Every request in Quick mode goes first to a loop of small decisions:
+
+```
+ your request + what earlier requests made + the commands you typed in Rhino
+    │
+    ▼
+ 1. Steps        the request split into steps
+    ▼
+ 2. Plan         ONE decision: the kind of every step
+    │            create · move/copy · place · set · delete · view · geometry operation · question
+    │            a step none of these can do ─────────────────────────────┐ (nothing changed yet)
+    ▼  for each step                                                   │
+ 3. Look         the model as a numbered list; the code works out what  │
+                 the words can mean: the lowest / middle / newest,      │
+                 "it", an object's corners and centres, a direction     │
+ 4. Decide       ONE decision: only that kind's questions               │
+                 (which objects, how far, which corner, …)              │
+ 5. Act          Rhino makes the change and looks again                 │
+    │                                │                                  │
+    ▼ all steps done                 ▼ stuck: everything is undone      ▼
+  one undo step                    the request goes to the planner below, then to the chat model
+```
+
+- The decision model only picks among choices the code lists; it never makes up an object or a number.
+- Each decision takes about 0.15–0.2 s. On our 90 test requests the loop finished 67 itself (65 right).
+- A question (*how big is the table*, *how far apart are A and B*) is answered from the model, and nothing changes.
+- The objects keep their numbers for the whole request, so *the copy* and *the original* never get mixed up.
+
+What the loop hands on goes to the planner described next.
+
+## Quick mode: the planner and the chain of decisions
+
+**The planner reads the whole request at once, imagines, then acts:**
 
 1. **Code lists the options from your words and the model:**
     - the groups you might mean (layers, types, names, the selection, what the last request touched);
@@ -204,6 +236,14 @@ Our checks on 28 November 2026, on a test model in a live Rhino:
 | speech to text (a spoken request) | OpenAI 0.6–0.9 s, Gemini about 2 s |
 | next version, 100 fresh requests of every kind, Jev deciding (30 November) | 79 right (76 within 4 s), typical 1.8 s; the chain before: 59 (41 within 4 s) |
 | next version, 24 fresh requests of several steps, Jev | 18 right (17 within 4 s), typical 3.0 s; the chain before: 19, all over 5 s |
+
+Step by step (0.2.14, 2–3 December 2026, Jev deciding), 90 requests of every kind, many of several steps:
+
+| Version | Right | Time |
+|---|---|---|
+| 0.2.12 (planner, loop for chains only) | 71 of 90 | |
+| 0.2.13 (look-ups, geometry operations) | 77 of 90 | |
+| **0.2.14** (plan first, loop first, questions) | **87 of 90** | half within 0.72 s, 61 within 1 s; 72 needed no chat model |
 
 "Right" means the change in Rhino was the one asked for, or a sensible question when the request left something open.
 
