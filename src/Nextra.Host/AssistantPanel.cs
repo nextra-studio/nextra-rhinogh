@@ -317,7 +317,10 @@ namespace Nextra.Host
                     try
                     {
                         var pics = (m["images"] as JsonArray)?.Select(x => (string)x).Where(x => !string.IsNullOrEmpty(x)).ToList() ?? new List<string>();
-                        Reply(id, new JsonObject { ["id"] = CliRunner.Start((string)m["cli"], (string)m["prompt"], (string)m["model"], pics) }.ToJsonString());
+                        // the other files the person attached: { name, data } with a data: URL each
+                        var files = (m["files"] as JsonArray)?.OfType<JsonObject>().Select(f => ((string)f["name"] ?? "", (string)f["data"] ?? ""))
+                            .Where(f => f.Item2.Length > 0).ToList() ?? new List<(string, string)>();
+                        Reply(id, new JsonObject { ["id"] = CliRunner.Start((string)m["cli"], (string)m["prompt"], (string)m["model"], pics, files) }.ToJsonString());
                     }
                     catch (Exception e) { Reply(id, new JsonObject { ["error"] = e.Message }.ToJsonString()); }
                     break;

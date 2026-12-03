@@ -118,6 +118,32 @@ namespace Nextra.Host
             return files;
         }
 
+        /// the other files the person attached (a PDF, a CSV, a .3dm …) in the run folder under their own names, made safe
+        /// (data: URLs of any type; at most 6, 8 MB each; never over the pictures, the CLI's settings or each other)
+        static List<string> WriteFiles(string dir, List<(string name, string data)> attached)
+        {
+            var list = new List<string>();
+            foreach (var (name, data) in attached ?? new List<(string, string)>())
+            {
+                if (list.Count >= 6) break;
+                var mt = Regex.Match(data ?? "", @"^data:[^;,]*(;[^,]*)?;base64,(.+)$", RegexOptions.Singleline);
+                if (!mt.Success) continue;
+                byte[] bytes;
+                try { bytes = Convert.FromBase64String(mt.Groups[2].Value); } catch { continue; }
+                if (bytes.Length > 8 * 1024 * 1024) continue;
+                var baseName = (name ?? "").Replace('\\', '/').Split('/').Last();
+                var safe = Regex.Replace(baseName, @"[^\w.\- ]", "_").Trim().TrimEnd('.');
+                if (safe.Length > 120) safe = safe.Substring(safe.Length - 120);
+                if (safe.Length == 0 || safe.StartsWith(".")) safe = "file" + (list.Count + 1) + safe;
+                var f = Path.Combine(dir, safe);
+                if (File.Exists(f) || Directory.Exists(f) || safe.Equals("mcp.json", StringComparison.OrdinalIgnoreCase)) f = Path.Combine(dir, (list.Count + 1) + "_" + safe);
+                if (File.Exists(f) || Directory.Exists(f)) continue;
+                File.WriteAllBytes(f, bytes);
+                list.Add(f);
+            }
+            return list;
+        }
+
         // ---- running ---------------------------------------------------------------------------------------------------------
         /// MCP servers for the CLI: the NextraRhinoGh bridge, then the person's connectors
         static List<(string name, string command, List<string> args, Dictionary<string, string> env)> Servers()
@@ -130,7 +156,8 @@ namespace Nextra.Host
         }
 
         /// `images`: data URLs of the pictures the person added (written next to the run as pic1.png …; each CLI is pointed at them)
-        public static string Start(string cli, string prompt, string model, List<string> images = null)
+        /// `files`: the other files the person attached (name, data URL), written into the run folder; the CLI is told their full paths
+        public static string Start(string cli, string prompt, string model, List<string> images = null, List<(string name, string data)> files = null)
         {
             var found = Detect();
             if (!found.TryGetValue(cli, out var path)) throw new InvalidOperationException($"{Label(cli)} is not installed (or not on the PATH)");
@@ -140,6 +167,9 @@ namespace Nextra.Host
             var tmp = Path.Combine(Path.GetTempPath(), "nexiy-cli-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(tmp);
             var pics = WritePictures(tmp, images);
+            var att = WriteFiles(tmp, files);
+            if (att.Count > 0)
+                prompt = $"The person attached {att.Count} file(s); read them first (full paths):\n{string.Join("\n", att.Select(f => "- " + f))}\n\n" + prompt;
             if (pics.Count > 0 && cli != "codex")
                 prompt = $"The person added {pics.Count} picture(s): {string.Join(", ", pics.Select(Path.GetFileName))} in the working folder. Look at them first; they show what the request is about.\n\n" + prompt;
             var psi = new ProcessStartInfo(file) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = tmp,
@@ -160,7 +190,7 @@ namespace Nextra.Host
                 foreach (var a in new[] { "-p", "--output-format", "stream-json", "--verbose", "--mcp-config", cfgPath, "--strict-mcp-config" }) psi.ArgumentList.Add(a);
                 psi.ArgumentList.Add("--allowedTools");
                 foreach (var n in allowed) psi.ArgumentList.Add("mcp__" + n);
-                if (pics.Count > 0) psi.ArgumentList.Add("Read");     // to look at the pictures (read-only, in the run folder)
+                if (pics.Count > 0 || att.Count > 0) psi.ArgumentList.Add("Read");     // to look at the pictures and files (read-only, in the run folder)
                 if (!string.IsNullOrWhiteSpace(model)) { psi.ArgumentList.Add("--model"); psi.ArgumentList.Add(model); }
             }
             else if (cli == "codex")
