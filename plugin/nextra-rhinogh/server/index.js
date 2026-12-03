@@ -14,7 +14,7 @@ const APPDIR = path.join(process.env.APPDATA || (process.platform === "darwin"
   ? path.join(require("os").homedir(), "Library", "Application Support")
   : path.join(require("os").homedir(), ".config")), "NextraRhinoGh");
 const MODE = (process.env.NEXTRA_MODE || "full").toLowerCase();
-const VERSION = "0.2.14";
+const VERSION = "0.2.15";
 
 const TOOLS = [
   {
@@ -200,7 +200,7 @@ rl.on("line", async line => {
         protocolVersion: (params && params.protocolVersion) || "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: "nextra-rhinogh", version: VERSION },
-        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 6 tools. Start with memory {action:'list'}, then query/view before editing. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
+        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 6 tools. Start with memory {action:'list'}: obey the user's preferences, and save a lasting one (\"remember …\", \"always …\") with save_pref on your own. Then query (exact numbers for positions); use view on your own when the request is about how things look or what is on the screen, and after building a form. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
       } });
     } else if (method === "tools/list") {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });

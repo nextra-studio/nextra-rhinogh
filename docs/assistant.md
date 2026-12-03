@@ -273,10 +273,27 @@ takes you back. On top, **In use now**; below, five tabs (the open one is underl
 | **Models** | who decides (Quick) and who chats (LLM), each model from a menu (**Load models** asks the provider for its current chat models with your key; each list says where it comes from: your API key, your CLI or the built-in list; **Other…** for any name), **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
 | **Connection** | API keys, CLI or Desktop app (above) |
 | **Voice** | speech to text: provider and model |
-| **Nexiy** | Nexiy's liveliness and speed, as in Nexiy's menu |
-| **Skills** | Nextra plug-ins, skills and connectors (below) |
+| **Nexiy** | Nexiy's liveliness and speed, as in Nexiy's menu; **Notify me** (on by default): a Windows or Mac notification when a request is done, fails or asks you something, while you are in another program |
+| **Skills** | memory and vision, Nextra plug-ins, skills, connectors and your own functions (below) |
 
 ![Settings: Models](img/assistant/settings-models.png)
+
+## Memory and vision
+
+In **Settings > Skills > Memory and vision** (both on by default):
+
+- **Remember my preferences:** LLM mode reads your `preferences.md` before every request and saves a lasting preference on its
+  own (*remember: new lines go on Draft*, *from now on boxes start with BX-*). It says when it saved one.
+- **Look at the view on its own:** LLM mode takes a picture of the Rhino view, every object tagged, when a request is about how
+  things look or what is on the screen. Positions and sizes come from the model's exact numbers.
+- **Open my folder** (or the command `NextraRhinoGhFolder`): `preferences.md`, `workflows/`, `plugins/` (your plug-in rules)
+  and `scripts/` (your script library). Plain text: edit it by hand any time. Plug-in updates never touch it.
+
+The NextraRhinoGh plug-ins for Claude and ChatGPT read and write the same folder, and look and remember on their own.
+
+Measured (December 2026, LLM mode, a fresh model between the two turns): with memory, a preference said once was applied
+4 of 4 times, without it 0 of 4. Looking before and after every placement made exact placements worse (7 of 10 against 17
+of 20 without), so it looks only when appearance or the screen matters (9 of 10).
 
 ## Skills, connectors and Nextra Design
 

@@ -458,6 +458,11 @@ namespace Nextra.Host
                     if (m["failed"] != null) StatusDot.Fail();
                     Reply(id, "{}");
                     break;
+                case "openUserFolder":
+                    // Settings > Skills > Memory and vision: the user folder (preferences.md, workflows, scripts), as the Rhino command
+                    Reply(id, "{}");
+                    RhinoApp.InvokeOnUiThread(new Action(() => RhinoApp.RunScript("_NextraRhinoGhFolder", false)));
+                    break;
                 case "notify":
                     // the request finished or asks something: a system notification, only when another program is in front
                     Reply(id, new JsonObject { ["shown"] = Notifier.Show((string)m["title"] ?? "Nexiy", (string)m["text"] ?? "") }.ToJsonString());
@@ -589,7 +594,7 @@ namespace Nextra.Host
                 {
                     var tool = (string)m["tool"];
                     var args = m["args"]?.ToJsonString() ?? "{}";
-                    if (!(tool == "ops" || tool == "query" || tool == "run" || tool == "gh_edit" || tool == "undo" || tool == "view"))
+                    if (!(tool == "ops" || tool == "query" || tool == "run" || tool == "gh_edit" || tool == "undo" || tool == "view" || tool == "memory"))
                     {
                         Reply(id, Dispatcher.Reply(false, "not an assistant tool: " + tool));
                         break;

@@ -1,6 +1,6 @@
 # Status (2026-11-28)
 
-Latest release: **0.2.14** (2026-12-03): Yak (Windows + Mac) and GitHub release `v0.2.14` (Latest); website docs not yet updated.
+Latest release: **0.2.15** (2026-12-03): Yak (Windows + Mac) and GitHub release `v0.2.15` (Latest).
 
 ## Releases
 
@@ -23,6 +23,7 @@ Latest release: **0.2.14** (2026-12-03): Yak (Windows + Mac) and GitHub release 
 | 0.2.12 | 2026-12-02 | Quick "step by step" for chains and placements (one small decision per part on the real model; ~0.8 s; 90 requests: same accuracy as before, 27 done this way, 23 right); placements against other objects; the second reader without long reasoning (gpt-6-luna, low) and switched by measured time; the words' check and the decision API's yes / no; budgets instead of fixed limits; exact positions (were 4 digits) |
 | 0.2.13 | 2026-12-02 | Quick step by step with the conversation (what each request made: "it", "what I just made"), worked-out groups (lowest / highest / middle / newest), points of an object (corner onto corner, centred on, concentric, scale about a corner), geometry operations (Offset, PlanarSrf, Loft, booleans, Split, DupBorder ...), view-aware with tagged capture; 90 requests: 77 right (0.2.12: 71), the loop does 44 itself, 41 right |
 | 0.2.14 | 2026-12-03 | Quick plan round (one decision names each step's operation family; unknown steps go to the pipeline before anything changes), the loop first for every request, ASK questions answered from the model, first-to-newest pairs, empty new layers, r425 / upward / on top / layer said first / named curves; model menus with Load models and their source; 90 requests: 87 right (0.2.13: 77), 72 with no chat model, median 0.72 s |
+| 0.2.15 | 2026-12-03 | Memory and vision in LLM mode: remember (saves "remember / always / from now on" to preferences.md; saved lines repeated next to the request; fresh-conversation test 0/4 -> 4/4) and look (a picture of the view when looks matter; positions from query: looking at every placement 7/10 vs 17/20 never), switches in Settings > Skills; Windows / Mac notifications (done, asks, failed) while another program is in front; Quick answers as Markdown with maths; plug-in instructions: preferences first, save and look on their own |
 | 0.2.4 | 2026-11-29 | decisions instead of word rules (group first, the selection, never the same question twice); new functions (views, clipping planes, camera, facade surfaces, gaps, centre lines, structural model); your own Python functions; voice: microphone test, Unmute, silence cut-off, wake on "Nexiy", apply / cancel / undo by voice; Stop; CLI setup + Test; fixed Gemini CLI and Nextra Design |
 | 0.2.3 | 2026-11-28 | Quick does lists, follow-ups, several changes and twisted stacks (26 request sequences: 0.2.2 2–6, now 26 for every decider); Python time guard for every client; one click on Nexiy always shows the panel; Nexiy typing redrawn, sushi and onigiri snack breaks |
 
