@@ -1,6 +1,0 @@
-{
- "checkpoint": "c357"
-}
----
-reverted:
-c357: rhino: removed 0 added, restored 30

@@ -1,5 +1,0 @@
-{
- "command": "_Undo"
-}
----
-Nothing to undo.

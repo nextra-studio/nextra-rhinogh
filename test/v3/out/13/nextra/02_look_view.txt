@@ -1,6 +1,0 @@
-{
- "view": "iso"
-}
----
-rhino view 'Perspective' 777x600, zoom extents. Grid A-H x 1-8.
-8 object(s) in frame, tagged: r13235-r13242

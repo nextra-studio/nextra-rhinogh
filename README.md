@@ -227,12 +227,7 @@ The Mac version is new. Everything above works the same, with these differences:
 
 Something not working on your Mac? Please [open an issue](https://github.com/nextra-studio/nextra-rhinogh/issues). Include what the `NextraRhinoGh` command shows.
 
-<details>
-<summary>Mac build details</summary>
-
-The Mac plug-in is built from the same source code as the Windows one. Its build files are in [mac/](mac/); see [mac/README.md](mac/README.md).
-
-</details>
+The Mac plug-in is built from the same source code as the Windows one.
 
 ## Tools
 
@@ -250,7 +245,7 @@ The Mac plug-in is built from the same source code as the Windows one. Its build
 
 **Tokens.** All three MCPs were measured live in the same Rhino. Input and output are counted separately, including schemas and docs. Each result was checked neutrally, and every case gave the same correct model on all three.
 
-**v3** ([test/v3/REPORT.md](test/v3/REPORT.md)) covers 19 cases in one session. They include:
+**v3** covers 19 cases in one session. They include:
 - Rhino frames
 - GH towers and fins
 - Python and C# components
@@ -263,31 +258,9 @@ The Mac plug-in is built from the same source code as the Windows one. Its build
 | total tokens | **≈ 16.2k** | ≈ 77.0k (4.8×) | ≈ 237.7k (14.7×) |
 | billed input, no cache | **≈ 0.43M** | ≈ 4.12M (9.7×) | ≈ 11.46M (27×) |
 
-The earlier v2 benchmark (office, facade and gridshell) is in [test/v2/REPORT.md](test/v2/REPORT.md): 3.6× and 7.1× fewer tokens than the other two.
+The earlier v2 benchmark (office, facade and gridshell) gave 3.6× and 7.1× fewer tokens than the other two.
 
-**Testing.** A regression suite ([test/regress](test/regress/regress.py)) runs every case in one Rhino session and checks the results: 239 steps, all passing. The [October 13 tool audit](dev/reports/2026-10-13-tool-audit.md) records repaired edge cases, before/after images, and checkpoint limits.
-
-<details>
-<summary>Maintainers: publish from this public repository</summary>
-
-Source, marketplaces, and release downloads live together in **`nextra-studio/nextra-rhinogh`**.
-
-Bump the version in `tools/package.ps1`, `tools/deploy_dev.ps1`, `bridge/manifest.json`, `bridge/server/index.js`, and both `.csproj` files. Then build:
-
-```powershell
-./tools/package.ps1
-```
-
-Commit the generated `plugin/`, `.claude-plugin/marketplace.json`, and `.agents/plugins/marketplace.json` along with the source changes. Both marketplaces must list `nextra-rhinogh`. Publish the packages to this repository (replace `<ver>`):
-
-```powershell
-yak push dist/nextra-rhinogh-<ver>-rh8_0-win.yak
-gh release create v<ver> NextraRhinoGh-Setup.bat dist/nextra-rhinogh-plugin.zip dist/nextra-rhinogh-gpt-plugin.zip dist/nextra-rhinogh-agent-kit.zip dist/nextra-rhinogh-<ver>.mcpb dist/nextra-rhinogh-<ver>-rh8_0-win.yak --repo nextra-studio/nextra-rhinogh
-```
-
-Keep the plugin ZIP and `NextraRhinoGh-Setup.bat` filenames stable so the download links above keep working. Regenerate the simplified app diagrams with `python tools/make_install_images.py`.
-
-</details>
+**Testing.** A regression suite runs every case in one Rhino session and checks the results: 239 steps, all passing.
 
 ## Your own instructions
 
@@ -326,35 +299,19 @@ The folder names serve different roles:
 | `plugin/nextra-rhinogh/.claude-plugin/` | Claude's plugin manifest inside the installable package (MCP launch in `plugin/nextra-rhinogh/.mcp.json`). |
 | `.agents/` | Shared agent resources. OpenAI also discovers `.agents/plugins/marketplace.json` here. |
 | `plugin/nextra-rhinogh/.codex-plugin/` | OpenAI's native plugin manifest inside the installable package. |
-| `.codex/config.toml` | Optional local Codex workspace configuration for MCP. This is separate from a plugin manifest. |
+| `.codex/config.toml` | Optional local Codex workspace configuration for MCP (in the agent kit). This is separate from a plugin manifest. |
 
 The marketplace catalog tells the app where to find plugins. `.codex-plugin/plugin.json` describes an installable plugin and its bundled skills and MCP configuration. `.codex/config.toml` configures a particular Codex workspace; the general agent kit includes it so that workspace can connect directly to the MCP server. [OpenAI package format](https://developers.openai.com/plugins/build/plugins).
 
 The plugin folder carries its own `.claude-plugin/plugin.json` and `.mcp.json`, the same shape as Anthropic's own marketplace. Claude Desktop's marketplace sync fails on a manifest-free plugin folder, even though Claude Code accepts one. The standalone ZIPs are the same folder, zipped. [Claude marketplace manifest rules](https://code.claude.com/docs/en/plugins/marketplace-reference#how-an-entry-combines-with-pluginjson).
 
 
-```
-src/Nextra.Host     .rhp: 127.0.0.1 server (token), UI-thread dispatcher with timeouts + late results, dialog probe/dismiss, status dots, engine hot-reload
-src/Nextra.Engine   all Rhino/GH logic (hot-reloaded on rebuild): tools, shorthand parser/builder/writer, layout, vision, checkpoints, memory, API reference, user folder
-bridge/             MCP stdio bridge (zero-dependency Node) + .mcpb manifest
-skill/nextra/       SKILL.md, shorthand.md, workflows.md, api/*, plugins/<Category>.md (plug-in guides, auto-attached)
-plugin/             generated by tools/make_plugin.py: one plug-in (bridge + skill) for Claude Code and Codex / ChatGPT desktop
-.claude-plugin/     Claude marketplace catalog
-.agents/            shared agent resources + native OpenAI marketplace catalog
-docs/img/           README images (install pictures: tools/make_install_images.py)
-tools/              build.py, deploy_dev.ps1 (dev install with hot reload), package.ps1 (yak + mcpb + skill zip + plugin/), nx.py (test client), mcp_http.py
-test/               v1/ = first round (cases 01-16), v2/ = detailed benchmark, v3/ = all cases on three systems, regress/ = full regression suite
-dev/                developer guide, original plan, build checklist, reference code (information only, not part of the skill)
-```
 
-## Develop
+## Source
 
-1. Run `powershell tools/deploy_dev.ps1` once, with Rhino closed.
-2. Start Rhino.
-3. Edit the engine code, then run `python tools/build.py`. The next call uses the new engine; no Rhino restart is needed. Host changes do need a restart.
-4. Try calls with `python tools/nx.py query '{}'`, and check everything with `python test/regress/regress.py`.
-
-See [dev/](dev/README.md) for the full developer guide.
+This repository holds the free downloads only: the plug-in for Claude and ChatGPT / Codex (`plugin/`), the two
+marketplace catalogs, the Setup files and the docs. The source code is kept private; NextraRhinoGh stays free to use.
+Questions or problems: [open an issue](https://github.com/nextra-studio/nextra-rhinogh/issues).
 
 ## License
 
