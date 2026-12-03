@@ -29,18 +29,20 @@ The AxisVM panel was rebuilt in RhinoGh's layout, and the user asked for both pa
 - [ ] Nexiy's acts in AxisVM also react to calls shorter than one marker check: a newer marker mtime counts as work.
       Check whether RhinoGh's bridge activity has the same blind spot.
 
-- [ ] Notifications when a run is done or Nexiy asks back, with an on/off switch (user request, 2026-12-03). AxisVM has it on
+- [x] Notifications when a run is done or Nexiy asks back, with an on/off switch (user request, 2026-12-03). AxisVM has it on
       Windows (NotifyIcon balloon, shown only while another window is in front). Rhino needs it on Windows and on Mac
       (NSUserNotification / UNUserNotificationCenter through Eto or a native call).
+      Done in RhinoGh 75334e7 / release 0.2.15: Eto Notification on Windows and Mac, Settings > Nexiy "Notify me".
 - [ ] LLM mode: the CLI model picked from a list (Codex's models cache, Claude Code's aliases, the provider's models API with a
       saved key) and the run shown live (thinking, tool calls, tool answers, the reply as it streams), as AxisVM's panel now
       does (`CliRunner.Models`, the `thinking` / `result` / `delta` events, `.card.live` in panel.html).
+      RhinoGh already has the model menus with Load models (0.2.14); still to bring over: the live run view.
 
 - [ ] The command line's second round in AxisVM (2026-12-03): a pick view in the panel, points one at a time (`x,y,z`,
       `@dx,dy,dz`, a node), the host's selection used before the command and live while a step waits, options as chips
       with `<defaults>`, Esc in layers, Enter repeats. In Rhino the viewport itself can be picked through RhinoCommon
       (GetPoint / GetObject), which is better than a pick view: use that when RhinoGh gets a command line.
-- [ ] Before the assistant is set up, AxisVM's panel opens on Nexiy's sliders (as RhinoGh does): now the same in both.
+- [x] Before the assistant is set up, AxisVM's panel opens on Nexiy's sliders (as RhinoGh does): now the same in both.
 
 ## Kept different on purpose
 
