@@ -36,6 +36,12 @@ The AxisVM panel was rebuilt in RhinoGh's layout, and the user asked for both pa
       saved key) and the run shown live (thinking, tool calls, tool answers, the reply as it streams), as AxisVM's panel now
       does (`CliRunner.Models`, the `thinking` / `result` / `delta` events, `.card.live` in panel.html).
 
+- [ ] The command line's second round in AxisVM (2026-12-03): a pick view in the panel, points one at a time (`x,y,z`,
+      `@dx,dy,dz`, a node), the host's selection used before the command and live while a step waits, options as chips
+      with `<defaults>`, Esc in layers, Enter repeats. In Rhino the viewport itself can be picked through RhinoCommon
+      (GetPoint / GetObject), which is better than a pick view: use that when RhinoGh gets a command line.
+- [ ] Before the assistant is set up, AxisVM's panel opens on Nexiy's sliders (as RhinoGh does): now the same in both.
+
 ## Kept different on purpose
 
 - RhinoGh's modes are Quick / LLM with Manual / Auto. AxisVM's are Command / Quick / LLM, because AxisVM's shorthand is typed
