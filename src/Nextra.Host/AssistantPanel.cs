@@ -402,6 +402,12 @@ namespace Nextra.Host
                     CliRunner.Cancel((string)m["run"]);
                     Reply(id, "{}");
                     break;
+                case "cliModels":
+                {
+                    string cli = (string)m["cli"]; bool refresh = (bool?)m["refresh"] == true;
+                    System.Threading.Tasks.Task.Run(() => Reply(id, CliRunner.Models(cli, refresh).ToJsonString()));
+                    break;
+                }
                 case "cliDetect":
                     Reply(id, new JsonObject { ["clis"] = new JsonArray(CliRunner.Detect(true).Keys.Select(k => (JsonNode)k).ToArray()) }.ToJsonString());
                     break;

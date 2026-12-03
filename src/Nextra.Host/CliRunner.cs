@@ -25,6 +25,7 @@ namespace Nextra.Host
             public readonly ConcurrentQueue<JsonObject> Events = new ConcurrentQueue<JsonObject>();
             public volatile bool Done;
             public string Final = "", Error;
+            public string Model;    // the model the CLI says it runs (its own output), else the one asked for
             public string TempDir;
             public DateTime Started = DateTime.Now;
         }
@@ -96,6 +97,84 @@ namespace Nextra.Host
                 return o.Length > 0 ? o : Environment.GetEnvironmentVariable("PATH");
             }
             catch { return Environment.GetEnvironmentVariable("PATH"); }
+        }
+
+        // ---- the models of the signed-in CLI (user 2026-12-03: "the model names should be the live list from the CLI") ---------
+        // No model is called: Claude Code answers its stream-json `initialize` control request with the account's models, Codex
+        // its app server's `model/list` (both measured 2026-12-03, Claude Code 2.1.330, codex-cli 0.170). Gemini CLI has neither.
+        static readonly ConcurrentDictionary<string, JsonObject> _models = new ConcurrentDictionary<string, JsonObject>();
+
+        /// the model the CLI uses when none is chosen: the list's default (Codex), else unknown until the CLI says it
+        static string DefaultModel(string cli) =>
+            _models.TryGetValue(cli, out var o) ? (string)o["default"] : null;
+
+        /// { ok, models: [{ id, name, note }], default } or { ok: false, error }
+        public static JsonObject Models(string cli, bool refresh = false)
+        {
+            if (!refresh && _models.TryGetValue(cli, out var cached)) return cached;
+            if (!Detect().TryGetValue(cli, out var path)) return new JsonObject { ["ok"] = false, ["error"] = $"{Label(cli)} is not installed" };
+            if (cli != "claude" && cli != "codex") return new JsonObject { ["ok"] = false, ["error"] = $"{Label(cli)} cannot list its models" };
+            var (file, args) = Launcher(path);
+            var psi = new ProcessStartInfo(file) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true,
+                WorkingDirectory = Path.GetTempPath(), StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
+            foreach (var a in args) psi.ArgumentList.Add(a);
+            foreach (var a in cli == "claude" ? new[] { "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose" } : new[] { "app-server" }) psi.ArgumentList.Add(a);
+            psi.Environment["PATH"] = NodeAndPathEnv();
+            psi.Environment["NO_COLOR"] = "1";
+            Process p = null;
+            try
+            {
+                p = Process.Start(psi) ?? throw new InvalidOperationException("could not start " + Label(cli));
+                p.ErrorDataReceived += (s, e) => { };
+                p.BeginErrorReadLine();
+                void Send(JsonObject o) { p.StandardInput.WriteLine(o.ToJsonString()); p.StandardInput.Flush(); }
+                if (cli == "claude") Send(new JsonObject { ["type"] = "control_request", ["request_id"] = "models", ["request"] = new JsonObject { ["subtype"] = "initialize" } });
+                else Send(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = "initialize", ["params"] = new JsonObject { ["clientInfo"] = new JsonObject { ["name"] = "nextra-rhinogh", ["version"] = "1" } } });
+                var until = DateTime.Now.AddSeconds(40);
+                var list = new JsonArray(); string def = null;
+                while (DateTime.Now < until)
+                {
+                    var t = p.StandardOutput.ReadLineAsync();
+                    if (!t.Wait(until - DateTime.Now) || t.Result == null) break;
+                    JsonNode j; try { j = JsonNode.Parse(t.Result); } catch { continue; }
+                    if (j == null) continue;
+                    if (cli == "claude" && (string)j["type"] == "control_response")
+                    {
+                        var r = j["response"]?["response"] ?? j["response"];
+                        foreach (var m in r?["models"]?.AsArray() ?? new JsonArray())
+                        {
+                            var v = (string)m?["value"]; var res = (string)m?["resolvedModel"];
+                            if (string.IsNullOrEmpty(v)) continue;
+                            if (v == "default") { def = res; continue; }    // shown as "the CLI's default" in the panel
+                            list.Add(new JsonObject { ["id"] = v, ["name"] = (string)m["displayName"] ?? v, ["note"] = res ?? "" });
+                        }
+                        break;
+                    }
+                    if (cli == "codex" && (int?)j["id"] == 1)
+                    {
+                        Send(new JsonObject { ["jsonrpc"] = "2.0", ["method"] = "initialized" });
+                        Send(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 2, ["method"] = "model/list", ["params"] = new JsonObject() });
+                    }
+                    else if (cli == "codex" && (int?)j["id"] == 2)
+                    {
+                        foreach (var m in j["result"]?["data"]?.AsArray() ?? new JsonArray())
+                        {
+                            if ((bool?)m?["hidden"] == true) continue;
+                            var id = (string)m["model"] ?? (string)m["id"];
+                            if (string.IsNullOrEmpty(id)) continue;
+                            if ((bool?)m["isDefault"] == true) def = id;
+                            list.Add(new JsonObject { ["id"] = id, ["name"] = (string)m["displayName"] ?? id, ["note"] = (string)m["description"] ?? "" });
+                        }
+                        break;
+                    }
+                }
+                if (list.Count == 0) return new JsonObject { ["ok"] = false, ["error"] = $"{Label(cli)} did not list its models (signed in?)" };
+                var o = new JsonObject { ["ok"] = true, ["models"] = list, ["default"] = def };
+                _models[cli] = o;
+                return o;
+            }
+            catch (Exception e) { return new JsonObject { ["ok"] = false, ["error"] = e.Message }; }
+            finally { try { if (p != null && !p.HasExited) p.Kill(true); } catch { } }
         }
 
         /// the pictures as files in the run folder (data: URLs only; at most 6, 8 MB each)
@@ -230,7 +309,7 @@ namespace Nextra.Host
             }
             else throw new InvalidOperationException("unknown CLI " + cli);
 
-            var run = new Run { TempDir = tmp };
+            var run = new Run { TempDir = tmp, Model = string.IsNullOrWhiteSpace(model) ? DefaultModel(cli) : model };
             var id = "cli" + System.Threading.Interlocked.Increment(ref _next);
             Runs[id] = run;
             var p = Process.Start(psi) ?? throw new InvalidOperationException("could not start " + Label(cli));
@@ -292,7 +371,8 @@ namespace Nextra.Host
             var type = (string)j["type"];
             if (cli == "claude")
             {
-                if (type == "assistant")
+                if (type == "system" && (string)j["subtype"] == "init" && !string.IsNullOrEmpty((string)j["model"])) r.Model = (string)j["model"];
+                else if (type == "assistant")
                     foreach (var c in j["message"]?["content"]?.AsArray() ?? new JsonArray())
                     {
                         var ct = (string)c?["type"];
@@ -315,7 +395,8 @@ namespace Nextra.Host
             }
             else if (cli == "gemini")
             {
-                if (type == "tool_use") Emit(r, "tool", Short(j["parameters"]?.ToJsonString(), 160), ToolName((string)j["tool_name"]));
+                if (type == "init" && !string.IsNullOrEmpty((string)j["model"])) r.Model = (string)j["model"];
+                else if (type == "tool_use") Emit(r, "tool", Short(j["parameters"]?.ToJsonString(), 160), ToolName((string)j["tool_name"]));
                 else if (type == "message" && (string)j["role"] == "assistant") r.Final += (string)j["content"];
                 else if (type == "result" && (string)j["status"] != "success") r.Error = Short(j.ToJsonString(), 300);
             }
@@ -330,6 +411,7 @@ namespace Nextra.Host
             var arr = new JsonArray();
             while (r.Events.TryDequeue(out var e)) arr.Add(e);
             var o = new JsonObject { ["events"] = arr, ["done"] = r.Done, ["seconds"] = (int)(DateTime.Now - r.Started).TotalSeconds };
+            if (!string.IsNullOrEmpty(r.Model)) o["model"] = r.Model;
             if (r.Done)
             {
                 o["final"] = r.Final;

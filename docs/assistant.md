@@ -270,7 +270,7 @@ takes you back. On top, **In use now**; below, five tabs (the open one is underl
 
 | Tab | What you set there |
 |---|---|
-| **Models** | who decides (Quick) and who chats (LLM), each model from a menu (**Load models** asks the provider for its current chat models with your key; each list says where it comes from: your API key, your CLI or the built-in list; **Other…** for any name), **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
+| **Models** | who decides (Quick) and who chats (LLM), each model from a menu (each list is read live: from your API key, or from the CLI you are signed in to (Claude Code, Codex), with the CLI's default named; **Refresh** reads it again; **Other…** for any name). Under each answer: the model that actually answered, **Decide at** (how sure the decision model must be before Quick acts, default 0.60; below that it asks you) |
 | **Connection** | API keys, CLI or Desktop app (above) |
 | **Voice** | speech to text: provider and model |
 | **Nexiy** | Nexiy's liveliness and speed, as in Nexiy's menu; **Notify me** (on by default): a Windows or Mac notification when a request is done, fails or asks you something, while you are in another program |
