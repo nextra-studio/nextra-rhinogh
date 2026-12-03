@@ -281,6 +281,7 @@ namespace Nextra.Host
                         ["backdrop"] = _backdrop,
                         ["nexiyLevel"] = StatusDot.Level,
                         ["nexiySpeed"] = StatusDot.SpeedIndex,
+                        ["nexiySize"] = StatusDot.CurrentSize,
                         ["mode"] = AssistantSettings.Mode,
                         ["cli"] = AssistantSettings.Cli,
                         ["cliModel"] = AssistantSettings.CliModel,
@@ -437,6 +438,10 @@ namespace Nextra.Host
                 }
                 case "nexiySpeed":
                     StatusDot.SetSpeed((int?)m["speed"] ?? 1);
+                    Reply(id, "{}");
+                    break;
+                case "nexiySize":
+                    StatusDot.SetSize((int?)m["size"] ?? 24);
                     Reply(id, "{}");
                     break;
                 case "nexiyLevel":
