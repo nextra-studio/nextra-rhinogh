@@ -1,7 +1,7 @@
 # How the assistant works
 
 This page explains what happens between your request and the change in Rhino: how Quick mode decides, how it remembers,
-when it asks, how LLM mode, CLI mode and the desktop apps work, and how voice works. For setting it up and the panel's
+when it asks, how Chat mode, accounts and the desktop apps work, and how voice works. For setting it up and the panel's
 buttons, see [The assistant](assistant.md).
 
 Contents:
@@ -12,8 +12,8 @@ Contents:
 - [The shape of a request: one change, a list, or several steps](#the-shape-of-a-request-one-change-a-list-or-several-steps)
 - [Memory: "it", "the same size", "next to it"](#memory-it-the-same-size-next-to-it)
 - [Before it asks you](#before-it-asks-you)
-- [LLM mode: a chat model with every tool](#llm-mode-a-chat-model-with-every-tool)
-- [CLI mode and the desktop apps](#cli-mode-and-the-desktop-apps)
+- [Chat mode: a chat model with every tool](#chat-mode-a-chat-model-with-every-tool)
+- [Accounts and the desktop apps](#accounts-and-the-desktop-apps)
 - [How it was decided](#how-it-was-decided)
 - [Voice](#voice)
 - [Connectors and skills](#connectors-and-skills)
@@ -22,15 +22,14 @@ Contents:
 
 ## Three ways to connect
 
-| Way | Who thinks | Quick mode | LLM mode | You need |
-|---|---|---|---|---|
-| **API keys** | the providers, with your keys | a decision model (OpenAI, Jev or Gemini) | a chat model (Claude, OpenAI or Gemini) | one or more keys |
-| **CLI** | your own AI command-line tool, on your subscription | still a decision model (needs a decision key) | Claude Code, Codex or Gemini CLI | the CLI installed and signed in |
-| **Desktop app** | Claude or ChatGPT on your desktop | – | – | the NextraRhinoGh plug-in in that app |
+| Way | Who thinks in Chat mode | You need |
+|---|---|---|
+| **An account** (Nextra AI Chat) | the provider's official program (Codex, Claude Code or Gemini CLI), on your subscription | the account and Node.js |
+| **An API key** | the provider, with your key | a key, saved on the **Quick & keys** tab or under **Advanced** |
+| **A desktop app** (External AI Apps) | ChatGPT, Claude or another app; you chat there | Nextra installed into that app |
 
-Each job can come from a different provider: for example Jev decides, Claude chats and OpenAI transcribes. The panel shows the
-mix at a glance next to Quick / LLM ("Jev decides", "Claude chats", "OpenAI voice"), and in full in Settings under **In use
-now**.
+Quick mode is separate: it always uses a decision model (OpenAI, Jev or Gemini) with your own key. Each job can come from a
+different provider: for example Jev decides, your Claude account chats and OpenAI transcribes.
 
 ## Quick mode: step by step (0.2.14)
 
@@ -77,14 +76,14 @@ What the loop hands on goes to the planner described next.
    The same decision model reads it a second time with the options in reverse order.
 3. **The best readings are imagined on a copy of the model.** If the two readings agree, it acts. If they differ, the
    decision model compares what each would do and picks one.
-4. **It applies (Auto) or proposes (Manual) as before.** A change of several steps is one batch and one undo.
+4. **It applies (Make at once) or proposes (Ask me first) as before.** A change of several steps is one batch and one undo.
 
 It does not ask: what your words leave open is guessed from the model and said back ("assumed: …"). You correct it in your
 next message: "a bit more", "200 instead", "no, the top one", "undo that". Column grids, floor slabs and frame buildings are
 workflows: what you don't say takes a default (3 × 3 bays of 6 m, a 3.5 m storey, 300 columns, 250 slabs).
 
 The chain of decisions below still answers a list of three or more items, your answer to one of its questions, and anything
-the new reading finds no way for. LLM mode, pictures and voice are unchanged.
+the new reading finds no way for. Chat mode, pictures and voice are unchanged.
 
 Quick mode uses a **decision model**: OpenAI's Decisions API (`gpt-6-luna`), Jev (`jev-latest`) or Gemini Decision
 (`gemini-decision-1`). A decision model writes no text. It returns probabilities for fixed choices, in a few tenths of a
@@ -125,7 +124,7 @@ Before it decides, Quick reads the **shape** of your request from its structure,
 | **Several steps** | *make a box, copy it 2 m up and put both on a new layer Stack* | a short plan, each step one function, built in order on what the step before made; **one undo step** for all |
 | **All but some** | *delete all layers except Default*, *hide all layers apart from Slabs* | the list of the others; what you left out is never touched |
 | **Each its own** | *give every layer a different colour* (or material) | one call per layer, each with its own value |
-| **Open work** | *a freeform mesh*, *a twisting tower* | handed to the chat model (LLM mode's agent) |
+| **Open work** | *a freeform mesh*, *a twisting tower* | handed to the chat model (Chat mode's agent) |
 
 After a list or a plan the result is checked: "made 3 of 4" says which one failed and why, instead of a silent miss.
 
@@ -153,12 +152,13 @@ A question costs you time, so Quick looks for the answer itself first, cheapest 
 5. **one question to you**, naming exactly what is missing ("How far apart, in mm?").
 
 If a chat model had to pick the objects and was not sure, the change is shown as a proposal (**Apply** / **Discard**) even in
-Auto mode, with a note to check them. When you reply to a question, your reply continues the same request and keeps what
+**Make at once** mode, with a note to check them. When you reply to a question, your reply continues the same request and keeps what
 was already decided; if your reply is a new request instead, the question is dropped.
 
-## LLM mode: a chat model with every tool
+## Chat mode: a chat model with every tool
 
-LLM mode skips the decisions. One chat model of your choice gets the same tools the desktop apps use:
+Chat mode (some messages call it LLM mode) skips the decisions. One chat model of your choice gets the same tools the desktop
+apps use. With an API key saved on the **Quick & keys** tab, they are:
 
 | Tool | What it does |
 |---|---|
@@ -169,25 +169,25 @@ LLM mode skips the decisions. One chat model of your choice gets the same tools 
 | **read_skill** | reads an installed skill before work it covers |
 | **connector** | a tool of another app you connected (see below) |
 
-It works in rounds (look, change, check) for up to 14 rounds and a fixed token budget per request; it says how far it got if
+With that kind of key it works in rounds (look, change, check) for up to 14 rounds and a fixed token budget per request; it says how far it got if
 it stops. Older tool results are shortened to one line, so a long task does not resend everything every round. The whole
 request is **one undo**.
 
 When Quick hands a request over (open work), the chat model gets a compact handover: your request, what Quick already
 decided, the functions that fit best and the memory, not the whole conversation.
 
-## CLI mode and the desktop apps
+## Accounts and the desktop apps
 
-**CLI mode:** your own Claude Code, Codex or Gemini CLI does LLM mode's work with your own sign-in and subscription. It works
-Rhino through NextraRhinoGh's MCP bridge, as the desktop apps do. Only NextraRhinoGh's tools (and connectors you added) are
-allowed; your request goes in directly, never through a command line. Its steps appear in the panel as they happen. Quick
-mode still uses a decision key from the API keys view.
+**Accounts and Advanced keys:** a small Nextra service (Node.js) runs the chat. With an account it starts the provider's
+official program (Codex, Claude Code or Gemini CLI) with your own sign-in. With a key under **Advanced** it sends the requests
+to your provider through LiteLLM, a library. LiteLLM runs in its own private Python, which Nextra sets up once. Either way the chat works Rhino through NextraRhinoGh's MCP bridge,
+as the desktop apps do. It may use only NextraRhinoGh's tools and your connectors, and read attached files; shell commands,
+file edits and web requests are refused. Its steps appear in the panel as they happen, and words you add while it works go
+into the same run.
 
-**Desktop app:** you chat in Claude or ChatGPT on your desktop with the NextraRhinoGh plug-in installed there. The panel then
-has no chat; Nexiy shows when they work in Rhino.
+**Desktop app:** you chat in ChatGPT, Claude or another app with Nextra installed there. Nexiy shows when they work in Rhino.
 
-Switching: Settings → Connection. Its three views (API keys, CLI, Desktop app) only show; **Use …** switches, and the one in
-use has a ✓.
+Switching: the button in the text box chooses who answers; Settings → AI connects accounts and apps.
 
 ## How it was decided
 
@@ -198,28 +198,26 @@ value), by whom (the decision model, a chat model, a rule, or you), how sure (p 
 
 ## Voice
 
-With speech to text on (Settings → Voice), a microphone button appears next to the text box.
+Voice works only with an OpenAI or Gemini API key, set up under Settings → Voice. Without one the voice buttons are hidden.
 
-- **Models:** each provider's own speech-to-text model: OpenAI `gpt-transcribe`, Gemini `gemini-3.5-transcribe`. Both answer
-  in about 1–2 s. Any model name can be typed.
-- **Push to talk** (default): hold the button while you speak, let go; or click to start and click to stop. The words land in
-  the box for you to check and send. A ring around the button follows your voice while it records.
-- **Hands-free:** click once and speak. A speech detector in the panel (Silero, running on your computer) hears where each
-  request starts and ends; after a pause the words are shown as your message and sent. Listening pauses while Nexiy works and
-  stops when you click again or close the panel.
-- **Details** (Voice tab): send at once on or off (off: the words wait in the box), the pause that ends a request (0.6–2.5 s),
-  the detector's sensitivity, and the microphone's noise suppression, echo cancellation and automatic volume.
+- **Models:** each provider's own speech-to-text model: OpenAI `gpt-transcribe`, Gemini `gemini-3.5-transcribe`. Any model
+  name can be typed.
+- **Dictate** (microphone button): hold it while you speak, or click to start and click to stop. The words land in the box.
+- **Talk** (wave button): a conversation. A speech detector in the panel (Silero, running on your computer) hears where each
+  request starts and ends. It keeps listening while Nexiy works, so you can add, correct, say *stop* or *undo*. Nexiy reads the
+  start of its answer aloud with your computer's own voice, and you can speak over it.
 - **Numbers become digits:** "one hundred by two hundred" is written 100 by 200, so Quick reads it.
-- **When nothing is heard** it says so: a muted microphone ("the microphone is muted …"), silence ("Nothing was heard …"),
-  or no words in the recording. On Windows only for now.
+- **When nothing is heard** it says so: a muted microphone, silence, or no words in the recording. On Windows only for now.
+
+The settings are described in [The assistant](assistant.md#speech-and-who-does-what).
 
 ## Connectors and skills
 
-- **Connectors** are MCP servers with tools from other apps. In CLI mode your CLI runs them; with API keys the plug-in runs
-  them itself, starts one the first time a request needs it, and stops it when you change it or close Rhino. LLM mode sees a
-  short list of their tools and asks for a tool's details only when it uses it, so many connectors do not slow every
-  request. Quick mode does not use them.
-- **Skills** are instructions LLM mode reads when a request needs them. Add them from a GitHub address, a file or by dropping
+- **Connectors** are MCP servers with tools from other apps. With an account or an Advanced key, the chat gets them
+  from the Nextra service. With a key from the **Quick & keys** tab the plug-in runs them itself, starts one the first time a
+  request needs it, and stops it when you change it or close Rhino; the model then sees a short list of their tools and asks
+  for a tool's details only when it uses it. Quick mode does not use them.
+- **Skills** are instructions Chat mode reads when a request needs them. Add them from a GitHub address, a file or by dropping
   one onto the panel.
 
 ## Measured
@@ -249,8 +247,8 @@ Step by step (0.2.14, 2–3 December 2026, Jev deciding), 90 requests of every k
 
 ## Good to know
 
-- Every change is one undo step; **Undo** under an answer undoes that whole request.
+- Every change is one undo step. The **Undo** card under an answer takes back that whole request.
 - Keys are stored by your operating system and go only to their own provider; the panel shows the last 4 characters.
-- Quick works with what you wrote and what is in the model; for open, creative or many-step work use LLM mode (or let Quick
+- Quick works with what you wrote and what is in the model; for open, creative or many-step work use Chat mode (or let Quick
   hand it over).
 - On a Mac the assistant is the same, except voice (not yet) and that it has not been confirmed on a real Mac.

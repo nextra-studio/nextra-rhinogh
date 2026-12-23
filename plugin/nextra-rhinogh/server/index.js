@@ -14,81 +14,21 @@ const APPDIR = path.join(process.env.APPDATA || (process.platform === "darwin"
   ? path.join(require("os").homedir(), "Library", "Application Support")
   : path.join(require("os").homedir(), ".config")), "NextraRhinoGh");
 const MODE = (process.env.NEXTRA_MODE || "full").toLowerCase();
-const VERSION = "0.2.18";
+const VERSION = "0.2.19";
 
-const TOOLS = [
-  {
-    name: "view",
-    description: "Image of Rhino or the GH canvas with an 8x8 grid (A-H x 1-8) and short handle tags (r12 / g4). Region-first: crowded overviews return per-cell counts instead of tags; then pass focus:'C3:E5'. Viewport is restored after capture.",
-    inputSchema: { type: "object", properties: {
-      target: { type: "string", enum: ["rhino", "gh", "gh_preview"], description: "default rhino; gh_preview = unbaked GH geometry in Rhino" },
-      focus: { type: "string", description: "cells 'C3:E5' of the last image | handles 'r3 r7' / 'g12' | filter 'layer:Walls' 'group:Inputs'" },
-      view: { type: "string", description: "current|top|front|right|left|back|persp|iso|<named view>" },
-      mode: { type: "string", description: "display mode, default shaded ('current' keeps)" },
-      tags: { type: "string", enum: ["auto", "on", "off"] },
-      isolate: { type: "boolean", description: "hide everything except focus" },
-      size: { type: "array", items: { type: "number" }, description: "[w,h] px, default 800x600" },
-    } },
-  },
-  {
-    name: "query",
-    description: "Text answers, cheapest first. rhino: level summary→list(one line + oriented box per object)→detail→verts. gh: summary→list(shorthand)→detail(state,code,data)→data. components: search installed GH components with ports. api: search RhinoCommon / GH SDK / rhinoscriptsyntax reference. docs: skill docs + user's workflows. library: saved scripts. structure: a frame checked from its numbers (columns with no column below, member ends touching nothing, beams on a level of their own, duplicates; filter optional). status: busy/dialog state (works while Rhino is blocked).",
-    inputSchema: { type: "object", properties: {
-      scope: { type: "string", enum: ["rhino", "gh", "structure", "components", "api", "docs", "library", "status", "instances"] },
-      instance: { type: "string", description: "bind this session to the Rhino that has this file open (or pid); also accepted by every tool; sticky" },
-      filter: { type: "string", description: "rhino: 'r3 r4' 'layer:X type:curve name:C* sel cells:C3:E5 bbox:x0,y0,z0,x1,y1,z1'; gh: 'g12 group:X type:Loft errors sel near:g12:2 cells:..'; components: 'extrude' '@Karamba3D'; api: 'loft curves' 'Brep.CreateFromLoft' 'rs.AddLoftSrf'; docs: 'shorthand' 'workflows/x'" },
-      level: { type: "string", enum: ["summary", "list", "detail", "verts", "data"] },
-      limit: { type: "integer" }, offset: { type: "integer" },
-      name: { type: "string", description: "library: script name to read" },
-      dismiss_dialog: { type: "boolean", description: "status only: cancel the modal dialog blocking Rhino" },
-    } },
-  },
-  {
-    name: "run",
-    description: "Run Python 3 (default) or C# in Rhino. Helpers: doc, rg, h('r3'|'g5') → object, handle(obj), ghdoc(), args. Returns stdout, Rhino delta (+added ~modified -deleted with handles), GH delta, errors with the failing lines, checkpoint id. Fix with patch instead of resending code.",
-    inputSchema: { type: "object", properties: {
-      lang: { type: "string", enum: ["py", "cs"] },
-      code: { type: "string" },
-      patch: { type: "array", items: { type: "object", properties: { find: { type: "string" }, replace: { type: "string" } }, required: ["find", "replace"] }, description: "edits applied to the previous code of this lang" },
-      file: { type: "string" }, lib: { type: "string", description: "library script name" },
-      args: { type: "object" }, save_as: { type: "string", description: "save to library on success" },
-      label: { type: "string" },
-    } },
-  },
-  {
-    name: "gh_edit",
-    description: "Edit the Grasshopper canvas with shorthand diffs (grammar: query scope:'docs' filter:'shorthand'). Lines apply independently; failures come back per line with valid ports/alternatives. Also: script edits, open/new/save, bake, layout:'tidy'. Auto layout + checkpoint + solve; returns ids, errors, results.",
-    inputSchema: { type: "object", properties: {
-      ops: { type: "string", description: "shorthand lines, e.g. 'n = Number Slider {v=5, r=1..10, int}\\nc = Circle (R=n)'" },
-      script: { type: "object", description: "{handle, code | patch:[{find,replace}] | file | mirror:true | from_mirror:true}" },
-      layout: { type: "string", description: "auto (default) | tidy | tidy:<filter> | none" },
-      open: { type: "string" }, new: { type: "boolean" }, save: { type: "string", description: ".gh/.ghx, or .ghs = the definition as shorthand text (readable, diffable; open builds it)" },
-      bake: { type: "array", items: { type: "string" }, description: "handles (g5 or g5.Port) to bake" }, layer: { type: "string" },
-      solve: { type: "boolean" }, atomic: { type: "boolean" }, echo: { type: "boolean" }, show: { type: "boolean" },
-    } },
-  },
-  {
-    name: "ops",
-    description: "Typed edit menu, checked, one undo step: list | elements | run {fn,args,targets} or {calls:[..]} (target \"$2\" = call 2's objects). Prefer over code for plain edits.",
-    inputSchema: { type: "object", properties: {
-      action: { type: "string", enum: ["list", "elements", "run"] },
-      fn: { type: "string" }, args: { type: "object" }, targets: { type: "array", items: { type: "string" } }, calls: { type: "array" },
-    } },
-  },
-  {
-    name: "undo",
-    description: "Revert to before a checkpoint (from run / gh_edit replies) or the last N steps. Rhino objects and layer changes are restored; GH document from its archive.",
-    inputSchema: { type: "object", properties: { checkpoint: { type: "string" }, steps: { type: "integer" }, list: { type: "boolean" } } },
-  },
-  {
-    name: "memory",
-    description: "User memory in a persistent folder outside the plug-in. list (compact preferences, workflow triggers, learned rules and library; call at session start; includes folder path) | save_pref {text:'key: value'} (lasting preferences; same key replaces) | save_workflow {name, when, text} (short verified reusable procedure; read existing first) | save_guide {name=plug-in category, text} (user-specific plug-in rules; read existing first) | log_mistake {text, fix} | compact (show proposal to user, then set_rules) | save_script {name, code, doc} | read_script {name}. Read full workflows and guides through query docs only when needed.",
-    inputSchema: { type: "object", properties: {
-      action: { type: "string", enum: ["list", "save_pref", "set_prefs", "log_mistake", "compact", "set_rules", "save_script", "read_script", "delete_script", "save_workflow", "save_guide"] },
-      text: { type: "string" }, fix: { type: "string" }, name: { type: "string" }, code: { type: "string" }, doc: { type: "string" }, lang: { type: "string" }, when: { type: "string" },
-    } },
-  },
-].filter(t => MODE !== "ask" || t.name === "view" || t.name === "query");
+// the tool registry next to this file: a copy of the bridge without it cannot work, so say so and stop
+let REGISTRY;
+try { REGISTRY = require("./tools.json"); }
+catch (e) {
+  fs.writeSync(2, "nextra bridge: cannot load tools.json (it must be in the same folder as index.js): " + e.message.split("\n")[0] + "\n");
+  process.exit(1);
+}
+
+// name, description, inputSchema and MCP annotations of every tool live in tools.json; `permission` (read | write)
+// is for this bridge only and is not sent over MCP. Ask mode lists the read tools.
+const TOOLS = REGISTRY
+  .filter(t => MODE !== "ask" || t.permission === "read")
+  .map(({ permission, ...tool }) => tool);
 
 // ---- instance binding (no cross-talk between Rhino instances) ----
 // Every Rhino publishes server-<pid>.json {port, token, pid, started, file, path}. A session is bound to ONE instance:

@@ -1,6 +1,6 @@
 <img src="docs/img/icon.png" alt="" width="64" align="right">
 
-# NextraRhinoGh — Rhino 8 + Grasshopper
+# NextraRhinoGh: Rhino 8 + Grasshopper
 
 Seven token-lean tools let an LLM build and change Rhino models and Grasshopper definitions. It works from ChatGPT desktop / Codex, Claude Desktop, Claude Code, or any MCP client. Replies say what changed, images carry tags the model can point at, and model and definition edits receive undo checkpoints.
 
@@ -179,7 +179,7 @@ The first command adds this repository as a marketplace. The second installs its
 
 </details>
 
-Both plugin ZIPs include the **Rhino tools and NextraRhinoGh skill**.
+Both plugin ZIPs include the **Rhino tools and NextraRhinoGh skills**.
 
 ### Try it
 
@@ -193,9 +193,21 @@ Keep Rhino 8 open first. In ChatGPT make sure the top toggle is on **Work**: the
 ### Nexiy and the assistant
 
 **Nexiy**, the small figure in the bottom-right corner of Rhino, shows the connection: green = an AI app is working in Rhino,
-amber = ready, red = down (click it to restart). Nexiy also opens an **optional assistant panel** inside Rhino, with your own
-AI key (OpenAI, Gemini, Claude, Jev) or your own AI command-line tool (Claude Code, Codex, Gemini CLI). It is off until you set
-it up. How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
+amber = ready, red = down (click it to restart).
+
+Nexiy also opens an **optional assistant panel** inside Rhino. Chat there with your own ChatGPT or Claude account, or your
+own API key. A button in the text box shows who answers and with which model.
+
+- While it works, you see each step. The answer starts with the result, and a change to the model has an **Undo** card.
+- You can add or correct something while it works.
+- You can talk to it, or dictate. Voice needs an OpenAI or Gemini API key (**Settings > Voice**).
+
+The same panel can install Nextra into ChatGPT desktop, Claude / Cowork, Gemini CLI or Mistral Vibe (**Settings > AI >
+External AI Apps**), as another way than the steps above. In the Claude desktop app, you also add the plugin once under
+**Customize > Plugins**. Chat needs Node.js, and it is off until you set it up. Google account sign-in works only for Gemini
+Code Assist Standard or Enterprise and has not been tested. Mistral account sign-in is not available yet.
+
+How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
 
 ![The assistant panel in Rhino](docs/img/assistant/panel-hello.png)
 
