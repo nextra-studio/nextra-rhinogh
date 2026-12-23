@@ -181,6 +181,20 @@ The first command adds this repository as a marketplace. The second installs its
 
 Both plugin ZIPs include the **Rhino tools and NextraRhinoGh skills**.
 
+### Nextra.fem: structural analysis
+
+This marketplace also has the skill of [Nextra.fem](https://nextra.studio/tools/fem), the finite element plug-in for Grasshopper (frames, shells, form finding, Eurocode and Japanese design).
+
+1. In Rhino's **PackageManager** install **nextra-fem**, then restart Rhino.
+2. In your AI app install **Nextra.fem** from the same marketplace, next to NextraRhinoGh. In Claude Code:
+
+   ```text
+   claude plugin marketplace update nextra-rhinogh
+   claude plugin install nextra-fem@nextra-rhinogh
+   ```
+
+It needs the NextraRhinoGh plugin too: the skill works with its tools. If you use only the assistant panel inside Rhino, switch on **Settings > Skills > Nextra.fem** there instead.
+
 ### Try it
 
 Keep Rhino 8 open first. In ChatGPT make sure the top toggle is on **Work**: the Chat button does not run the plugin, and it is the one people click first. Then send the same example in both apps (it is the plugin's built-in example prompt):
@@ -309,6 +323,7 @@ The folder names serve different roles:
 |---|---|
 | `.claude-plugin/` | Claude's marketplace catalog. |
 | `plugin/nextra-rhinogh/.claude-plugin/` | Claude's plugin manifest inside the installable package (MCP launch in `plugin/nextra-rhinogh/.mcp.json`). |
+| `plugin/nextra-fem/` | The Nextra.fem skill as its own plugin. |
 | `.agents/` | Shared agent resources. OpenAI also discovers `.agents/plugins/marketplace.json` here. |
 | `plugin/nextra-rhinogh/.codex-plugin/` | OpenAI's native plugin manifest inside the installable package. |
 | `.codex/config.toml` | Optional local Codex workspace configuration for MCP (in the agent kit). This is separate from a plugin manifest. |
@@ -328,3 +343,5 @@ Questions or problems: [open an issue](https://github.com/nextra-studio/nextra-r
 ## License
 
 [Apache License 2.0](LICENSE). Free to use, including commercially. Keep the copyright and license notice ([NOTICE](NOTICE)) and mark any changes you make. The license also grants a patent right to use the code.
+
+Exception: `plugin/nextra-fem/` is not under the Apache license. It is free to use together with Nextra.fem.

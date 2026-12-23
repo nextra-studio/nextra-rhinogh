@@ -1,0 +1,20 @@
+# Index of the pages
+keywords: index pages list contents overview
+
+- `references/api/build.md` - API build: a whole structure in one call
+- `references/api/results.md` - API results: forces, reactions, displacements, utilisation, logs
+- `references/gh/components.md` - Components (inputs and outputs)
+- `references/gh/design.md` - Design checks: EC3, EC5, EC2 - which combinations, ULS and SLS
+- `references/gh/examples.md` - Ready examples: the fastest start
+- `references/gh/rules.md` - Grasshopper rules (gh_edit shorthand)
+- `references/gh/workflows/first-beam.md` - First beam in Grasshopper (tested)
+- `references/gh/workflows/membrane.md` - Tensile membrane on steel: form finding, loads, steel check (tested)
+- `references/gh/workflows/portal-frame.md` - Portal frame with wind and EC3 (tested)
+- `references/gh/workflows/slab.md` - Concrete slab (shell) (tested)
+- `references/headless.md` - Without a Rhino window: MCP server and nextra-fem.exe
+- `references/karamba.md` - Karamba3D and Nextra.fem: what is called what
+- `references/start/axes.md` - Axes: global and local, "about" and "along"
+- `references/start/members.md` - Line, polyline, segments, members and buckling length
+- `references/start/mistakes.md` - Mistakes assistants make, and how to avoid them
+- `references/start/tools.md` - Tools: the API, gh_edit and search
+- `references/troubleshooting.md` - Troubleshooting

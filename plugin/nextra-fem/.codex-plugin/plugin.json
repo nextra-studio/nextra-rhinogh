@@ -1,0 +1,37 @@
+{
+  "name": "nextra-fem",
+  "version": "1.4.0",
+  "description": "Skill for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Uses the tools of the nextra-rhinogh plug-in.",
+  "author": {
+    "name": "Tatsuki",
+    "url": "https://nextra.studio/"
+  },
+  "homepage": "https://nextra.studio/tools/fem",
+  "repository": "https://github.com/nextra-studio/nextra-rhinogh",
+  "keywords": [
+    "rhino",
+    "grasshopper",
+    "structural-engineering",
+    "finite-element",
+    "eurocode"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Nextra.fem",
+    "shortDescription": "Structures in Grasshopper",
+    "longDescription": "Skill for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Uses the tools of the nextra-rhinogh plug-in. Needs Rhino 8 with the packages nextra-fem and Nextra-RhinoGh (Package Manager).",
+    "developerName": "Tatsuki",
+    "category": "Design",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://nextra.studio/tools/fem",
+    "defaultPrompt": [
+      "Build a steel portal frame in Nextra.fem and check it to EC3"
+    ],
+    "brandColor": "#32D5A0",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
