@@ -1,5 +1,5 @@
 # API results: forces, reactions, displacements, utilisation, logs
-keywords: check plausible view picture html png canvas results forces reactions displacements utilisation members log summary case combination read numbers JP long short 長期 短期
+keywords: natural frequency frequencies vibration mode station midspan csv table check plausible view picture html png canvas results forces reactions displacements utilisation members log summary case combination read numbers JP long short 長期 短期
 
 `run {lib:"nextra_fem", args:{call:"results", what:"…", group?:"…", case?:"…", member?:"…"}}` - default group = the
 last build.
@@ -17,8 +17,21 @@ last build.
 Cases: the load cases by name (G, W …) and the combinations by their formula ("1.35 x G + 1.5 x W"; code JP: "短期 地震時: G+P+Kx", or in ASCII
 "JP Short Seismic: G+P+K", where each case is the letter of its kind if its own name is not ASCII); `summary`
 lists them. Forces are local (see `references/start/axes.md`): My = about local y (a floor beam's sagging moment),
-Vz goes with My. Units come with every answer. `forces` gives the largest value along each member, not where
-it occurs (Beam Forces in Grasshopper gives the stations).
+Vz goes with My. Units come with every answer. `forces` gives the largest value along each member, without
+sign or place. At a place: `member:"B", at:[2.25, 3]` = the forces with their sign at these distances from the start of the member (My < 0 = sagging).
+Largest sagging **and** hogging with place and combination, in one call: `{what:"forces", case:"envelope"}` (over all ULS combinations).
+
+## Load that may stand on some spans only (pattern loading)
+One case per span, `"combinations": "none"`, one `build`, then one call; no patterns and no combinations by hand:
+```json
+{"what": "forces", "case": "envelope", "member": "B", "always": {"G": 1.35}, "any": {"Q1": 1.5, "Q2": 1.5, "Q3": 1.5}}
+```
+`any` = each of these loads is added at every place where it makes the value larger. `My.min` = largest sagging, `My.max` = largest hogging. Linear analysis only.
+
+As a table: `format:"csv"` or `file:"C:/…/x.csv"` → `references/api/change.md`.
+
+Natural frequencies: `"modes": 5` in the spec. The answer has `frequencies_hz` and `modes_move_along` (the first mode is often **sideways**: take the
+one along z for a floor) and `modes_mass`. Loads are no mass unless you say so: `"modes": {"count": 5, "mass": {"G": 1, "Q": 0.3}}`.
 
 Linear `MaxD` (and build `max_displacement`) is the largest over **every** solved case and combination, also the
 factored ULS ones - for a deflection to report use `displacements` with an SLS combination or the load case.

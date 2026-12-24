@@ -1,6 +1,6 @@
 ---
 name: nextra-fem
-description: Structural finite element analysis and Eurocode design (EC3 steel, EC5 timber, EC2 concrete) with the Nextra.fem Grasshopper plug-in in Rhino 8, through the nextra-rhinogh tools (run, gh_edit, query, view) or, without a Rhino window, its own fem_* MCP tools. Use it whenever the person wants to build or analyse a structure in Nextra.fem - beams, columns, frames, trusses, slabs, supports, load cases, loads, load combinations, second-order analysis, buckling, natural frequencies, section optimisation, section forces, reactions, deflections or utilisation - by one API call (library script "nextra_fem") or with Grasshopper components (gh_edit shorthand).
+description: Structural finite element analysis and Eurocode design (EC3 steel, EC5 timber, EC2 concrete) with the Nextra.fem Grasshopper plug-in in Rhino 8, through the nextra-rhinogh tools (run, gh_edit, query, view) or, without a Rhino window, its own fem_* MCP tools. Use it whenever the person wants to build or analyse a structure in Nextra.fem - beams, columns, frames, trusses, slabs, supports, load cases, loads, load combinations, second-order analysis, buckling, natural frequencies, form finding of membranes and cables, section optimisation, parameter studies, tables for Excel, section forces, reactions, deflections or utilisation - with the fem_* tools, the command line nextra-fem, one API call (library script "nextra_fem") or Grasshopper components (gh_edit shorthand).
 ---
 
 # Nextra.fem (with nextra-rhinogh)
@@ -9,11 +9,26 @@ Nextra.fem is a finite element plug-in for Grasshopper: members and shells → s
 combinations → linear analysis → views → design by Eurocode or Japanese allowable stress (許容応力度計算). You drive it with the nextra-rhinogh tools (the person sees the definition), or with the
 `fem_*` tools of its own MCP server (hidden Rhino, nothing on the canvas).
 
+## Which tools do you have?
+| You have | Use | The person sees |
+|---|---|---|
+| tools named `fem_build`, `fem_edit` … | these: a hidden Rhino, nothing to open | your answer, a .html / .png view, a .gh file if you save one |
+| `run`, `gh_edit`, `query`, `view` of nextra-rhinogh, and the person works in Grasshopper | `run {lib:"nextra_fem", args:{call:"build", …}}` | the definition on the canvas |
+| both | `fem_*` for numbers, studies and reports; nextra-rhinogh when the person wants to see or change the canvas | |
+| only a terminal | write the spec to a file, `nextra-fem run spec.json --text`; more numbers: `nextra-fem results spec.json forces --member B`. **Every command starts new**: always give the file, there is no model of the last command → `references/headless.md` | files |
+
+The calls are the same everywhere: `fem_edit {name, set}` = `run {lib:"nextra_fem", args:{call:"edit", name, set}}`.
+
+## The loop
+1. `describe {name: "build"}` once: how a spec is written, with examples. Do not guess keys.
+2. `build` → 3. `check` (after every build or change) → 4. `results` for the numbers you report.
+5. Another section or load: `edit`, never the whole spec again. Several variants: one `sweep`.
+6. Something `build` does not have (form finding, section cuts, envelopes, any Grasshopper component): `graph`.
+
 ## Keep it small
-- Do not read every page: `python scripts/search.py <words>` or the live search
-  `run {lib:"nextra_fem", args:{call:"search", words:"…"}}`, then read only the 1-3 pages you need.
-- `build`, then `check`, then `results`: that is the whole loop.
-- One `build` call instead of many edits; `results` for numbers; a screenshot (`view`) only when the person needs it.
+- Do not read every page: search, then read only the 1-3 pages you need. Search: `fem_search {words}`, or `python scripts/search.py <words>`.
+- `results` for numbers; a picture (`view`) only when the person needs it.
+- An error names the place (`where`), what is `allowed` and the `fix`: correct only that and call again.
 
 ## Where to start
 | Task | Read |
@@ -22,6 +37,9 @@ combinations → linear analysis → views → design by Eurocode or Japanese al
 | Like a normal building part (beam, frame, floor, slab, membrane): start from a ready example | `references/gh/examples.md` |
 | New structure from coordinates (fastest) | `references/api/build.md` (tested specs) |
 | Numbers: forces, reactions, utilisation | `references/api/results.md` |
+| Change a model, before / after, many variants, "lightest that passes", CSV and Excel | `references/api/change.md` |
+| Form finding, section cuts, any other component, a .gh file from somebody | `references/api/graph.md` |
+| "Our office uses gamma_M1 = 1.1", own sections and materials, Dutch or UK annex | `references/api/library.md` |
 | Grasshopper by hand / change a definition | `references/gh/rules.md`, then `gh/workflows/first-beam.md`, `portal-frame.md`, `slab.md`, `membrane.md` |
 | One component's inputs, outputs, menus | `run {lib:"nextra_fem", args:{call:"describe", name:"Beam Load"}}` or `references/gh/components.md` |
 | Local / global axes, My vs Mz, buckling about y / z | `references/start/axes.md` |

@@ -13,7 +13,7 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 - **Deconstruct Model** (DeconModel): Deconstructs a compiled Nextra Model back into its fundamental constituent parts: Nodes, Elements, Vectors, and scalar data. In: M → Out: N, E, S, F, D, Nx, Units, W, COG
 - **Deconstruct Shell** (DeconShell): Deconstructs a Nextra 2D Shell Element back into its constituent properties (Mesh face, Material, Section, Orientation) for inspection or modification. In: S → Out: F, M, S, ID, 1W, Ang, Units
 - **Element 1D** (Elem1D): Converts parametric Line or Polyline geometries into structural 1D Elements (Beams, Trusses). In: ky?, kz?, kltb?, Auto?, Segs?, Rot?, R_A?, R_B?, Type?, Line/Pline?, ID?, Mat?, Sec?, LZ? → Out: Elems
-  - modes: Beam, Truss, TensionOnly, CompressionOnly (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: Beam, Truss, TensionOnly, CompressionOnly (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Element 2D** (Elem2D): Converts a continuous Rhino Mesh surface into discrete structural 2D Elements (Shells, Membranes, Plates). In: Type?, Beh?, M, ID?, Mat?, Sec?, 1W?, Rot?, SR? → Out: Shells
 - **Modify 1D Element** (Mod1D): Modifies properties of an existing 1D Element. In: ky?, kz?, kltb?, Auto?, Segs?, Rot?, OrientZ?, R_A?, R_B?, Elem, ID?, Mat?, Sec?, OffL?, OffG? → Out: Elem
 - **Modify 2D Element** (Mod2D): Modifies properties of an existing 2D Shell Element. In: 1W?, Rot?, SR?, Elem?, ID?, Mat?, Sec? → Out: Elem
@@ -22,7 +22,7 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 ## 03.Material
 - **Deconstruct Material** (DeconMat): Deconstructs a Nextra Material into its mechanical and physical properties (Moduli, Poisson's Ratio, Density, Strengths). In: M → Out: Name, Fam, Ortho, Col, E1, E2, G12, G31, G32, Nu12, Nu21, Rho, a1, a2, fy, ft0, fc0, ft90, fc90, fv, Hypo, Code, Kind, F, Ft, Fb, Fs, Wet, tmin, tmax, f12
 - **Material** (Mat): Creates a custom Nextra Material from user-defined physical properties. In: Fam, N, C, E, G, G3, gamma, alphaT, ft, fc, Hypo → Out: Mat
-  - modes: Isotropic, Orthotropic (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: Isotropic, Orthotropic (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Material (JP)** (Mat JP): Japanese materials 材料: steel and bars with F, timber (製材, 集成材, LVL) with Fc, Ft, Fb, Fs, concrete Fc18 to Fc60. In: Search?, Wet?, Shear?, E? → Out: M, F, Info
 - **Select Material** (SelMat): (EC) Selects a standard Material from the built-in Nextra library. In: Ctry?, Fam?, Name? → Out: M
 
@@ -35,29 +35,29 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 ## 05.Load
 - **Auto Load Combinations** (GenCombo): Automatically generates structural Load Combinations based on Global Design Code presets (e.g., Eurocode). In: LS?, Loads? → Out: Combos, Excel, Info
 - **Basic Load** (BasicLd): Self-weight, point loads, support movements and point masses, each in a load case. In: IDs?, Case?, Dur?, Type?, Cat?, Grav → Out: L
-  - modes: Gravity, NodePoint, SupportMovement, PointMass (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: Gravity, NodePoint, SupportMovement, PointMass (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Beam Load** (BeamLd): Creates 1D Element loads: distributed (uniform, partial or linearly varying), point, prestress, temperature, initial strain and imperfection. In: IDs?, Case?, Dur?, Type?, Cat?, L/P/E, F, t0, t1, Dir, F1?, M? → Out: L
-  - modes: Distributed, PointLoad, Prestress, Temperature, InitialStrain, Imperfection (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: Distributed, PointLoad, Prestress, Temperature, InitialStrain, Imperfection (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Deconstruct Load** (DeconLoad): Deconstructs a Nextra Load object to read its Type, Geometry (Point, Line, or Surface), Force Vector, and Moment Vector. In: L → Out: T, G, F, M, Case, Dir
 - **Load Case** (LoadCase): Sets up a load case: name, load category (for the load combinations) and load duration (for timber design). In: N?, Cat?, Dur? → Out: Case
 - **Load Case (JP)** (LC JP): Japanese load case (施行令83条): name and kind, G 固定 dead, P 積載 live, S 積雪 snow, W 風 wind or K 地震 seismic. In: N?, Kind? → Out: Case
 - **Load Combinations (JP)** (LCombo JP): Japanese allowable stress combinations (許容応力度, 施行令82条) from loads with Load Case (JP): 長期 G+P; 短期 G+P+S, G+P+W, G+P+K; in a 多雪区域 also 長期 G+P+0.7S and 0.35S with wind and earthquake. In: Loads?, HSnow, RevW, RevK, PUp?, KDir, PDefl? → Out: Combos, Excel, Info, Long, Short
 - **Load Info** (LoadInfo): Provides detailed information on load categories, descriptions, and Psi combination factors based on the active Global Design Code (e.g. In: Cat? → Out: Cat, Desc, P0, P1, P2
 - **Manual Load Combinator** (ManualCombo): Manually defines a single structural Load Combination for a specified Limit State. In: LS?, Name?, Loadcases, Factors → Out: Combo, Excel
-  - modes: EQU, ULS, SLS_char, SLS_frequent, SLS_quasi, GEO (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: EQU, ULS, SLS_char, SLS_frequent, SLS_quasi, GEO (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Shell Load** (ShellLd): Area loads on shells or beams (mesh, 1-way and 2-way panel), shell prestress and temperature. In: IDs?, Case?, Dur?, Type?, Cat?, M, F, Ray, Dir → Out: L
-  - modes: MeshLoad, Panel1W, Panel2W, Prestress, Temperature (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: MeshLoad, Panel1W, Panel2W, Prestress, Temperature (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 
 ## 06.Support & Joint
 - **Deconstruct Support** (DeconSup): Deconstructs a Nextra Support into its location and fixed Degrees of Freedom (Tx, Ty, Tz, Rx, Ry, Rz). In: Sup → Out: Pt, Tx, Ty, Tz, Rx, Ry, Rz, Ax
 - **Edge Hinge** (EdgHng): Defines an edge hinge (Line-Joint) along a line or polyline for a shell element, releasing internal forces/moments along the element boundary. In: L/P, ID?, J → Out: Hng
 - **Release** (Rel): Creates a 1D Element End Release or 2D Edge Hinge Condition. In: Tx?, Ty?, Tz?, Rx?, Ry?, Rz? → Out: Rel
-  - modes: Pin, Fix, Custom, Semi-Rigid (gh_edit: right-click switch; API build: the load/member type picks it)
+  - modes: Pin, Fix, Custom, Semi-Rigid (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Support** (Supp): Nodal support: fixes the checked degrees of freedom (Tx Ty Tz translations, Rx Ry Rz rotations, global axes) at a point, or makes them elastic with spring stiffnesses (Options). In: K?, Kr?, Tx?, Ty?, Tz?, Rx?, Ry?, Rz?, P, Ax? → Out: Supp
 
 ## 07.Analysis
 - **Buckling Analysis** (Buckling): Linear (Euler) buckling analysis of beams and shells: critical load factors (multipliers on the selected load case) and the corresponding buckling modes. In: Iters?, Case?, Model → Out: Mode, Lambda, Log, Time, Lambdas
-- **Eigen Solver** (Eigen): Modal analysis: natural frequencies and mode shapes using a lumped mass matrix from self-weight and point masses (weight / g). In: Model → Out: ModeModels, Hz, Time, Log, Part
+- **Eigen Solver** (Eigen): Modal analysis: natural frequencies and mode shapes with the mass of the self-weight and point masses (weight / g); loads count as mass only when their case is given in Mass Cases. In: Model, MassC? → Out: ModeModels, Hz, Time, Log, Part
 - **Linear** (Linear): Linear static analysis. In: Model → Out: SModel, Log, Time, MaxD
 - **Non-Linear Analysis** (NonLinear): Iterative static analysis of all load cases: tension-only / compression-only members (trusses, cables, struts, membranes) are switched off when their force has the wrong sign, and optional second-order P-Delta effects are included through the geometric stiffness. In: Model → Out: SModel, Log, Time
 

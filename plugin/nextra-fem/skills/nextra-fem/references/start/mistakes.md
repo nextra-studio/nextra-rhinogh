@@ -18,8 +18,11 @@ Collected while assistants tested the plug-in, and from its faults and wrong hin
 | Name given to a drop-down input that counts entries (menu "Input Controllers": Category, Load Type, Type …) | "Data conversion failed from Text to Integer"; the menu's entry goes on | `describe` shows whether the input takes a number (counted from 0) or a text; on Element 1D / 2D give `Sec="IPE 200"`, `Mat="S355"` as text | the parts behind it: yes |
 | Width and height swapped | the rectangle lies flat | Eurocode path `"140x400"`: the larger value is the height, whatever the order. Code JP `"120x300"`: **the order counts**, width x depth | yes |
 | True on a Release read as fixed | the joint is loose | Support: True = **fixed**. Release: True = **free** | yes |
-| Key guessed inside a member, load or support of a Eurocode spec | dropped, the default counts | only keys of `api/build.md`; unknown keys at the top level give a warning | yes |
-| Service class written in the spec | not used, class 1 counts | input `SC` of EC5 Timber Design with gh_edit; else say that class 1 was used | top level: warning, inside: yes |
+| Key guessed inside a member, load or support of a Eurocode spec | not used, the default counts; `warnings` names it | read `warnings`; only keys of `api/build.md` | warning |
+| "Held against lateral torsional buckling" in the question, nothing in the spec | utilisation 2 to 4 times too high | `"braced": true` on the member | yes |
+| Point load on top of a column whose top holds Tz | the column carries nothing, utilisation 0.00 | top `"Tx Ty"`, bottom `"Tx Ty Tz Rz"` | warning, `check` |
+| `max_displacement` reported as the deflection | it is the largest of the factored combinations too, about 1.4 times too much | `deflection_to_report`, or `results {what:"displacements", case}` | yes |
+| First natural frequency reported for a floor | it is often the sideways mode, with the self-weight only | the mode that moves along z; loads as mass: `"modes": {"count": 5, "mass": {"G": 1, "Q": 0.3}}` | says so |
 | Column split at the brace **and** `kz: 0.5` | L_cr is a quarter | one of the two | yes |
 | Release `000111` taken for a hinge | torsion is loose too; at both ends the bar spins | hinge in both planes `000011`, in the plane of My only `000010` | often |
 | Joint of an Edge Hinge without Rx | the slab stays rigid there | a line hinge turns about its own direction: Release, Custom, Rx (or the word `Pin`) | warning |

@@ -20,6 +20,10 @@ run {lib:"nextra_fem", args:{call:"search", words:"HEA", kind:"section"}}
 run {lib:"nextra_fem", args:{call:"describe", name:"Beam Load"}}       inputs, outputs, menu items of one component
 run {lib:"nextra_fem", args:{call:"describe", name:"build"}}           the full build spec
 run {lib:"nextra_fem", args:{call:"build", spec:{…}}}
+run {lib:"nextra_fem", args:{call:"edit", name:"…", set:{"members.B.section":"IPE 330"}}}      change a part, solve again → api/change.md
+run {lib:"nextra_fem", args:{call:"sweep", base:"…", vary:{"members.B.section":["IPE 300","IPE 330"]}}}   variants in one call
+run {lib:"nextra_fem", args:{call:"graph", name:"…", nodes:[…]}}        any component, not on the canvas → api/graph.md
+run {lib:"nextra_fem", args:{call:"library"}}                           own sections, materials, factors → api/library.md
 run {lib:"nextra_fem", args:{call:"results", what:"forces", case:"G"}}
 run {lib:"nextra_fem", args:{call:"check"}}                             plausible? run it after every build
 run {lib:"nextra_fem", args:{call:"view", file:"C:/x/model.html"}}      3D view for a browser, or .png

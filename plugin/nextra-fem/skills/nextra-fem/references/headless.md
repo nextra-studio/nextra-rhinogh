@@ -1,5 +1,5 @@
 # Without a Rhino window: MCP server and nextra-fem.exe
-keywords: headless mcp server fem_build fem_open command line cli batch parameter study script exe no window hidden browser html
+keywords: headless mcp server fem_build fem_edit fem_sweep fem_graph fem_library fem_open command line cli terminal batch parameter study script exe no window hidden browser html
 
 The Windows package holds `headless/nextra-fem.exe` (folder `%APPDATA%/McNeel/Rhinoceros/packages/8.0/nextra-fem/<version>/`).
 It starts a hidden Rhino 8 (installed, with a licence), solves, answers in JSON and closes. It never touches the Rhino the
@@ -12,10 +12,20 @@ person is working in. Not on a Mac.
 | wants numbers, variants, a report or a picture | the MCP tools below, or the command line |
 
 ## MCP tools
-`fem_status`, `fem_search {words, kind?}`, `fem_describe {name}`, `fem_build {spec}`, `fem_open {file, set?}`, `fem_check`,
-`fem_results {what, case?, member?}`, `fem_view {file, case?, result?}`. Same arguments and answers as the calls of the same
-name in `references/api/build.md` and `results.md`. Order: describe "build" → build → check → results / view. The first call
-takes about 10 s (Rhino starts), later ones 1-3 s. The first `fem_open` can take a minute: Grasshopper loads all plug-ins.
+| Tool | for |
+|---|---|
+| `fem_status` | units, versions, models built so far |
+| `fem_search`, `fem_describe` | find a section, material, component, page; everything about one. `fem_describe {name: "build"}` = how a spec is written |
+| `fem_build` | a structure from one spec, solved |
+| `fem_edit` | change a part of it; `fem_sweep` = many variants in one call → `references/api/change.md` |
+| `fem_check` | plausible? after every build |
+| `fem_results`, `fem_view` | numbers (also as .csv), pictures (.html, .png) → `references/api/results.md` |
+| `fem_graph` | any other component: form finding, section cuts, envelopes … → `references/api/graph.md` |
+| `fem_open` | solve a saved .gh file, sliders changed |
+| `fem_library` | own sections, materials, partial factors of the person; asks first → `references/api/library.md` |
+
+The first call takes about 10 s (Rhino starts), later ones 1-3 s. The first `fem_open`, or the first Grasshopper component in `fem_graph`, can take
+a minute: Grasshopper loads all plug-ins. The models stay until the assistant ends.
 
 Connect it once, then the app starts the server by itself; Rhino need not be open:
 - Component **AI Setup** (tab 11.Utility) > **Set up AI apps** > Connect: ChatGPT / Codex and Claude, from the GitHub marketplace
@@ -30,17 +40,21 @@ Connect it once, then the app starts the server by itself; Rhino need not be ope
 
 ## Command line
 ```
-nextra-fem run spec.json --view model.html --png model.png --result My --case G --results reactions --save model.gh
-nextra-fem open model.gh --set "Span=8" --view span8.html
-nextra-fem call describe "{\"name\":\"build\"}"
+nextra-fem run beam.json --text                                   build, solve, check; an answer to read
+nextra-fem run beam.json --set members.B.section="IPE 330" --results forces --csv forces.csv --view beam.html --png beam.png
+nextra-fem results beam.json forces --member B --at 2.25,3        only these numbers; also reactions, design, log ... (it solves the file again)
+nextra-fem results beam.json forces --case envelope --always G=1.35 --any Q1=1.5,Q2=1.5      largest sagging and hogging, load on any span
+nextra-fem check beam.json                                        plausible, does it pass? exit code 1 when not
+nextra-fem sweep beam.json --vary "members.B.section=IPE 300|IPE 330|IPE 360" --out study.csv
+nextra-fem sweep hall.gh --vary "Span=6|7|8"                      a Grasshopper file, by its sliders
+nextra-fem open hall.gh --set Span=8 --view span8.html
+nextra-fem graph graph.json --read lin.U --save out.gh            any component by name
+nextra-fem search IPE 300 --kind section                          then: nextra-fem describe "Beam Load" --text
+nextra-fem help run                                               every option of one command
 ```
-Each answer is one line of JSON on stdout: the build answer, the check (always, no option needed), then what was asked for
-(`--results` summary | members | forces | reactions | displacements | log). Exit code 0 good, 1 an
-error in an answer, 2 could not start.
-
-## Parameter study
-Many variants: one MCP session, `fem_build` with another `name` per variant (or `fem_open` with `set`); do not start the
-program once per variant. Compare `max_displacement`, `design.max_util`, `optimized.weight_after`; show the best in a view.
+Answers are one line of JSON each (`--text` = to read). Exit code 0 good, 1 an error or a problem in an answer, 2 it could not start.
+Every command starts a Rhino of its own (about 10 s) and forgets the model at the end: keep the spec in a file, use `sweep` for variants
+and one `run` with several options instead of several runs. `--separator ";"` = a table for a European Excel.
 
 ## Not possible in the hidden Rhino
 Rhino 8 script components (Python 3 / C#) in a `.gh` file do not run there, and components that wait for a window do not

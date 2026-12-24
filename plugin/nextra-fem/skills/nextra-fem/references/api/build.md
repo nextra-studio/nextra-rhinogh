@@ -27,13 +27,26 @@ pinned = "Tx Ty Tz", roller_z = "Tz". Use one of the two per support.
 
 Not automatic: **self weight** (add `{case:"G", type:"self_weight"}`).
 
-**Service class is not a key of the spec** (default 1). After the build: `query {scope:"gh"}` for the handle of EC5 Timber
-Design, `gh_edit {ops:"g9 (SC=2)"}`, then `results` again. Same way: `NA`, `w_c` (EC5), `L/x` (EC3), `CovB`, `MaxWk`,
-`RigorousCrack`, `phi` (EC2); `describe {name:"EC5 Timber Design"}` lists them. Without a Rhino window they cannot be set: say
-that the defaults were used. SC 2 changes k_def (0.6 → 0.8 for glulam and solid timber), not k_mod.
+**Options of the check** (`design_options`; left out = the default):
+| design | options |
+|---|---|
+| EC3 | `deflection_limit` (250 = L/250), `gamma_M0`, `gamma_M1` |
+| EC5 | `service_class` (1; 2 = covered outdoors, 3 = wet), `default_load_duration`, `precamber`, `national_annex` |
+| EC2 | `cover` (30 mm, all sides), `steel_fyk` (500), `creep_coefficient`, `max_crack` (0.3 mm), `calculated_deflection`, `cot_theta` |
 
-**Unknown keys**: at the top level of a Eurocode spec they are not used and the answer has a warning with the nearest key (code
-JP refuses them). Inside a member, load or support they are dropped **without a message**: use only the keys of this page.
+An option that is not there is answered with the whole list. For this model only; for every model of the person: `library` (`api/library.md`).
+
+**Unknown keys** give a warning with the nearest key, and the default counts: read `warnings`.
+
+Which support (`dofs` = what is held):
+| Structure | dofs |
+|---|---|
+| beam along x on two or more supports | first `"Tx Ty Tz Rx"`, others `"Ty Tz"` |
+| cantilever | `fix:"fixed"` |
+| column with a load on its top | bottom `"Tx Ty Tz Rz"`, top `"Tx Ty"` - never Tz at the top: the load would go straight into the support |
+| flat frame or truss in x-z | feet `"Tx Ty Tz Rx Rz"`, every other joint `"Ty Rx Rz"` |
+
+Held sideways by a deck or cladding ("held against lateral torsional buckling", "braced by the roof"): `"braced": true` on the member. No other key says it.
 
 Loads (vectors global, down = negative Z):
 - `{case, type:"self_weight"}` whole model; `on:"B1"` or `on:["B1","S1"]` = only these members / shells
@@ -168,7 +181,7 @@ Slab 6 × 4 m, 200 mm C30/37, pinned edges, 5 kN/m² → max displacement 0.0004
 `{group, units, model {nodes, elements, shells, cases}, max_displacement {value, unit, case},
 design {max_util (critical), uls_max, sls_max or sls "not checked", governing, elements_over_1, members_over_1, per_member}, warnings, next}`.
 `max_displacement` is the largest over **every** case and combination, also factored ULS ones - not the deflection to
-report. `uls_max` / `sls_max` are utilisations (sls = deflection / limit), not lengths; the deflections in mm are in
+report: that is `deflection_to_report` (the largest of the SLS combinations, or of the load cases alone). `uls_max` / `sls_max` are utilisations (sls = deflection / limit), not lengths; the deflections in mm are in
 `results {what:"log"}` (EC5: w_inst, w_fin, w_net,fin lines). Report max_util, the governing member, members
 over 1, max displacement (with its unit). Warnings: read them; a missing section/material or a mechanism shows there.
 More: `references/api/results.md`.

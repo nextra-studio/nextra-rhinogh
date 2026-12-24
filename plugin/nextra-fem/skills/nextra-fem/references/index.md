@@ -2,6 +2,9 @@
 keywords: index pages list contents overview
 
 - `references/api/build.md` - API build: a whole structure in one call
+- `references/api/change.md` - Change a model, many variants, tables: edit, sweep, CSV
+- `references/api/graph.md` - graph: any component by name, without the canvas
+- `references/api/library.md` - Own sections, materials, partial factors, load factors: library, annex
 - `references/api/results.md` - API results: forces, reactions, displacements, utilisation, logs
 - `references/gh/components.md` - Components (inputs and outputs)
 - `references/gh/design.md` - Design checks: EC3, EC5, EC2 - which combinations, ULS and SLS

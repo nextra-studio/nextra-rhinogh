@@ -64,7 +64,7 @@ other** section axis.
 ## Signs
 - Sagging of a horizontal beam (default axes) gives **negative My**; hogging over a support positive My.
 - N > 0 tension, N < 0 compression.
-- Results in the API (`results {what:"forces"}`) give max |value| per member, so no sign there.
+- Results in the API (`results {what:"forces"}`) give max |value| per member, so no sign there; with `at: [x, …]` they have their sign.
 
 ## Shells (Element 2D)
 - Local z = the face normal (from the mesh face order), local x from the default orientation turned by `Rot` (degrees,
