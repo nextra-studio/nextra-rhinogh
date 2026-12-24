@@ -9,7 +9,7 @@
       "name": "nextra-rhinogh",
       "displayName": "NextraRhinoGh",
       "description": "Seven token-lean tools (view, query, run, gh_edit, ops, undo, memory) for Rhino 8 and Grasshopper.",
-      "version": "0.2.20",
+      "version": "0.2.21",
       "category": "design",
       "source": "./plugin/nextra-rhinogh",
       "homepage": "https://nextra.studio/"
@@ -18,7 +18,7 @@
       "name": "nextra-fem",
       "displayName": "Nextra.fem",
       "description": "Skill and MCP server for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Headless on Windows; in the open Grasshopper with the nextra-rhinogh plug-in.",
-      "version": "1.6.0",
+      "version": "1.6.2",
       "category": "design",
       "source": "./plugin/nextra-fem",
       "homepage": "https://nextra.studio/tools/fem"

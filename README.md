@@ -199,7 +199,7 @@ Try **Settings > AI > External AI Apps > Connect** first. If it fails, add the t
 { "mcpServers": { "nextra-rhinogh": { "command": "node", "args": ["C:/full/path/to/index.js"] } } }
 ```
 
-**Mistral Vibe:** open `~/.vibe/config.toml` (Windows: `%USERPROFILE%\.vibe\config.toml`), add this at the end, and restart Vibe. In the Vibe desktop app, also switch on local MCP servers in its settings.
+**Mistral Vibe:** open `~/.vibe/config.toml` (Windows: `%USERPROFILE%\.vibe\config.toml`), add this at the end, and restart Vibe. In the Vibe desktop app, choose **Code** at the top left: Nextra does not work under **Work**.
 
 ```toml
 [[mcp_servers]]
@@ -251,8 +251,8 @@ own API key. A button in the text box shows who answers and with which model.
 The same panel can install Nextra into ChatGPT desktop, Claude / Cowork, Antigravity or Mistral Vibe (**Settings > AI >
 External AI Apps**), as another way than the steps above. In the Claude desktop app, Connect adds the tools: quit Claude and
 open it again. For the guidance skills there too, install the plugin
-under **Customize > Plugins** instead of pressing Connect: it brings the tools and the skills. Chat needs Node.js, and it is off until you set it up. Google and Mistral account
-sign-in are not available yet: use an API key. The Mac version has not been tested on a real Mac yet: please report problems.
+under **Customize > Plugins** instead of pressing Connect: it brings the tools and the skills. Chat needs Node.js, and it is off until you set it up. Signing in with a
+Mistral account is not available yet: use an API key. The Mac version has not been tested on a real Mac yet: please report problems.
 
 How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
 

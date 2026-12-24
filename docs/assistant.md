@@ -101,7 +101,7 @@ provider's own sign-in page in your browser, and checks the connection. The firs
 |---|---|---|
 | ChatGPT (OpenAI) | **Continue with ChatGPT** | works through Codex |
 | Claude (Anthropic) | **Connect Claude Code** | runs the official Claude Code program on this computer, signed in by you |
-| Google | not available yet | use a Gemini API key |
+| Google | **Continue with Google** | runs the official Antigravity program from Google on this computer, signed in by you |
 | Mistral | not available yet | use a Mistral API key |
 
 An account you connect is used at once only if nothing else is in use. Otherwise press **Use this**, or pick it in the menu

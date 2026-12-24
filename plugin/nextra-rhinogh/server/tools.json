@@ -245,7 +245,7 @@
   },
   {
     "name": "ops",
-    "description": "Typed edit menu, checked, one undo step: list | elements | run {fn,args,targets} or {calls:[..]} (target \"$2\" = call 2's objects). Prefer over code for plain edits.",
+    "description": "Typed edits, checked, one undo step: list | elements | run {fn,args,targets} or {calls:[..]} (target \"$2\" = call 2's objects). Prefer over code for plain edits.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -270,7 +270,24 @@
           }
         },
         "calls": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fn": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object"
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },

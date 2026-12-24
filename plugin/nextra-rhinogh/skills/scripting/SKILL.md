@@ -16,6 +16,9 @@ Cheat sheets are in `api/` of the main `nextra-rhinogh` skill. Look up the insta
 - Helpers: `doc`, `rg`, `h()`, `handle()`, `q()`, `obb()`, `ghdoc()`, `args`.
 - Fix with `patch:[{find,replace}]`; each `find` must match exactly once.
 - Python is stopped after 120 s: fewer objects per call, no unbounded loops.
+- A box: `rg.Box(rg.Plane.WorldXY, rg.Interval(0,4000), rg.Interval(0,3000), rg.Interval(0,2000)).ToBrep()` (three intervals, no plain numbers).
+- An object by its handle: `h('r2').Geometry`. Nothing that waits for a click (`rs.GetObject`, `RhinoGet`, message boxes): it is refused.
+- Sizes, volumes, counts: `query` has them. In code: `rg.VolumeMassProperties.Compute(g).Volume`; `len(q('type:brep'))`, not `doc.Objects.Count` (deleted ones count too).
 - Reuse: `save_as:'name'` on success, with a one-line docstring and `args`.
 
 ## Grasshopper script components
