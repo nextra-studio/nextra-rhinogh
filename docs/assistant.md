@@ -89,7 +89,8 @@ The first settings tab, **AI**, has two pages:
 
 Who answers and with which model is chosen at the text box, not in the settings (see [Use the assistant](#use-the-assistant)).
 Chat with an account or your own key needs [Node.js](https://nodejs.org/en/download), a free program. These account and key
-connections have not been tested on a Mac.
+connections have not been tested on a Mac. If something does not work there, please
+[report it](https://github.com/nextra-studio/nextra-rhinogh/issues).
 
 ### 1. Connect an account
 
@@ -100,8 +101,8 @@ provider's own sign-in page in your browser, and checks the connection. The firs
 |---|---|---|
 | ChatGPT (OpenAI) | **Continue with ChatGPT** | works through Codex |
 | Claude (Anthropic) | **Connect Claude Code** | runs the official Claude Code program on this computer, signed in by you |
-| Google | **Continue with Google** | only for Gemini Code Assist Standard or Enterprise; for a personal account use a Gemini API key. This sign-in has not been tested |
-| Mistral | (not available yet) | use a Mistral API key |
+| Google | not available yet | use a Gemini API key |
+| Mistral | not available yet | use a Mistral API key |
 
 An account you connect is used at once only if nothing else is in use. Otherwise press **Use this**, or pick it in the menu
 at the text box. **Disconnect** (under the three dots)
@@ -124,14 +125,17 @@ command `NextraDecisionApi` too.
 
 ### 3. Your AI desktop app
 
-On **AI > External AI Apps**, press **Connect** next to ChatGPT desktop, Claude / Cowork, Gemini (Gemini CLI) or Mistral
-(Vibe). The app must already be on your computer (ChatGPT desktop with Codex; for Claude, Claude Code). If a step is left for
+![One click adds Nextra to your AI app](img/ai-app-one-click.gif)
+
+On **AI > External AI Apps**, press **Connect** next to ChatGPT desktop, Claude / Cowork, Antigravity (Google) or Mistral
+(Vibe). The app must already be on your computer (ChatGPT desktop with Codex; Claude desktop or Claude Code). If a step is left for
 you, such as restarting the app, the card says so.
 
-**Claude / Cowork:** Connect adds the plug-in to Claude Code. In the Claude desktop app, also add the plug-in once yourself
-under **Customize > Plugins**.
+**Claude / Cowork:** Connect adds the plug-in to Claude Code, and the tools to the Claude desktop app. Then quit Claude
+completely and open it again. For the guidance skills there too, install the plug-in under
+**Customize > Plugins** instead of pressing Connect: it brings the tools and the skills.
 
-For the Claude desktop app, or any other app that works with MCP, open **Universal integration** below the list: copy the MCP
+For any other app that works with MCP, open **Universal integration** below the list: copy the MCP
 configuration, the instructions or `SKILL.md`, or get the plugin package. You can also install the plug-in by hand (see the
 [README](../README.md#install)). Nexiy shows when the app works in Rhino.
 

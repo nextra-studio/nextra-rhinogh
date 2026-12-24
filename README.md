@@ -26,7 +26,13 @@ Setup does nothing if Node.js 18 or newer is already installed. It installs Node
 
 **If setup cannot install it:** download the **LTS** Windows Installer (.msi) from **<https://nodejs.org/en/download>**, run it with the default options, then restart your AI app.
 
-**Mac**
+**Mac** (no commands)
+
+1. Open **<https://nodejs.org/en/download>** and download the **LTS** macOS Installer (.pkg).
+2. Open it and click through with the default options.
+3. Quit your AI app (**⌘ Q**) and open it again.
+
+If you prefer Terminal, this does the same:
 
 1. Open **Terminal**: press **⌘ Space**, type `Terminal`, press **Return**.
 2. Paste this line and press **Return**:
@@ -39,8 +45,6 @@ Setup does nothing if Node.js 18 or newer is already installed. It installs Node
 4. Quit your AI app (**⌘ Q**) and open it again.
 
 Setup ([NextraRhinoGh-Setup.command](NextraRhinoGh-Setup.command)) does nothing if Node.js 18 or newer is already installed. Otherwise it downloads the official Node.js LTS installer from nodejs.org and runs it.
-
-**If setup cannot install it:** download the **LTS** macOS Installer (.pkg) from **<https://nodejs.org/en/download>**, open it and click through with the default options, then quit and reopen your AI app.
 
 ### 2. Rhino
 
@@ -181,6 +185,34 @@ The first command adds this repository as a marketplace. The second installs its
 
 Both plugin ZIPs include the **Rhino tools and NextraRhinoGh skills**.
 
+<details>
+<summary><strong>Claude desktop, Antigravity or Mistral Vibe: add it by hand (if the Connect button fails)</strong></summary>
+
+Try **Settings > AI > External AI Apps > Connect** first. If it fails, add the tools yourself:
+
+- Server file, Windows: `%APPDATA%\NextraRhinoGh\bridge\index.js`
+- Server file, Mac: `~/Library/Application Support/NextraRhinoGh/bridge/index.js`
+
+**Antigravity:** open `~/.gemini/config/mcp_config.json` (Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`). Add the entry inside `mcpServers`, keep your other entries, and restart Antigravity. Use the full path to the server file, with `/`.
+
+```json
+{ "mcpServers": { "nextra-rhinogh": { "command": "node", "args": ["C:/full/path/to/index.js"] } } }
+```
+
+**Mistral Vibe:** open `~/.vibe/config.toml` (Windows: `%USERPROFILE%\.vibe\config.toml`), add this at the end, and restart Vibe. In the Vibe desktop app, also switch on local MCP servers in its settings.
+
+```toml
+[[mcp_servers]]
+name = "nextra-rhinogh"
+transport = "stdio"
+command = "node"
+args = ["C:/full/path/to/index.js"]
+```
+
+**Claude desktop:** open `claude_desktop_config.json` (Claude: **Settings > Developer > Edit Config**), add the same entry inside `mcpServers` as for Antigravity, then quit Claude completely and open it again. ChatGPT: follow the steps above.
+
+</details>
+
 ### Nextra.fem: structural analysis
 
 This marketplace also has the skill and the MCP server of [Nextra.fem](https://nextra.studio/tools/fem), the finite element plug-in for Grasshopper (frames, shells, form finding, Eurocode and Japanese design).
@@ -216,10 +248,11 @@ own API key. A button in the text box shows who answers and with which model.
 - You can add or correct something while it works.
 - You can talk to it, or dictate. Voice needs an OpenAI or Gemini API key (**Settings > Voice**).
 
-The same panel can install Nextra into ChatGPT desktop, Claude / Cowork, Gemini CLI or Mistral Vibe (**Settings > AI >
-External AI Apps**), as another way than the steps above. In the Claude desktop app, you also add the plugin once under
-**Customize > Plugins**. Chat needs Node.js, and it is off until you set it up. Google account sign-in works only for Gemini
-Code Assist Standard or Enterprise and has not been tested. Mistral account sign-in is not available yet.
+The same panel can install Nextra into ChatGPT desktop, Claude / Cowork, Antigravity or Mistral Vibe (**Settings > AI >
+External AI Apps**), as another way than the steps above. In the Claude desktop app, Connect adds the tools: quit Claude and
+open it again. For the guidance skills there too, install the plugin
+under **Customize > Plugins** instead of pressing Connect: it brings the tools and the skills. Chat needs Node.js, and it is off until you set it up. Google and Mistral account
+sign-in are not available yet: use an API key. The Mac version has not been tested on a real Mac yet: please report problems.
 
 How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
 
@@ -245,7 +278,7 @@ How to set it up and use it: **[docs/assistant.md](docs/assistant.md)**.
 
 ### On a Mac (beta)
 
-The Mac version is new. Everything above works the same, with these differences:
+The Mac version is new and **has not been tested on a real Mac**. If something does not work, please [report it](https://github.com/nextra-studio/nextra-rhinogh/issues). It should work the same as on Windows, with these differences:
 
 - **Nexiy and the assistant:** the same as on Windows (keys in the Keychain), but not yet confirmed on a real Mac. Type `NextraRhinoGh` any time to see the state on the command line.
 - **Dialogs.** The plug-in now looks for a Rhino dialog that blocks the work (its title, text and buttons) and can cancel it, as on Windows. This part has not been tried on a real Mac yet: if the AI just waits, answer the dialog in Rhino yourself.

@@ -24,7 +24,7 @@ Contents:
 
 | Way | Who thinks in Chat mode | You need |
 |---|---|---|
-| **An account** (Nextra AI Chat) | the provider's official program (Codex, Claude Code or Gemini CLI), on your subscription | the account and Node.js |
+| **An account** (Nextra AI Chat) | the provider's official program (Codex or Claude Code), on your subscription | the account and Node.js |
 | **An API key** | the provider, with your key | a key, saved on the **Quick & keys** tab or under **Advanced** |
 | **A desktop app** (External AI Apps) | ChatGPT, Claude or another app; you chat there | Nextra installed into that app |
 
@@ -179,7 +179,7 @@ decided, the functions that fit best and the memory, not the whole conversation.
 ## Accounts and the desktop apps
 
 **Accounts and Advanced keys:** a small Nextra service (Node.js) runs the chat. With an account it starts the provider's
-official program (Codex, Claude Code or Gemini CLI) with your own sign-in. With a key under **Advanced** it sends the requests
+official program (Codex or Claude Code) with your own sign-in. With a key under **Advanced** it sends the requests
 to your provider through LiteLLM, a library. LiteLLM runs in its own private Python, which Nextra sets up once. Either way the chat works Rhino through NextraRhinoGh's MCP bridge,
 as the desktop apps do. It may use only NextraRhinoGh's tools and your connectors, and read attached files; shell commands,
 file edits and web requests are refused. Its steps appear in the panel as they happen, and words you add while it works go
