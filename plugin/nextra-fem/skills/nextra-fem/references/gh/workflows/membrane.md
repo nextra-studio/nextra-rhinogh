@@ -18,7 +18,7 @@ Part 2 calculates the membrane on edges that **do not move**. That is only right
 - stretch of the prestress over the width = T (1 − ν) / (E t) × width (3 kN/m, E t 1000 kN/m, 12 m: 25 mm).
 
 The first has to be clearly smaller (up to about 1/4), else the membrane goes slack and the forces are wrong. The example: two free arches CHS 457 moved
-10 cm; with three struts between them CHS 244.5x10 is enough and the width changes by 4 mm. So: struts, ties or stays before thicker tubes.
+10 cm; with three struts and two diagonals between them CHS 273x10 is enough and the width changes by 3 mm. So: struts, ties or stays before thicker tubes.
 
 ## Look at the shape before you give numbers
 Compare the start mesh with the found one: the middle has moved clearly (example: 1.3 m on 12 m), with two curves that run against each other (a saddle).
@@ -46,5 +46,7 @@ Ask the person for the data sheet of the membrane, and **say** which values you 
 ## Mistakes
 - Goal Tension in part 2: the tension would stay the same under every load, so no stiffness. Part 2 needs Goal Length Ratio.
 - Reactions used without the minus sign: the arches are pulled outwards instead of inwards.
+- Buckling length of an arch between struts: cut it at the struts, one PolyLine per field, Element 1D on "whole polyline" (`$BucklingRefY/Z/Ltb=1`). Example 08:
+  fields of 6.6 m, kz = 1.0, ky = 1.5 (the struts do not hold the arch in its own plane). Only with diagonals between the arches: without them both lean over together (14 m).
 - Two arches wired into one PolyLine: one line through both. One PolyLine for each arch.
 - Differences of the runs are added in the combinations: fine for a first design; say that the final design needs one run per combination.

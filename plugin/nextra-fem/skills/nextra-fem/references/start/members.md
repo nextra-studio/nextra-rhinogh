@@ -1,6 +1,11 @@
 # Line, polyline, segments, members and buckling length
 keywords: segment segments Segs member element line polyline curve buckling length L_cr ky kz kltb auto reference BucklingRef whole polyline drawn piece split design member span release
 
+**The rule: one polyline = one member.** Its straight pieces are only finite elements. With the reference "whole polyline" the buckling lengths
+(ky, kz, kltb), the largest N and M, the moment shape (C_m, C_1), a free end and the deflection belong to the whole polyline; releases act at its
+two ends only. Every piece its own member = explode it into lines. So draw one polyline **from support to support (or strut to strut)**, set the
+three references to 1 and leave k = 1 when both ends are held in that direction.
+
 Four words, four different things:
 
 | Word | What it is | Set by |
@@ -49,14 +54,20 @@ Four words, four different things:
   storeys. Use Auto for simple members; give ky / kz by hand when floors or bracing hold the member.
 - With Auto on, the reference settings are ignored.
 
+## Whole polyline in the checks (since 1.5.0)
+- EC3 log: `Whole polyline: 24 elements, 13896 mm`. Up to 1.4.0 the moments and the deflection came from each piece of a bent polyline: wrong both ways.
+- A curved polyline left on "segment length" gives the warning "drawn in pieces ... shorter than the member": set the reference to 1.
+- A support or beam that joins at a vertex does not shorten "whole polyline": end the polyline there when it holds the member.
+- A strut holds only when it cannot move along (bracing). Check with Buckling Analysis: factor of the combination at least 10 (EN 1993-1-1, 5.2.1).
+
 ## Releases on a polyline
 `R_A` / `R_B` act at the two ends of the whole line or polyline only (not at its inner corners). A truss / tension /
 compression member is pinned at every element end.
 
 ## Deflection span
-The SLS deflection is measured per span. Element 1D Options **deflection span**: *auto* (default: between supports,
-columns, kinks; beams framing in do not cut it), *piece* (each drawn line / polyline piece), *polyline* (the whole
-polyline, split where it turns > 45°). gh_edit `{$DeflectionRef=2}`; API member `"deflection_span": "polyline"`.
+The SLS deflection is measured per span. Element 1D Options **deflection span**: *auto* (default: between supports and
+columns, over the kinks up to 45° of one polyline; beams framing in do not cut it), *piece* (each drawn line / polyline piece), *polyline* (the whole
+polyline, split where it turns > 45°). The limit uses the straight distance of the ends. gh_edit `{$DeflectionRef=2}`; API member `"deflection_span": "polyline"`.
 
 ## In the API build
 `members[].lines` = drawn pieces (each `[start, end]` is one line), `segments` = Segs. Members with the same `id`

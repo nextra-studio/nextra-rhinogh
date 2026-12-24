@@ -183,7 +183,7 @@ Both plugin ZIPs include the **Rhino tools and NextraRhinoGh skills**.
 
 ### Nextra.fem: structural analysis
 
-This marketplace also has the skill of [Nextra.fem](https://nextra.studio/tools/fem), the finite element plug-in for Grasshopper (frames, shells, form finding, Eurocode and Japanese design).
+This marketplace also has the skill and the MCP server of [Nextra.fem](https://nextra.studio/tools/fem), the finite element plug-in for Grasshopper (frames, shells, form finding, Eurocode and Japanese design).
 
 1. In Rhino's **PackageManager** install **nextra-fem**, then restart Rhino.
 2. In your AI app install **Nextra.fem** from the same marketplace, next to NextraRhinoGh. In Claude Code:
@@ -193,7 +193,7 @@ This marketplace also has the skill of [Nextra.fem](https://nextra.studio/tools/
    claude plugin install nextra-fem@nextra-rhinogh
    ```
 
-It needs the NextraRhinoGh plugin too: the skill works with its tools. If you use only the assistant panel inside Rhino, switch on **Settings > Skills > Nextra.fem** there instead.
+On Windows the AI can then build and check structures without a Rhino window open (Rhino 8 with a licence must be installed). To let it work in your open Grasshopper, install the NextraRhinoGh plugin too; on a Mac this is the only way. The **AI Setup** component of Nextra.fem does these steps with one click. If you use only the assistant panel inside Rhino, switch on **Settings > Skills > Nextra.fem** there instead.
 
 ### Try it
 
@@ -323,7 +323,7 @@ The folder names serve different roles:
 |---|---|
 | `.claude-plugin/` | Claude's marketplace catalog. |
 | `plugin/nextra-rhinogh/.claude-plugin/` | Claude's plugin manifest inside the installable package (MCP launch in `plugin/nextra-rhinogh/.mcp.json`). |
-| `plugin/nextra-fem/` | The Nextra.fem skill as its own plugin. |
+| `plugin/nextra-fem/` | The Nextra.fem skill and MCP server as their own plugin. |
 | `.agents/` | Shared agent resources. OpenAI also discovers `.agents/plugins/marketplace.json` here. |
 | `plugin/nextra-rhinogh/.codex-plugin/` | OpenAI's native plugin manifest inside the installable package. |
 | `.codex/config.toml` | Optional local Codex workspace configuration for MCP (in the agent kit). This is separate from a plugin manifest. |

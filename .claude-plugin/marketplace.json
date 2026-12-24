@@ -17,8 +17,8 @@
     {
       "name": "nextra-fem",
       "displayName": "Nextra.fem",
-      "description": "Skill for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Uses the tools of the nextra-rhinogh plug-in.",
-      "version": "1.4.0",
+      "description": "Skill and MCP server for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Headless on Windows; in the open Grasshopper with the nextra-rhinogh plug-in.",
+      "version": "1.5.0",
       "category": "design",
       "source": "./plugin/nextra-fem",
       "homepage": "https://nextra.studio/tools/fem"

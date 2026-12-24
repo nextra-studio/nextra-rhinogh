@@ -1,7 +1,7 @@
 {
   "name": "nextra-fem",
-  "version": "1.4.0",
-  "description": "Skill for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Uses the tools of the nextra-rhinogh plug-in.",
+  "version": "1.5.0",
+  "description": "Skill and MCP server for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Headless on Windows; in the open Grasshopper with the nextra-rhinogh plug-in.",
   "author": {
     "name": "Tatsuki",
     "url": "https://nextra.studio/"
@@ -16,10 +16,11 @@
     "eurocode"
   ],
   "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "Nextra.fem",
     "shortDescription": "Structures in Grasshopper",
-    "longDescription": "Skill for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Uses the tools of the nextra-rhinogh plug-in. Needs Rhino 8 with the packages nextra-fem and Nextra-RhinoGh (Package Manager).",
+    "longDescription": "Skill and MCP server for Nextra.fem, the finite element plug-in for Grasshopper: frames, shells, form finding, Eurocode and Japanese design. Headless on Windows; in the open Grasshopper with the nextra-rhinogh plug-in. Needs Rhino 8 with the packages nextra-fem and Nextra-RhinoGh (Package Manager).",
     "developerName": "Tatsuki",
     "category": "Design",
     "capabilities": [

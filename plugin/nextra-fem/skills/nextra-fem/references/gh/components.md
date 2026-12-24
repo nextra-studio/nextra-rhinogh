@@ -107,6 +107,7 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 - **Goal Tension** (GoalTens): Keeps a constant tension in bars, or surface tension in membranes, during form finding. In: Elems?, T? → Out: Goal
 
 ## 11.Utility
+- **AI Setup** (AI): Connects AI apps (ChatGPT, Claude, Antigravity, Mistral Vibe) to Nextra.fem: click Set up AI apps. In: - → Out: S
 - **Benchmark Suite** (Benchmark): Runs linear, non-linear, buckling and modal analyses on the model and reports time and key results as CSV. In: Model, Run → Out: Rpt
 - **Interactive Modifier** (Modifier): Allows interactive viewport editing of element properties such as releases, sections, materials, and buckling parameters. In: M, E, SR → Out: MM
 - **Interactive Select** (Select): Click beams and shells of the model in the Rhino viewport (Enable = true) to see their results and change the end releases of beams. In: Model, On → Out: ModModel, Sel, Info
