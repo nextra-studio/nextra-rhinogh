@@ -365,6 +365,10 @@ right against 85% without, and 41% slower), so it looks only when appearance or 
   [Nextra.fem](https://nextra.studio/tools/fem), the structural analysis plug-in for Grasshopper. Install it with Rhino's
   `PackageManager` (`nextra-fem`) and open Grasshopper once. The guides come with the plug-in, so they always match its
   version. On Windows its tools also calculate without a Grasshopper window (the first saved definition takes about a minute).
+- **Nextra Toolbox for AxisVM** (off by default, Windows): switch it on and Nexiy gets the guides and the tools of the
+  [toolbox](https://nextra.studio/tools/axisvm-toolbox) for AxisVM: loads, panels, member checks, results, and the link with
+  Rhino and Grasshopper. The toolbox is a separate program with its own installer (1.1.0 or newer); after you install it the
+  switch can be used. When you update the toolbox, the guides here are updated too.
 - **Nextra Design** has no switch any more. A connection you made before stays in the lists of skills and connectors: switch
   it off or remove it there.
 

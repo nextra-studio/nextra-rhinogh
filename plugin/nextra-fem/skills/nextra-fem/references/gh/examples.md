@@ -16,6 +16,7 @@ The sheet has numbered steps, a note above each component, a part about units an
 | 07_optimise_sections | J4_optimise_sections | the program chooses the sections |
 | - | J5_heavy_snow_frame | heavy snow area (多雪区域) |
 | 08_membrane_roof_steel_arches | J6_membrane_roof_steel_arches | form finding + steel, see `gh/workflows/membrane.md` |
+| 09_timber_gridshell_ec5 | - | parametric timber gridshell from formulas, EC5, buckling factor |
 
 Without a window: `fem_open` with the path of the .gh file, then `fem_check` and `fem_results`. The files are in the folder `Examples` next to the plug-in (Japan: `Examples/JP`).
 Language: the drop-down of the component is the same switch as menu Nextra.fem > Language. Units: menu Nextra.fem > Units; numbers already on the canvas are **not** converted.
