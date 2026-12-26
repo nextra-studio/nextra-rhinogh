@@ -379,5 +379,142 @@
       "openWorldHint": false
     },
     "permission": "write"
+  },
+  {
+    "name": "parametric",
+    "description": "A new model with sliders in its own window. Use it when they want it parametric or in variants, and on your own when sizes, counts or shape are left open. You write the logic once; sliders need no AI call. create: name, about, units, parameters, code (first read query {scope:'docs', filter:'parametric'}). code = Python `def generate(p):` calling part(key, geometry, layer='Truss::Top') per element; p.span = the value; keys stay the same when a parameter changes; geometry only, no document access. info('Members', n) shows a result. Or a Grasshopper definition as it is: create {definition:'open'} (no code). update: module + what changes. set: module + values. open: shows the window. Objects keep their ids by key.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "update",
+            "get",
+            "set",
+            "open",
+            "list",
+            "save",
+            "detach",
+            "delete"
+          ]
+        },
+        "module": {
+          "type": "string",
+          "description": "id or name (all but create, list)"
+        },
+        "name": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string",
+          "description": "one line: what it makes"
+        },
+        "units": {
+          "type": "string",
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in",
+            "ft"
+          ],
+          "description": "what the code's numbers are in; scaled to the file"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "integer",
+                  "bool",
+                  "choice",
+                  "text"
+                ]
+              },
+              "value": {},
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "code": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "description": "{span: 42}"
+        },
+        "definition": {
+          "type": "string",
+          "description": "'open' (the Grasshopper canvas) or a .gh path; its sliders become the parameters"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "with definition: handles or nicknames, else all sliders and the end results"
+        },
+        "page": {
+          "type": "string",
+          "description": "optional HTML of your own instead of the sliders (docs: parametric)"
+        },
+        "search": {
+          "type": "string",
+          "description": "list: words to find"
+        }
+      }
+    },
+    "annotations": {
+      "title": "Model with sliders",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "permission": "write"
   }
 ]

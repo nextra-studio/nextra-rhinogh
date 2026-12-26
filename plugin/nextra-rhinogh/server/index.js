@@ -14,7 +14,7 @@ const APPDIR = path.join(process.env.APPDATA || (process.platform === "darwin"
   ? path.join(require("os").homedir(), "Library", "Application Support")
   : path.join(require("os").homedir(), ".config")), "NextraRhinoGh");
 const MODE = (process.env.NEXTRA_MODE || "full").toLowerCase();
-const VERSION = "0.2.23";
+const VERSION = "0.2.24";
 
 // the tool registry next to this file: a copy of the bridge without it cannot work, so say so and stop
 let REGISTRY;
@@ -140,7 +140,7 @@ rl.on("line", async line => {
         protocolVersion: (params && params.protocolVersion) || "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: "nextra-rhinogh", version: VERSION },
-        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 6 tools. Start with memory {action:'list'}: obey the user's preferences, and save a lasting one (\"remember …\", \"always …\") with save_pref on your own. Then query (exact numbers for positions); use view on your own when the request is about how things look or what is on the screen, and after building a form. After building or changing a frame / structure: query {scope:'structure'} (missing columns, loose ends, odd levels, duplicates), then view once. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
+        instructions: "Several Rhino windows? query {scope:'instances'} then pass instance:'file.3dm' once (sticky); the bridge never talks to an unbound instance. Rhino 8 + Grasshopper via 8 tools. Start with memory {action:'list'}: obey the user's preferences, and save a lasting one (\"remember …\", \"always …\") with save_pref on your own. Then query (exact numbers for positions); use view on your own when the request is about how things look or what is on the screen, and after building a form. A new form that is parametric, or whose sizes, counts or shape are not decided: use parametric on your own (made once, the person then moves sliders); not for exact, simple or existing things. After building or changing a frame / structure: query {scope:'structure'} (missing columns, loose ends, odd levels, duplicates), then view once. Grasshopper edits use shorthand (query {scope:'docs', filter:'shorthand'}). Prefer shorthand > library script > free code.",
       } });
     } else if (method === "tools/list") {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });

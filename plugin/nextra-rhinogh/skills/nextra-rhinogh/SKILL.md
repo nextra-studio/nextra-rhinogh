@@ -1,14 +1,14 @@
 ---
 name: nextra-rhinogh
-description: Drive Rhino 8 and Grasshopper through the NextraRhinoGh MCP tools (view, query, run, gh_edit, undo, memory). Use for any Rhino modelling, geometry inspection, Grasshopper definition building/editing/tidying, GH script components, Karamba models, or running/saving Rhino Python scripts. The tools run on the user's computer; in the Claude app, check the computer link (get_device_info) and tool-search "nextra" before concluding they are missing.
+description: Drive Rhino 8 and Grasshopper through the NextraRhinoGh MCP tools (view, query, run, gh_edit, ops, parametric, undo, memory). Use for any Rhino modelling, parametric models with sliders and design variants, geometry inspection, Grasshopper definition building/editing/tidying, GH script components, Karamba models, or running/saving Rhino Python scripts. The tools run on the user's computer; in the Claude app, check the computer link (get_device_info) and tool-search "nextra" before concluding they are missing.
 ---
 
 # NextraRhinoGh — Rhino + Grasshopper
 
-Six tools. The engine inside Rhino guarantees correctness (handles, checkpoints, layout, errors); you decide *what* and *where*.
+Eight tools. The engine inside Rhino guarantees correctness (handles, checkpoints, layout, errors); you decide *what* and *where*.
 
 ## Step 0 — connect first, every session (before saying anything about Rhino)
-The seven tools (`view`, `query`, `run`, `gh_edit`, `ops`, `undo`, `memory`) run on the user's own computer. In the Claude app the chat runs in the cloud and only receives them after the computer link is checked, so on a first message they are usually missing. That is normal and says nothing about Rhino.
+The eight tools (`view`, `query`, `run`, `gh_edit`, `ops`, `parametric`, `undo`, `memory`) run on the user's own computer. In the Claude app the chat runs in the cloud and only receives them after the computer link is checked, so on a first message they are usually missing. That is normal and says nothing about Rhino.
 1. **Check the computer link.** Use tool search for `get_device_info` (also try `device`, `computer status`, `remote-devices`) and call it, or call an `enable__…remote-devices…` tool if that is what exists. Its reply lists "Local MCP server: nextra-rhinogh". Skip this only in apps that run locally (Claude Code, Codex, ChatGPT Work).
 2. **Load the Rhino tools.** Tool search `nextra` (names may be prefixed, e.g. `mcp__…nextra-rhinogh…__query`). Never call a bare `list`.
 3. **First call:** `memory {action:'list'}`.
@@ -27,6 +27,10 @@ The bridge binds a session to one Rhino. If more than one is open it refuses unt
 5. **Plug-in knowledge**: keep the bundled `plugins/<Category>.md` guides as reference. Save new or user-specific plug-in rules through `memory {action:'save_guide', name:<Category>, text}` in the user's folder, so reinstalling the skill or plug-in does not erase them. Read the current guide before replacing it; its previous version is backed up.
 
 ## Priority (always)
+0. **A new form that is parametric or not fully decided → `parametric`** (`parametric.md`), on your own, without being asked for sliders: you write the logic once, they move sliders without you.
+   - They say parametric, sliders, variants, options, "play with", "try".
+   - Or sizes, counts or the shape are left open ("a pavilion", "a roof of about 30 m", "a twisted tower"): do not ask for each number. Choose good starting values, make the open ones sliders, and say so in one line.
+   - Not for: everything given exactly, one simple object (a box, a line), a change to what is already there, or when they ask for Grasshopper.
 1. **GH canvas work → `gh_edit` shorthand** (`shorthand.md`).
 2. **A library script fits → `run {lib:'name', args}`** (`query {scope:'library'}` lists them; user folders included).
 3. **Otherwise → `run` code** (Python 3 default; `cs` for C#). Fixes are `patch:[{find,replace}]`, never a full resend.
@@ -54,6 +58,7 @@ On partial: fix **only** the failed lines, using the new handles. `undo {checkpo
 - After an error you solved, `memory {action:'log_mistake', text, fix}`; when the tool says "recurring mistake", do it. `memory compact` → show proposed rules to the user → `set_rules` only after approval.
 
 ## Docs (read only what you need: `query {scope:'docs', filter:'<name>'}` or open the file)
+- `parametric.md` — models with sliders (`parametric`): the generator, keys, a page of your own (read before the first create)
 - `shorthand.md` — GH shorthand grammar + examples (read before the first gh_edit of a session)
 - `workflows.md` — recipes: Rhino from scratch / modify, GH build / modify / tidy, Rhino↔GH, scripts, Karamba
 - `api/rhino-python.md`, `api/rhino-csharp.md`, `api/gh-python.md`, `api/gh-csharp.md` — cheat sheets
