@@ -20,10 +20,11 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 - **Spring Element** (Spring): Connects two points with a spring that has its own stiffness in each local direction (bearing, connector, bolt group, elastic coupling). In: L, ID?, Ct?, Cr?, Z? → Out: Elem
 
 ## 03.Material
-- **Deconstruct Material** (DeconMat): Deconstructs a Nextra Material into its mechanical and physical properties (Moduli, Poisson's Ratio, Density, Strengths). In: M → Out: Name, Fam, Ortho, Col, E1, E2, G12, G31, G32, Nu12, Nu21, Rho, a1, a2, fy, ft0, fc0, ft90, fc90, fv, Hypo, Code, Kind, F, Ft, Fb, Fs, Wet, tmin, tmax, f12
+- **Deconstruct Material** (DeconMat): Deconstructs a Nextra Material into its mechanical and physical properties (Moduli, Poisson's Ratio, Density, Strengths). In: M → Out: Name, Fam, Ortho, Col, E1, E2, G12, G31, G32, Nu12, Nu21, Rho, a1, a2, fy, ft0, fc0, ft90, fc90, fv, Hypo, Code, Kind, F, Ft, Fb, Fs, Wet, tmin, tmax, f12, fyt, fyc, Eh, epsu, Bars, c, fyk
 - **Material** (Mat): Creates a custom Nextra Material from user-defined physical properties. In: Fam, N, C, E, G, G3, gamma, alphaT, ft, fc, Hypo → Out: Mat
   - modes: Isotropic, Orthotropic (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Material (JP)** (Mat JP): Japanese materials 材料: steel and bars with F, timber (製材, 集成材, LVL) with Fc, Ft, Fb, Fs, concrete Fc18 to Fc60. In: Search?, Wet?, Shear?, E? → Out: M, F, Info
+- **Non-Linear Material** (NLMat): Lets a material yield in Non-Linear Analysis (tick Material non-linear there). In: Mat, fyt?, fyc?, Eh?, epsu?, Rebar?, c?, fyk? → Out: Mat
 - **Select Material** (SelMat): (EC) Selects a standard Material from the built-in Nextra library. In: Ctry?, Fam?, Name? → Out: M
 
 ## 04.Cross Section
@@ -57,9 +58,9 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 
 ## 07.Analysis
 - **Buckling Analysis** (Buckling): Linear (Euler) buckling analysis of beams and shells: critical load factors (multipliers on the selected load case) and the corresponding buckling modes. In: Iters?, Case?, Model → Out: Mode, Lambda, Log, Time, Lambdas
-- **Eigen Solver** (Eigen): Modal analysis: natural frequencies and mode shapes with the mass of the self-weight and point masses (weight / g); loads count as mass only when their case is given in Mass Cases. In: Model, MassC? → Out: ModeModels, Hz, Time, Log, Part
+- **Eigen Solver** (Eigen): Modal analysis: natural frequencies and mode shapes with the mass of the self-weight and point masses (weight / g); loads count as mass only when their case is given in Mass Cases. In: Model, MassC?, StateC? → Out: ModeModels, Hz, Time, Log, Part
 - **Linear** (Linear): Linear static analysis. In: Model → Out: SModel, Log, Time, MaxD
-- **Non-Linear Analysis** (NonLinear): Iterative static analysis of all load cases: tension-only / compression-only members (trusses, cables, struts, membranes) are switched off when their force has the wrong sign, and optional second-order P-Delta effects are included through the geometric stiffness. In: Model → Out: SModel, Log, Time
+- **Non-Linear Analysis** (NonLinear): Iterative static analysis of all load cases: tension-only / compression-only members (trusses, cables, struts, membranes) are switched off when their force has the wrong sign, a tension-only membrane that wrinkles keeps the tension along its wrinkles (tension field), and optional second-order P-Delta effects are included through the geometric stiffness. In: Model → Out: SModel, Log, Time, Factor, Yield, Crack
 
 ## 08.Result
 - **Beam Displacements** (BDisp): Displacements along every beam element at evenly spaced stations, including the deflection between the nodes. In: Case?, n?, Model → Out: U, u, Sag, Pts, Case

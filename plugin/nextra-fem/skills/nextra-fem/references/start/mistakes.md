@@ -58,6 +58,8 @@ Collected while assistants tested the plug-in, and from its faults and wrong hin
 |---|---|---|---|
 | Sign of My | sagging taken for hogging, bars at the wrong face | **My negative = sagging** (tension at the bottom) in Beam Forces and the diagrams; N tension positive. API `forces` gives largest absolute values: no sign, so not the face | yes |
 | Results per segment read as per member | a maximum in the middle is missed or counted twice | `Segs` cuts a member; take the maximum of its elements | yes |
+| Results of non-linear load cases added up | wrong: the structure behaves differently under both together | read the combination itself, it is solved on its own | yes |
+| A concrete slab calculated linear and its deflection reported | cracks make it several times softer | `yield` with `rebar` (`gh/workflows/nonlinear.md`) or the EC2 deflection | yes |
 | Order of a list assumed | the value of another member | read the ID with the value | yes |
 | Hand value compared with a different theory | "fault" of 2 to 5 % in short beams | the plug-in includes shear deformation; second order only in Non-Linear | - |
 | Moments or a design check asked of a form-found model | it has only N; the checks refuse it | Explicit Handoff + Linear Analysis first | no |

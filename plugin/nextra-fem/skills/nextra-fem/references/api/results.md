@@ -32,6 +32,8 @@ As a table: `format:"csv"` or `file:"C:/…/x.csv"` → `references/api/change.m
 
 Natural frequencies: `"modes": 5` in the spec. The answer has `frequencies_hz` and `modes_move_along` (the first mode is often **sideways**: take the
 one along z for a floor) and `modes_mass`. Loads are no mass unless you say so: `"modes": {"count": 5, "mass": {"G": 1, "Q": 0.3}}`.
+Cables, membranes, tension-only bracing: add `"state": "G"` (or the case with the prestress) = the load it stands under. Without it slack members count
+(frequency too high) and prestress does not (far too low); a warning says so.
 
 Linear `MaxD` (and build `max_displacement`) is the largest over **every** solved case and combination, also the
 factored ULS ones - for a deflection to report use `displacements` with an SLS combination or the load case.

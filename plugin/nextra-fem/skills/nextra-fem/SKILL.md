@@ -1,6 +1,6 @@
 ---
 name: nextra-fem
-description: Structural finite element analysis and Eurocode design (EC3 steel, EC5 timber, EC2 concrete) with the Nextra.fem Grasshopper plug-in in Rhino 8, through the nextra-rhinogh tools (run, gh_edit, query, view) or, without a Rhino window, its own fem_* MCP tools. Use it whenever the person wants to build or analyse a structure in Nextra.fem - beams, columns, frames, trusses, slabs, supports, load cases, loads, load combinations, second-order analysis, buckling, natural frequencies, form finding of membranes and cables, section optimisation, parameter studies, tables for Excel, section forces, reactions, deflections or utilisation - with the fem_* tools, the command line nextra-fem, one API call (library script "nextra_fem") or Grasshopper components (gh_edit shorthand).
+description: Structural finite element analysis and Eurocode design (EC3 steel, EC5 timber, EC2 concrete) with the Nextra.fem Grasshopper plug-in in Rhino 8, through the nextra-rhinogh tools (run, gh_edit, query, view) or, without a Rhino window, its own fem_* MCP tools. Use it whenever the person wants to build or analyse a structure in Nextra.fem - beams, columns, frames, trusses, slabs, supports, load cases, loads, load combinations, second-order and non-linear analysis (large deflection, yielding, cracked concrete slabs with bars, collapse load), buckling, natural frequencies, form finding of membranes and cables, section optimisation, parameter studies, tables for Excel, section forces, reactions, deflections or utilisation - with the fem_* tools, the command line nextra-fem, one API call (library script "nextra_fem") or Grasshopper components (gh_edit shorthand).
 ---
 
 # Nextra.fem (with nextra-rhinogh)
@@ -36,6 +36,7 @@ The calls are the same everywhere: `fem_edit {name, set}` = `run {lib:"nextra_fe
 | How to call anything, units | `references/start/tools.md` |
 | Like a normal building part (beam, frame, floor, slab, membrane): start from a ready example | `references/gh/examples.md` |
 | New structure from coordinates (fastest) | `references/api/build.md` (tested specs) |
+| Yielding, cracked concrete slab with bars, collapse load, cables, large deflection | `references/gh/workflows/nonlinear.md` (tested specs) |
 | Numbers: forces, reactions, utilisation | `references/api/results.md` |
 | Change a model, before / after, many variants, "lightest that passes", CSV and Excel | `references/api/change.md` |
 | Form finding, section cuts, any other component, a .gh file from somebody | `references/api/graph.md` |
@@ -46,7 +47,6 @@ The calls are the same everywhere: `fem_edit {name, set}` = `run {lib:"nextra_fe
 | Line vs polyline, Segs, design member, buckling length, Auto | `references/start/members.md` |
 | Design: which cases, ULS vs SLS (deflection), EC3 / EC5 / EC2 | `references/gh/design.md` |
 | No Rhino window: MCP tools `fem_*`, command line, parameter studies | `references/headless.md` |
-| The person knows Karamba3D, or has a Karamba definition | `references/karamba.md` |
 | Something fails, "kinematic" | `references/troubleshooting.md` |
 | Before you give numbers to the person: silent mistakes assistants make | `references/start/mistakes.md` |
 

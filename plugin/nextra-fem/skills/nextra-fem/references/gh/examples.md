@@ -17,6 +17,8 @@ The sheet has numbered steps, a note above each component, a part about units an
 | - | J5_heavy_snow_frame | heavy snow area (多雪区域) |
 | 08_membrane_roof_steel_arches | J6_membrane_roof_steel_arches | form finding + steel, see `gh/workflows/membrane.md` |
 | 09_timber_gridshell_ec5 | - | parametric timber gridshell from formulas, EC5, buckling factor |
+| 10_steel_frame_yielding | - | braced frame to collapse: Non-Linear Material, large deflection, tension rods, Load Carried |
+| 11_concrete_slab_cracking | - | concrete slab with own bars that cracks and yields: Non-Linear Material with Reinforcement, Shell View Cracked, Load Carried |
 
 Without a window: `fem_open` with the path of the .gh file, then `fem_check` and `fem_results`. The files are in the folder `Examples` next to the plug-in (Japan: `Examples/JP`).
 Language: the drop-down of the component is the same switch as menu Nextra.fem > Language. Units: menu Nextra.fem > Units; numbers already on the canvas are **not** converted.
