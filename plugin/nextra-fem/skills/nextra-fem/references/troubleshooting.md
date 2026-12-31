@@ -14,6 +14,7 @@ keywords: kinematic mechanism unstable moves freely segs truss error warning pro
 | "these shells stay elastic" | their bending stiffness is given by numbers, or they are orthotropic or one-way and carry tension or compression only; the message comes with the reason in the log | give the thickness and a material; one of the two properties only |
 | "the stress is above the strength in tension or shear" | timber breaks there, it does not yield; the calculation goes on elastic | read the load at which the message goes away, or a thicker plate |
 | a concrete shell carries next to nothing | no bars: it cracks and bending without compression has nothing left | Non-Linear Material: Reinforcement, e.g. `top H12@150, bottom H12@150`, Cover |
+| a concrete beam or slab is several times too soft in Non-Linear Analysis | cracked concrete carries no tension there | Non-Linear Material: Crack Strength (fctm); for the final deflection Creep and Shrinkage too. In a spec: `yield.crack_strength`, `creep`, `shrinkage` |
 | a single beam on two pins spins about its axis | not held about x, but harmless without a twisting load | no message unless a moment turns it; fix Rx at one support |
 | Element 1D "Data conversion failed" on Sec / Mat | the name is not in the library | `search {words, kind:"section"}` / `kind:"material"`; use the name it returns |
 | Auto Load Combinations warns about a category | a variable load case without a category | `Load Case (N=…, Cat="Wind")` |

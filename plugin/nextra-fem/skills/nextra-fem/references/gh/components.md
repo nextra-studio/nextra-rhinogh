@@ -5,7 +5,7 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 
 ## 01.Model
 - **Examples** (Examples): Example definitions of Nextra.fem: choose Europe or Japan, pick an example and click Place to put it on this canvas, or Open to open a copy as a new Grasshopper document. In: E?, Place?, Open? → Out: L, P
-- **Global Settings** (Settings): Solver settings for Assemble Model: the solver engine (CPU sparse direct solver, or the experimental Nvidia Warp GPU solver for beam models) and whether analyses run in the background. In: Engine?, Style?, Async? → Out: Settings
+- **Global Settings** (Settings): Solver settings for Assemble Model: the solver engine (CPU sparse direct solver, or the experimental Nvidia Warp GPU solver, for Linear and P-Delta, faster from about 20,000 beams) and whether analyses run in the background. In: Engine?, Style?, Async? → Out: Settings
 
 ## 02.Element
 - **Assemble Model** (Assemble): Builds the analysis model from elements, supports, loads and load combinations: merges coincident nodes, splits beams where supports or point loads sit on them, and reports anything that could not be applied. In: Tol?, Elem?, Supp?, Load?, Set?, Combo? → Out: Model, Info, Time
@@ -20,11 +20,12 @@ Generated from the plug-in (`describe {name}` gives the same live, with the menu
 - **Spring Element** (Spring): Connects two points with a spring that has its own stiffness in each local direction (bearing, connector, bolt group, elastic coupling). In: L, ID?, Ct?, Cr?, Z? → Out: Elem
 
 ## 03.Material
-- **Deconstruct Material** (DeconMat): Deconstructs a Nextra Material into its mechanical and physical properties (Moduli, Poisson's Ratio, Density, Strengths). In: M → Out: Name, Fam, Ortho, Col, E1, E2, G12, G31, G32, Nu12, Nu21, Rho, a1, a2, fy, ft0, fc0, ft90, fc90, fv, Hypo, Code, Kind, F, Ft, Fb, Fs, Wet, tmin, tmax, f12, fyt, fyc, Eh, epsu, Bars, c, fyk
+- **Bar Layers** (Bars): Bars of a concrete beam or column, one list item for each layer: face, number of bars, size, and the distance from the edge to the centre of the bars. In: Face, n, Bar, a?, Links?, c, Sec?, Elem? → Out: Rebar, Table
+- **Deconstruct Material** (DeconMat): Deconstructs a Nextra Material into its mechanical and physical properties (Moduli, Poisson's Ratio, Density, Strengths). In: M → Out: Name, Fam, Ortho, Col, E1, E2, G12, G31, G32, Nu12, Nu21, Rho, a1, a2, fy, ft0, fc0, ft90, fc90, fv, Hypo, Code, Kind, F, Ft, Fb, Fs, Wet, tmin, tmax, f12, fyt, fyc, Eh, epsu, Bars, c, fyk, fct, phi, ecs
 - **Material** (Mat): Creates a custom Nextra Material from user-defined physical properties. In: Fam, N, C, E, G, G3, gamma, alphaT, ft, fc, Hypo → Out: Mat
   - modes: Isotropic, Orthotropic (graph: "mode"; gh_edit: right-click switch; build: the load/member type picks it)
 - **Material (JP)** (Mat JP): Japanese materials 材料: steel and bars with F, timber (製材, 集成材, LVL) with Fc, Ft, Fb, Fs, concrete Fc18 to Fc60. In: Search?, Wet?, Shear?, E? → Out: M, F, Info
-- **Non-Linear Material** (NLMat): Lets a material yield in Non-Linear Analysis (tick Material non-linear there). In: Mat, fyt?, fyc?, Eh?, epsu?, Rebar?, c?, fyk? → Out: Mat
+- **Non-Linear Material** (NLMat): Lets a material yield in Non-Linear Analysis (tick Material non-linear there). In: Mat, fyt?, fyc?, Eh?, epsu?, Rebar?, c?, fyk?, fct?, phi?, ecs? → Out: Mat
 - **Select Material** (SelMat): (EC) Selects a standard Material from the built-in Nextra library. In: Ctry?, Fam?, Name? → Out: M
 
 ## 04.Cross Section

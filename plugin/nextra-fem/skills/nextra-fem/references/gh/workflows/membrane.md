@@ -1,7 +1,7 @@
 # Tensile membrane on steel: form finding, loads, steel check (tested)
 keywords: membrane tensile tent fabric form finding prestress soap film goal tension length ratio pressure snow wind arch cable steel explicit handoff workflow reactions
 
-Ready to use: component **Examples** > `08_membrane_roof_steel_arches` (EC3) or Japan > `J6_membrane_roof_steel_arches`.
+Ready to use: component **Examples** > `08_membrane_roof_steel_arches` (EC3) or Japan > `J08_membrane_roof_steel_arches`.
 **Start from that example and change its sliders** instead of building it: it has more than 100 parts. Read this page to explain or change it.
 
 ## The chain (four parts, always in this order)
